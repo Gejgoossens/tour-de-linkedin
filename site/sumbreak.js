@@ -51,6 +51,9 @@ let staat = null;      // per vakje het getal, 0 = leeg
 let terug = [];        // ongedaan-stapel: [{ zet, voor }]
 let log = [];          // alles wat er gebeurde: { t, zet?, terug?, opnieuw?, hint?, voor, na }
 let hints = 0, fouten = 0, klaar = false, dagpuzzel = true, hint = null;
+/* hint zoals op LinkedIn: het paar dat samen moet [van, naar], en daarna 10 seconden afkoelen */
+const KOEL_MS = 10000;
+let hintZet = null, koelTot = 0, koelTimer = null, meldInfo = false;
 let verstreken = 0, sinds = null, zichtbaar = false, gestart = false;
 let sel = -1, sleep = null, nieuw = -1, melding = "", meldTimer = null;
 
@@ -94,11 +97,10 @@ doel.innerHTML = `
   <p class="tg-melding" id="sbMelding" role="status" aria-live="polite"></p>
   <div class="kr-knoppen tg-knoppen">
     <button id="sbTerug">Ongedaan maken</button>
-    <button id="sbHint">Hint</button>
-    <button id="sbOpnieuw">Opnieuw</button>
-    <button id="sbNieuw">Nieuwe puzzel</button>
+    <button id="sbHint" class="sb-hintknop"><span>Hint</span></button>
   </div>
-  <div class="kr-hint" id="sbHintTekst" role="status" aria-live="polite" hidden></div>
+  <div class="kr-knoppen tg-knoppen sb-extra"><button id="sbNieuw">Nieuwe puzzel</button></div>
+  <p class="sb-voorlees" id="sbVoorlees" role="status" aria-live="polite"></p>
   <label class="kr-auto"><input type="checkbox" id="sbWaarschuw"> Waarschuw zodra een zet vastloopt (LinkedIn zegt het pas als er niets meer kan)</label>
   <details class="kr-uitleg">
     <summary>Zo speel je</summary>
@@ -110,7 +112,8 @@ doel.innerHTML = `
       <li>Een getal waarvan alle buren grotere getallen zijn, zit voorgoed vast: buren worden alleen maar groter.</li>
       <li>Begin bij de kleinste getallen. Die kunnen alleen met elkaar of met een joker samen.</li>
       <li>Bij “Echte LinkedIn-puzzel” speel je de puzzels die echt op LinkedIn stonden, vanaf #1.</li>
-      <li>Een hint wijst een zet aan die nog tot één getal kan leiden en legt uit waarom. Zit je al vast, dan zegt hij hoeveel zetten je terug moet.</li>
+      <li>De hint werkt als op LinkedIn: twee cellen krijgen een rand en de ene schuift naar de andere. Zit je al vast, dan zet de hint je bord terug naar je laatste goede zet. Na een hint moet je 10 seconden wachten. Waarom die zet de goede was, lees je na afloop in de analyse.</li>
+      <li>Kan er niets meer samen, dan worden de knoppen “Laatste goede zet” en “Opnieuw”, net als op LinkedIn.</li>
       <li>Na afloop zie je waar je vastliep, welke zetten fout waren en wat er beter kon.</li>
     </ul>
   </details>
@@ -119,7 +122,8 @@ doel.innerHTML = `
 <div id="sbAnalyse"></div>`;
 
 const bord = doel.querySelector("#sbBord"), raster = doel.querySelector("#sbRaster");
-const klokEl = doel.querySelector("#sbKlok"), hintEl = doel.querySelector("#sbHintTekst"), meldingEl = doel.querySelector("#sbMelding");
+const klokEl = doel.querySelector("#sbKlok"), meldingEl = doel.querySelector("#sbMelding"), voorleesEl = doel.querySelector("#sbVoorlees");
+const terugKnop = doel.querySelector("#sbTerug"), hintKnop = doel.querySelector("#sbHint");
 const analyseEl = doel.querySelector("#sbAnalyse"), waarschuwEl = doel.querySelector("#sbWaarschuw");
 waarschuwEl.checked = !!opslag.waarschuw;
 
@@ -173,7 +177,8 @@ function miniBord(st, h){
 
 function bouwBord(){
   bord.setAttribute("style", bordStijl());
-  raster.innerHTML = Array.from({ length:p.R * p.C }, (_, i) => `<button type="button" data-cel="${i}" tabindex="-1"></button>`).join("");
+  raster.innerHTML = Array.from({ length:p.R * p.C }, (_, i) => `<button type="button" data-cel="${i}" tabindex="-1"></button>`).join("")
+    + `<div class="sb-hintlaag" aria-hidden="true"></div>`;
   const eerste = p.start.findIndex(v => v);
   if(eerste >= 0) raster.children[eerste].tabIndex = 0;
   teken();
@@ -188,6 +193,7 @@ function teken(){
     if(sleep && sleep.boven === i && kan.includes(i)) k += " boven";
     if(i === nieuw) k += " nieuw";
     if(sleep && sleep.bewogen && i === sleep.van) k += " sleept";
+    if(hintZet && i === hintZet[0]) k += " hint-bron";
     const el = cellen[i];
     if(el.className !== k) el.className = k;
     if(el._inh !== inh){ el.innerHTML = inh; el._inh = inh; }
@@ -196,39 +202,55 @@ function teken(){
   }
   nieuw = -1;
   meldingEl.textContent = melding;
+  meldingEl.classList.toggle("info", meldInfo);
   bord.classList.toggle("klaar", klaar);
-  doel.querySelector("#sbTerug").disabled = klaar || !gestart || !terug.length;
-  doel.querySelector("#sbHint").disabled = klaar || !gestart;
-  doel.querySelector("#sbOpnieuw").disabled = klaar || !gestart || !terug.length;
+  /* zoals LinkedIn: zit je vast, dan worden de knoppen "Laatste goede zet" en "Opnieuw" */
+  const vast = doodlopend();
+  terugKnop.textContent = vast ? "Laatste goede zet" : "Ongedaan maken";
+  terugKnop.disabled = klaar || !gestart || !terug.length;
+  hintKnop.firstChild.textContent = vast ? "Opnieuw" : "Hint";
+  hintKnop.disabled = klaar || !gestart;
+  hintKnop.classList.toggle("koelt", !vast && performance.now() < koelTot);
+  tekenHint();
   bord.classList.toggle("wacht", !gestart);
   doel.querySelector("#sbStart").hidden = gestart;
   klokEl.textContent = klok(tijd());
 }
-function zegKort(t){
-  melding = t;
+function zegKort(t, info, ms){
+  melding = t; meldInfo = !!info;
   clearTimeout(meldTimer);
-  meldTimer = setTimeout(() => { if(melding === t){ melding = standMelding(); teken(); } }, 2200);
+  meldTimer = setTimeout(() => { if(melding === t){ melding = standMelding(); meldInfo = false; teken(); } }, ms || 2200);
+}
+const doodlopend = () => !!p && gestart && !klaar && !L.gewonnen(staat) && !L.zetten(p, staat).length;
+/* De hint van LinkedIn: een rand om de twee cellen, en de bron schuift steeds naar het doel en wordt
+   daar de uitkomst. Plaatsen in procenten van het raster: tegels met 12 tussenruimte op 345. */
+function tekenHint(){
+  const laag = raster.querySelector(".sb-hintlaag");
+  if(!laag) return;
+  if(!hintZet || klaar){ if(laag.innerHTML){ laag.innerHTML = ""; laag._z = ""; } return; }
+  const sleutel = hintZet.join("-") + "|" + staat[hintZet[0]] + "|" + staat[hintZet[1]];
+  if(laag._z === sleutel) return;
+  laag._z = sleutel;
+  const g = 12 / 345, rand = 6 / 345;
+  const cw = (1 - (p.C - 1) * g) / p.C, ch = (1 - (p.R - 1) * g) / p.R;
+  const [a, b] = hintZet, ra = (a / p.C) | 0, ca = a % p.C, rb = (b / p.C) | 0, cb = b % p.C;
+  const x = c => c * (cw + g), y = r => r * (ch + g), pc = v => `${(v * 100).toFixed(3)}%`;
+  const r0 = Math.min(ra, rb), r1 = Math.max(ra, rb), c0 = Math.min(ca, cb), c1 = Math.max(ca, cb);
+  laag.innerHTML = `<div class="sb-hintrand" style="left:${pc(x(c0) - rand)};top:${pc(y(r0) - rand)};width:${pc(x(c1) + cw - x(c0) + 2 * rand)};height:${pc(y(r1) + ch - y(r0) + 2 * rand)}"></div>
+    <div class="sb-hintgeest" style="left:${pc(x(ca))};top:${pc(y(ra))};width:${pc(cw)};height:${pc(ch)};--dx:${((cb - ca) * (cw + g) / cw * 100).toFixed(2)}%;--dy:${((rb - ra) * (ch + g) / ch * 100).toFixed(2)}%">
+      <div class="van">${bol(staat[a])}</div><div class="uit">${bol(L.uitkomst(staat[a], staat[b]))}</div>
+    </div>`;
 }
 /* wat er onder het bord staat zolang er niets anders te melden is */
 function standMelding(){
   if(klaar || !gestart || L.gewonnen(staat)) return "";
-  if(!L.zetten(p, staat).length) return "Geen samenvoegingen meer mogelijk. Maak zetten ongedaan of begin opnieuw.";
+  if(!L.zetten(p, staat).length) return "Oeps! Er kan niets meer samen.";
   if(opslag.waarschuw && !L.oplosbaar(p, staat)){
     const b = L.blokkade(p, staat);
     return `Deze stand loopt vast. ${b ? L.blokTekst(p, staat, b).replace(/^Dan /, "").replace(/^./, c => c.toUpperCase()) : "Er is geen volgorde meer die op één getal eindigt."}`;
   }
   return "";
 }
-function toonHint(h, tekst){
-  hint = h;
-  hintEl.hidden = !tekst;
-  hintEl.innerHTML = tekst ? `<button type="button" class="kr-hint-sluit" aria-label="Hint sluiten">&times;</button><div class="kr-hint-kop">Hint</div><p>${tekst}</p>${h && h.doe ? `<button type="button" class="kr-toon">Laat zien</button>` : ""}` : "";
-  if(!tekst) return;
-  hintEl.querySelector(".kr-hint-sluit").onclick = () => { toonHint(null); teken(); };
-  const toon = hintEl.querySelector(".kr-toon");
-  if(toon) toon.onclick = h.doe;
-}
-
 /* ---- zetten ---- */
 function voegSamen(van, naar){
   if(klaar || !gestart || !L.kanZet(staat, van, naar, p)) return;
@@ -239,7 +261,8 @@ function voegSamen(van, naar){
   naZet();
 }
 function naZet(){
-  toonHint(null);
+  hintZet = null;
+  meldInfo = false;
   clearTimeout(meldTimer);
   if(L.gewonnen(staat)){ melding = ""; klaarMaken(); }
   else { melding = standMelding(); bewaarStand(); }
@@ -255,9 +278,21 @@ function ongedaan(n){
 }
 function opnieuw(){
   if(klaar || !terug.length) return;
+  meldInfo = false;
   log.push({ t:tijd(), terug:true, opnieuw:true, voor:staat, na:p.start.slice() });
   staat = p.start.slice(); terug = []; sel = -1;
   naZet();
+}
+
+/* "Laatste goede zet": terug naar de laatste stand die nog op één getal kan eindigen */
+function laatsteGoede(alsHint){
+  const j = laatsteFout();
+  if(j < 0) return null;
+  const goed = terug[j].voor, z = terug[j].zet, na = j + 1 < terug.length ? terug[j + 1].voor : staat;
+  log.push(Object.assign({ t:tijd(), terug:true, voor:staat, na:goed }, alsHint ? { hint:true, tech:"fout", h:{ bron:-1, doel:-1, dof:false },
+    tekst:`Je zat vast. De zet waarbij ${zetTekst(terug[j].voor, z)} ging, liep vast. ${L.blokTekst(p, na, L.blokkade(p, na))} De hint zette je bord terug naar de stand daarvoor.` } : {}));
+  staat = goed; terug = terug.slice(0, j); sel = -1;
+  return goed;
 }
 
 /* slepen en tikken */
@@ -294,7 +329,7 @@ function stopSlepen(e, annuleer){
       zegKort(!staat[b] ? "Over een leeg vakje heen kan niets samen."
         : !L.buren(p, s.van).includes(b) ? "Alleen directe buren kunnen samen: boven, onder, links of rechts."
         : L.isJoker(staat[b]) && L.isJoker(staat[s.van]) ? "Twee jokers kunnen niet samen."
-        : "Alleen gelijke getallen kunnen samen, of een getal met een joker.");
+        : "Getallen moeten gelijk zijn.");
     }
   } else sel = sel === s.van ? -1 : s.van;
   raster.children[s.van].focus({ preventScroll:true });
@@ -332,24 +367,27 @@ function laatsteFout(){
 function hintMark(h){ return { bron:h.zet[0], doel:h.zet[1] }; }
 function geefHint(){
   if(klaar || !gestart) return;
-  hints++;
+  /* net als op LinkedIn: na een hint 10 seconden wachten, en een getoonde hint blijft staan tot je zet */
+  if(performance.now() < koelTot){ zegKort("Je moet even wachten voordat je weer een hint kunt gebruiken.", true, 3000); teken(); return; }
+  if(hintZet) return;
   sel = -1;
-  const item = { t:tijd(), hint:true, voor:staat, na:staat };
-  log.push(item);
-  if(!L.oplosbaar(p, staat)){
-    const j = laatsteFout(), n = terug.length - j, z = terug[j].zet;
-    const na = j + 1 < terug.length ? terug[j + 1].voor : staat;
-    const b = L.blokkade(p, na);
-    item.tech = "fout";
-    item.h = { bron:-1, doel:-1, fout:[z[1]] };
-    item.tekst = `De zet waarbij ${zetTekst(terug[j].voor, z)} ging, liep vast. ${L.blokTekst(p, na, b)}`;
-    toonHint(Object.assign({ doe:() => ongedaan(n) }, n === 1 ? item.h : { bron:-1, doel:-1, dof:false }),
-      `<b>Eerst terug.</b> ${n === 1 ? "Je laatste zet" : `${n} zetten geleden: de zet`} liep vast. ${L.blokTekst(p, na, b)} </p><p class="kr-actie">Maak ${n === 1 ? "die zet" : `${n} zetten`} ongedaan.`);
-  } else {
+  if(L.oplosbaar(p, staat)){
     const h = L.stap(p, staat);
-    item.h = hintMark(h); item.tech = L.techniek(h); item.tekst = L.beschrijf(p, staat, h);
-    toonHint(Object.assign({ doe:() => voegSamen(h.zet[0], h.zet[1]) }, item.h), `<b>${L.TECHNIEKEN[item.tech].naam}.</b> ${item.tekst}`);
+    if(!h) return;
+    hints++;
+    log.push({ t:tijd(), hint:true, voor:staat, na:staat, h:hintMark(h), tech:L.techniek(h), tekst:L.beschrijf(p, staat, h) });
+    hintZet = h.zet;
+    voorleesEl.textContent = `Voeg ${L.naamCel(p, h.zet[0])} samen met ${L.naamCel(p, h.zet[1])}.`;
+  } else {
+    if(!laatsteGoede(true)) return;
+    hints++;
+    hintZet = null;
+    zegKort("We hebben je bord teruggezet naar je laatste goede zet. Ga zo door!", true, 4000);
+    voorleesEl.textContent = melding;
   }
+  koelTot = performance.now() + KOEL_MS;
+  clearTimeout(koelTimer);
+  koelTimer = setTimeout(() => { voorleesEl.textContent = "De hintknop werkt weer."; teken(); }, KOEL_MS);
   bewaarStand();
   teken();
 }
@@ -366,7 +404,7 @@ function klaarMaken(terugkijken){
     if(!z.zet || !L.oplosbaar(p, z.voor) || L.oplosbaar(p, z.na)) return;
     /* wanneer was de stand weer goed? */
     let hersteld = null;
-    for(let k = i + 1; k < log.length; k++) if(!log[k].hint && L.oplosbaar(p, log[k].na)){ hersteld = log[k].t; break; }
+    for(let k = i + 1; k < log.length; k++) if((!log[k].hint || log[k].terug) && L.oplosbaar(p, log[k].na)){ hersteld = log[k].t; break; }
     fout.push({ z, i, hersteld });
   });
   fouten = fout.length;
@@ -655,11 +693,12 @@ function start(vaste, echt){
   p = echtNr ? L.echtePuzzel(echtNr) : L.genereerDag(dag, seed);
   doel.querySelector("#sbEcht").value = String(echtNr);
   staat = p.start.slice();
-  terug = []; log = []; hints = 0; fouten = 0; klaar = false; hint = null;
+  terug = []; log = []; hints = 0; fouten = 0; klaar = false; hint = null; hintZet = null; koelTot = 0; meldInfo = false;
+  clearTimeout(koelTimer);
   verstreken = 0; sinds = null; gestart = false; sel = -1; sleep = null; melding = "";
   clearTimeout(meldTimer);
   analyseEl.innerHTML = "";
-  toonHint(null);
+  voorleesEl.textContent = "";
   doel.querySelectorAll("#sbDag button").forEach(b => b.setAttribute("aria-pressed", !echtNr && +b.dataset.dag === dag));
   vulWie();
   const oud = vaste && ik ? vasteStand()[standSleutel()] : null;
@@ -690,9 +729,8 @@ doel.querySelector("#sbStartKnop").onclick = () => {
 };
 
 doel.querySelectorAll("#sbDag button").forEach(b => b.onclick = () => { loop(false); dag = +b.dataset.dag; start(true); });
-doel.querySelector("#sbTerug").onclick = () => ongedaan(1);
-doel.querySelector("#sbHint").onclick = geefHint;
-doel.querySelector("#sbOpnieuw").onclick = opnieuw;
+terugKnop.onclick = () => { if(doodlopend()){ if(laatsteGoede(false)) naZet(); } else ongedaan(1); };
+hintKnop.onclick = () => doodlopend() ? opnieuw() : geefHint();
 doel.querySelector("#sbNieuw").onclick = () => { loop(false); start(false); };
 doel.querySelector("#sbEcht").onchange = e => { const nr = +e.target.value; if(!nr) return; loop(false); start(false, nr); };
 waarschuwEl.onchange = () => { opslag.waarschuw = waarschuwEl.checked; bewaar(opslag); if(p && gestart){ melding = standMelding(); teken(); } };
