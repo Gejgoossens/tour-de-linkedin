@@ -1,7 +1,8 @@
 /* Sumbreak: trainingsversie van het samenvoegspel. Bord, bediening, hints en de analyse achteraf.
    Bediening en uiterlijk volgen LinkedIn: sleep een getal op een gelijke buur of een joker (of tik de
    ene en dan de andere). De uitkomst komt op de cel waar je loslaat; de andere cel wordt leeg.
-   Kleuren, rondjesgrootte en de geschulpte joker komen uit de spelcode van linkedin.com/games/sumbreak.
+   Tegels, kleuren en de joker met het witte ruitje komen uit de spelcode van linkedin.com/games/sumbreak
+   (de vierkante weergave; lege vakjes blijven als beige vierkantjes staan).
    De logica (regels, oplosser, generator en de echte puzzels) staat in sumbreak-logica.js. */
 (function(){
 "use strict";
@@ -103,7 +104,7 @@ doel.innerHTML = `
     <summary>Zo speel je</summary>
     <ul>
       <li>Sleep een getal op een gelijke buur, of tik eerst de ene en dan de andere. De som komt op de cel waar je loslaat.</li>
-      <li>Een joker (paars, geschulpt) past op elk getal ernaast, in beide richtingen: ×2 verdubbelt het, ×4 maakt het vier keer zo groot. Twee jokers kunnen niet samen, en elke joker moet op: je wint pas als er één getal over is.</li>
+      <li>Een joker (paars, met een wit ruitje) past op elk getal ernaast, in beide richtingen: ×2 verdubbelt het, ×4 maakt het vier keer zo groot. Twee jokers kunnen niet samen, en elke joker moet op: je wint pas als er één getal over is.</li>
       <li>Alleen boven, onder, links of rechts. Schuin telt niet, en over een leeg vakje heen ook niet.</li>
       <li>Niets schuift. Een leeg vakje blijft leeg, dus let op welke kant je op sleept.</li>
       <li>Een getal waarvan alle buren grotere getallen zijn, zit voorgoed vast: buren worden alleen maar groter.</li>
@@ -141,21 +142,10 @@ function kleur(v){
   }
   return [KLEUREN[KLEUREN.length - 1][1], KLEUREN[KLEUREN.length - 1][2]];
 }
-/* rondjes groeien met het getal, tot een vol vakje vanaf 128 (de formule van LinkedIn; een joker telt als 4) */
-function maat(v, C){
-  const n = (345 - 8 * (C - 1)) / C, l = .9 * Math.min(.92 * n, Math.max(40, .45 * n));
-  v = L.isJoker(v) ? 4 : v;
-  return v < 128 ? (l + Math.log2(v) / Math.log2(128) * (n - l)) / n : 1;
-}
-/* de geschulpte rand van een joker: 16 bogen rond een cirkel */
-const JOKER_PAD = Array.from({ length:64 }, (_, n) => {
-  const h = n / 64 * Math.PI * 2, r = 50 * (1 - (1 - Math.cos(16 * h)) / 2 * .055);
-  return `${n ? "L" : "M"}${(50 + Math.cos(h) * r).toFixed(2)} ${(50 + Math.sin(h) * r).toFixed(2)}`;
-}).join(" ") + " Z";
 function bol(v){
-  const [bg, tx] = kleur(v), s = `--s:${maat(v, p.C).toFixed(3)};--bg:${bg};--tx:${tx}`;
+  const [bg, tx] = kleur(v), s = `--bg:${bg};--tx:${tx}`;
   return L.isJoker(v)
-    ? `<span class="sb-bol joker" style="${s}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${JOKER_PAD}"/></svg><b>${L.celTekst(v)}</b></span>`
+    ? `<span class="sb-bol joker" style="${s}"><i aria-hidden="true"></i><b>${L.celTekst(v)}</b></span>`
     : `<span class="sb-bol" style="${s}"><b>${v}</b></span>`;
 }
 /* h: optionele markering { bron, doel, fout:[...], dof } */
