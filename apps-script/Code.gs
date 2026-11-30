@@ -6,8 +6,8 @@
  *        tijd getal = opslaan/overschrijven, null = bestaande tijd wissen. Wat er niet in staat, blijft zoals het was.
  *        Zo kan het dashboard per spel (alle spelers) of per speler (alle spellen) opslaan.
  *   GET  ?action=training&datum=2026-11-12&spel=Tango
- *        → { ok, versie:2, training:[{Datum,Speler,Dag,Tijd,Hints,Fouten,Spel}] } (zonder datum: alle dagen; zonder spel: Queens)
- *   POST { code, soort:"training", spel:"Queens"|"Tango", datum, speler, dag:0-6, tijd, hints, fouten }
+ *        → { ok, versie:3, training:[{Datum,Speler,Dag,Tijd,Hints,Fouten,Spel}] } (zonder datum: alle dagen; zonder spel: Queens)
+ *   POST { code, soort:"training", spel:"Queens"|"Tango"|"Sumbreak", datum, speler, dag:0-6, tijd, hints, fouten }
  *        Resultaat van een vaste trainingspuzzel. Eén per speler per spel per dagpuzzel per datum: het eerste blijft staan.
  *        Zonder spel is het Queens, zodat een dashboard dat nog in de cache van een browser zit blijft werken.
  *
@@ -21,14 +21,14 @@ var CSV_URL = 'https://raw.githubusercontent.com/Gejgoossens/tour-de-linkedin/ma
 var KOP_SCORES = ['Datum', 'Speler', 'Spel', 'Tijd', 'IngevoerdOp'];
 var KOP_SPELERS = ['Naam', 'Startnummer', 'Actief'];
 var KOP_TRAINING = ['Datum', 'Speler', 'Dag', 'Tijd', 'Hints', 'Fouten', 'IngevoerdOp', 'Spel'];
-var TRAIN_SPELLEN = ['Queens', 'Tango'];
+var TRAIN_SPELLEN = ['Queens', 'Tango', 'Sumbreak'];
 var MAX_TIJD = 3600;
 
 /* ===== web-app ===== */
 
 function doGet(e) {
   var actie = (e && e.parameter && e.parameter.action) || 'scores';
-  if (actie === 'training') return json_({ ok: true, versie: 2, training: leesTraining_(String((e.parameter && e.parameter.datum) || ''), trainSpel_(e.parameter && e.parameter.spel)) });
+  if (actie === 'training') return json_({ ok: true, versie: 3, training: leesTraining_(String((e.parameter && e.parameter.datum) || ''), trainSpel_(e.parameter && e.parameter.spel)) });
   if (actie !== 'scores') return json_({ ok: false, fout: 'Onbekende actie' });
   return json_({ ok: true, scores: leesScores_(), spelers: leesSpelers_(), spellen: SPELLEN });
 }
@@ -83,7 +83,7 @@ function doPost(e) {
   }
 }
 
-/* ===== Training (Queens en Tango) ===== */
+/* ===== Training (Queens, Tango en Sumbreak) ===== */
 
 /* rijen van vóór de Tango-training hebben geen spel: dat zijn Queens-resultaten */
 function trainSpel_(waarde) {
