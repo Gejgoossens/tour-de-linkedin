@@ -3,7 +3,7 @@
  *
  *   GET  ?action=scores   → { ok, scores:[{Datum,Speler,Spel,Tijd,IngevoerdOp}], spelers:[{Naam,Startnummer,Actief}], spellen:[...] }
  *   POST (JSON als text/plain) { code, datum, scores:[{ speler:"Giyo", spel:"Wend", tijd:26 }, ...] }
- *        Sumbreak telt mee vanaf 2026-12-01 (SPEL_VANAF); eerdere tijden worden geweigerd.
+ *        Wanneer een spel (zoals Sumbreak) meetelt, bepaalt SPEL_VANAF in site/config.js; het script accepteert elk spel uit SPELLEN.
  *        tijd getal = opslaan/overschrijven, null = bestaande tijd wissen. Wat er niet in staat, blijft zoals het was.
  *        Zo kan het dashboard per spel (alle spelers) of per speler (alle spellen) opslaan.
  *   GET  ?action=training&datum=2026-11-12&spel=Tango
@@ -17,8 +17,6 @@
  */
 
 var SPELLEN = ['Wend', 'Patches', 'Zip', 'Tango', 'Queens', 'Sumbreak'];
-/* spellen die pas later meetellen: eerder ingevoerde tijden worden geweigerd */
-var SPEL_VANAF = { Sumbreak: '2026-12-01' };
 var STANDAARD_SPELERS = ['Matta', 'Bouw', 'Corne', 'Jari', 'Giyo', 'Cas'];
 var CSV_URL = 'https://raw.githubusercontent.com/Gejgoossens/tour-de-linkedin/main/data/scores.csv';
 var KOP_SCORES = ['Datum', 'Speler', 'Spel', 'Tijd', 'IngevoerdOp'];
@@ -65,7 +63,6 @@ function doPost(e) {
     var speler = String(item.speler || '').trim(), spel = String(item.spel || '').trim(), t = item.tijd;
     if (bekend.indexOf(speler) < 0) return json_({ ok: false, fout: 'Onbekende speler: ' + speler });
     if (SPELLEN.indexOf(spel) < 0) return json_({ ok: false, fout: 'Onbekend spel: ' + spel });
-    if (SPEL_VANAF[spel] && datum < SPEL_VANAF[spel]) return json_({ ok: false, fout: spel + ' telt pas mee vanaf ' + SPEL_VANAF[spel] });
     if (gezien[speler + '|' + spel]) return json_({ ok: false, fout: speler + ' staat dubbel bij ' + spel });
     gezien[speler + '|' + spel] = true;
     if (t === null || t === '' || t === undefined) { wijzigingen.push({ speler: speler, spel: spel, tijd: null }); continue; }

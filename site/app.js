@@ -3,8 +3,8 @@ const CFG = window.TOUR_CONFIG || {};
 const STRAFSECONDEN = CFG.STRAFSECONDEN ?? 10;
 const ALLEEN_VOLLEDIG = !!CFG.ALLEEN_VOLLEDIG;
 const START_DATUM = CFG.START_DATUM || "";
-const SPEL_VANAF = CFG.SPEL_VANAF || {};   // spel → eerste datum waarop het meetelt
-const spelTeltOp = (spel, datum) => !SPEL_VANAF[spel] || datum >= SPEL_VANAF[spel];
+const SPEL_VANAF = CFG.SPEL_VANAF || {};   // spel → eerste datum waarop het meetelt; null = (nog) niet
+const spelTeltOp = (spel, datum) => !(spel in SPEL_VANAF) || (!!SPEL_VANAF[spel] && datum >= SPEL_VANAF[spel]);
 const TRUIEN = {
   Wend:    { kleur:"blauw",  naam:"Blauwe trui" },
   Zip:     { kleur:"groen",  naam:"Groene trui" },
