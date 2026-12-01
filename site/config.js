@@ -22,6 +22,6 @@ window.TOUR_CONFIG = {
   /* Spellen die pas later meetellen. Een datum: vanaf die dag staat het spel in de invoer en telt het mee.
      null: het spel staat (nog) niet in de invoer en telt nergens mee. Weer aanzetten = hier een datum invullen,
      bijvoorbeeld Sumbreak: "2026-12-08". */
-  SPEL_VANAF: { Sumbreak: null },   // uitgesteld: Sumbreak werkt op LinkedIn nog niet bij iedereen
+  SPEL_VANAF: { Sumbreak: "2027-01-01" },   // uitgesteld tot januari: Sumbreak werkt op LinkedIn nog niet bij iedereen
   SPELERS: ["Matta", "Bouw", "Corne", "Jari", "Giyo", "Cas"]
 };

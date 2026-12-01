@@ -2,7 +2,7 @@
 
 ## Doel
 
-Een dashboard dat altijd online staat en de dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens, en Sumbreak zodra het in `site/config.js` aanstaat) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Iedereen voert zijn tijden in via het dashboard zelf. Het handmatig bijhouden van foto's in Excel verdwijnt.
+Een dashboard dat altijd online staat en de dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens, en vanaf januari 2027 Sumbreak) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Iedereen voert zijn tijden in via het dashboard zelf. Het handmatig bijhouden van foto's in Excel verdwijnt.
 
 ## Architectuur
 
