@@ -3,12 +3,15 @@ const CFG = window.TOUR_CONFIG || {};
 const STRAFSECONDEN = CFG.STRAFSECONDEN ?? 10;
 const ALLEEN_VOLLEDIG = !!CFG.ALLEEN_VOLLEDIG;
 const START_DATUM = CFG.START_DATUM || "";
+const SPEL_VANAF = CFG.SPEL_VANAF || {};   // spel → eerste datum waarop het meetelt
+const spelTeltOp = (spel, datum) => !SPEL_VANAF[spel] || datum >= SPEL_VANAF[spel];
 const TRUIEN = {
   Wend:    { kleur:"blauw",  naam:"Blauwe trui" },
   Zip:     { kleur:"groen",  naam:"Groene trui" },
   Patches: { kleur:"oranje", naam:"Oranje trui" },
   Tango:   { kleur:"wit",    naam:"Witte trui" },
-  Queens:  { kleur:"bol",    naam:"Bolletjestrui" }
+  Queens:  { kleur:"bol",    naam:"Bolletjestrui" },
+  Sumbreak:{ kleur:"paars",  naam:"Paarse trui" }
 };
 const EXTRA_KLEUREN = ["paars","turkoois"];
 const KLEUR = {
@@ -122,6 +125,7 @@ function verwerk(invoer){
     const tijd = Number(String(r.tijd ?? "").replace(",", "."));
     if(!/^\d{4}-\d\d-\d\d$/.test(datum) || !speler || !spel) return;
     if(START_DATUM && datum < START_DATUM) return;
+    if(!spelTeltOp(spel, datum)) return;
     const key = `${datum}|${speler}|${spel}`;
     const vorig = uniek.get(key);
     const rij = { datum, speler, spel, tijd: leeg || !(tijd > 0) ? null : tijd, op:String(r.op || ""), i };

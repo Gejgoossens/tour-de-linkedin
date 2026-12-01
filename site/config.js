@@ -17,6 +17,9 @@ window.TOUR_CONFIG = {
   START_DATUM: "",
 
   /* Volgorde van spellen en rugnummers. Onbekende spellen/spelers komen er vanzelf achteraan bij. */
-  SPELLEN: ["Wend", "Patches", "Zip", "Tango", "Queens"], // volgorde zoals op de foto's in de groepsapp
+  SPELLEN: ["Wend", "Patches", "Zip", "Tango", "Queens", "Sumbreak"], // volgorde zoals op de foto's in de groepsapp
+
+  /* Spellen die pas later meetellen: tijden van vóór deze datum worden niet ingevoerd en tellen niet mee. */
+  SPEL_VANAF: { Sumbreak: "2026-12-01" },
   SPELERS: ["Matta", "Bouw", "Corne", "Jari", "Giyo", "Cas"]
 };

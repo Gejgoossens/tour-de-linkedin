@@ -23,7 +23,8 @@
   let modus = lees(MODUS_SLEUTEL) === "speler" ? "speler" : "spel";
 
   const vandaag = () => isoDatum(new Date());
-  const spellenLijst = () => alleSpellen.length ? alleSpellen : (CFG.SPELLEN || []);
+  /* alle spellen uit config.js plus wat er in de data staat, zonder spellen die op deze datum nog niet meetellen */
+  const spellenLijst = () => [...new Set([...alleSpellen, ...(CFG.SPELLEN || [])])].filter(sp => spelTeltOp(sp, kiesDatum.value || vandaag()));
   const actieveSpelers = () => spelerLijst.length ? spelerLijst.filter(s => s.Actief).map(s => s.Naam) : spelers;
   const sleutel = (speler, spel) => `${kiesDatum.value}|${speler}|${spel}`;
 

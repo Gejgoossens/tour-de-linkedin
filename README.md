@@ -1,6 +1,6 @@
 # Tour de LinkedIn
 
-Dashboard dat onze dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Onder Trainen staan oefenversies van Queens, Tango en Sumbreak. Scores worden ingevoerd via het dashboard en opgeslagen in een Google Sheet.
+Dashboard dat onze dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens en vanaf december 2026 Sumbreak) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Onder Trainen staan oefenversies van Queens, Tango en Sumbreak. Scores worden ingevoerd via het dashboard en opgeslagen in een Google Sheet.
 
 Zie [docs/PLAN.md](docs/PLAN.md) voor de opzet en de planning.
 
