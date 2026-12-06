@@ -15,7 +15,7 @@
 "use strict";
 
 /* De echte puzzels van LinkedIn, overgenomen uit het archief van awa.games en voor #13 nagekeken op
-   linkedin.com/games/sumbreak. Nieuwe puzzels kun je hier onderaan toevoegen. */
+   linkedin.com/games/sumbreak. Nieuwe puzzels kun je hier onderaan toevoegen (×k is -k, +k is -(1000 + k)). */
 const ECHT = [
   { nr:1,  datum:"2026-11-18", R:3, C:3, cellen:[1,1,64,4,2,32,4,4,16] },
   { nr:2,  datum:"2026-11-19", R:3, C:3, cellen:[1,1,2,1,16,4,1,2,4] },
@@ -29,7 +29,13 @@ const ECHT = [
   { nr:10, datum:"2026-11-27", R:3, C:3, cellen:[-4,64,32,1,4,8,2,2,-4] },
   { nr:11, datum:"2026-11-28", R:4, C:4, cellen:[1,1,1,2,1,4,1,1,256,8,8,4,128,64,16,16] },
   { nr:12, datum:"2026-11-29", R:4, C:4, cellen:[1,1,1,0,8,-4,1,2,16,32,-4,1,0,32,8,16] },
-  { nr:13, datum:"2026-11-30", R:4, C:4, cellen:[2,-2,4,8,-2,2,8,256,1,4,16,-4,1,1,-4,8] }
+  { nr:13, datum:"2026-11-30", R:4, C:4, cellen:[2,-2,4,8,-2,2,8,256,1,4,16,-4,1,1,-4,8] },
+  { nr:14, datum:"2026-12-01", R:3, C:3, cellen:[1,1,1,1,1,4,2,1,4] },
+  { nr:15, datum:"2026-12-02", R:4, C:4, cellen:[0,4,8,0,1,2,8,1,1,1,1,1,0,2,2,0] },
+  { nr:16, datum:"2026-12-03", R:3, C:3, cellen:[1,1,1,-1002,2,-1002,3,6,6] },
+  { nr:17, datum:"2026-12-04", R:3, C:3, cellen:[1,-1002,3,1,4,-1002,0,-1002,5] },
+  { nr:18, datum:"2026-12-05", R:4, C:4, cellen:[1,1,1,1,8,4,2,1,16,16,4,1,2,2,2,2] },
+  { nr:19, datum:"2026-12-06", R:4, C:4, cellen:[0,1,3,0,1,1,-1002,5,1,-1002,6,-1002,0,50,-1002,24] }
 ];
 
 const TECHNIEKEN = {
@@ -223,38 +229,50 @@ function beschrijf(p, st, h){
 }
 
 /* ---- generator in de stijl van de echte puzzels ----
-   De 13 echte puzzels: 3×3 of 4×4, alle getallen machten van 2 met veel enen, 0 tot 4 jokers (×2 en ×4)
-   die nooit naast elkaar liggen, soms een of twee vakjes die al leeg zijn, eindgetal 64 tot 1024.
-   LinkedIn heeft geen vaste opbouw over de week (3×3 en 4×4 wisselen elkaar af). Hier lopen de dagen
-   op langs de soorten die LinkedIn wel had: ma 3×3 zoals #1, #2, #7; di 3×3 met één joker zoals #4;
-   wo 3×3 met jokers zoals #3, #9, #10; do 4×4 zoals #5, #11; vr 4×4 met twee lege vakjes zoals #8;
-   za 4×4 met twee jokers zoals #6, #12; zo 4×4 met vier jokers zoals #13.
-   kans = hoe vaak een redelijke speler het zonder vooruitdenken haalt, geijkt op die echte puzzels
-   (#1 0,69, #4 0,49, #9 0,26, #5 0,38, #8 0,32, #6 0,17, #13 0,02). */
+   Vanaf #6 (23 november) volgt LinkedIn een vast weekschema; #6–#12 en #13–#19 passen er per dag precies in:
+     ma 4×4 met 2–4 jokers (#6, #13)            di 3×3 zonder jokers (#7, #14)
+     wo 4×4 met 2–4 lege vakjes (#8, #15)        do 3×3 met 1–2 jokers (#9, #16)
+     vr 3×3 met 2–3 jokers, soms leeg (#10, #17) za 4×4 zonder jokers (#11, #18)
+     zo 4×4 met 2–4 jokers en 2–3 lege vakjes (#12, #19)
+   De jokers zijn per puzzel van één soort: ×2/×4 (week van #6) of +2 (week van #13 t/m #19). Met +2 komen er
+   ook getallen die geen macht van 2 zijn (3, 5, 6, 24, 50) en eindgetallen als 20, 24 en 100.
+   Jokers liggen nooit naast elkaar, lege vakjes zitten meestal in de hoeken, en er zijn veel enen (2 tot 6).
+   eind = bereik van het eindgetal, kans = hoe vaak een redelijke speler het zonder vooruitdenken haalt;
+   beide geijkt op de twee echte puzzels van die weekdag. */
 const DAGEN = [
-  { naam:"Maandag",   kort:"Ma", R:3, C:3, jokers:[0, 0], gaten:[0, 0], eind:[6, 7],  kans:[.6, 1],    label:"makkelijk",     klein:"licht",  zoals:"#1, #2 en #7" },
-  { naam:"Dinsdag",   kort:"Di", R:3, C:3, jokers:[1, 1], gaten:[0, 0], eind:[6, 7],  kans:[.4, .9],  label:"makkelijk",     klein:"licht",  zoals:"#4" },
-  { naam:"Woensdag",  kort:"Wo", R:3, C:3, jokers:[1, 2], gaten:[0, 1], eind:[7, 8],  kans:[.2, .5],  label:"gemiddeld",     klein:"middel", zoals:"#3, #9 en #10" },
-  { naam:"Donderdag", kort:"Do", R:4, C:4, jokers:[0, 0], gaten:[0, 0], eind:[9, 10], kans:[.22, .6], label:"gemiddeld",     klein:"middel", zoals:"#5 en #11" },
-  { naam:"Vrijdag",   kort:"Vr", R:4, C:4, jokers:[0, 0], gaten:[2, 2], eind:[8, 9],  kans:[.2, .45],  label:"pittig",        klein:"pittig", zoals:"#8" },
-  { naam:"Zaterdag",  kort:"Za", R:4, C:4, jokers:[2, 2], gaten:[0, 2], eind:[8, 10], kans:[.06, .35], label:"moeilijk",      klein:"zwaar",  zoals:"#6 en #12" },
-  { naam:"Zondag",    kort:"Zo", R:4, C:4, jokers:[3, 4], gaten:[0, 1], eind:[9, 10], kans:[0, .1],    label:"heel moeilijk", klein:"zwaar",  zoals:"#13" }
+  { naam:"Maandag",   kort:"Ma", R:4, C:4, jokers:[2, 4], gaten:[0, 0], eind:[64, 512], kans:[.02, .25], label:"moeilijk",  klein:"zwaar",  zoals:"#6 en #13" },
+  { naam:"Dinsdag",   kort:"Di", R:3, C:3, jokers:[0, 0], gaten:[0, 0], eind:[16, 32],  kans:[.35, 1],   label:"makkelijk", klein:"licht",  zoals:"#7 en #14" },
+  { naam:"Woensdag",  kort:"Wo", R:4, C:4, jokers:[0, 0], gaten:[2, 4], eind:[32, 128], kans:[.15, .45], label:"gemiddeld", klein:"middel", zoals:"#8 en #15" },
+  { naam:"Donderdag", kort:"Do", R:3, C:3, jokers:[1, 2], gaten:[0, 0], eind:[24, 64],  kans:[.1, .35],  label:"gemiddeld", klein:"middel", zoals:"#9 en #16" },
+  { naam:"Vrijdag",   kort:"Vr", R:3, C:3, jokers:[2, 3], gaten:[0, 1], eind:[20, 128], kans:[.2, .6],   label:"gemiddeld", klein:"middel", zoals:"#10 en #17" },
+  { naam:"Zaterdag",  kort:"Za", R:4, C:4, jokers:[0, 0], gaten:[0, 0], eind:[64, 512], kans:[.04, .5],  label:"pittig",    klein:"pittig", zoals:"#11 en #18" },
+  { naam:"Zondag",    kort:"Zo", R:4, C:4, jokers:[2, 4], gaten:[2, 3], eind:[64, 128], kans:[.03, .45], label:"pittig",    klein:"pittig", zoals:"#12 en #19" }
 ];
+const JOKERS = { keer:[-2, -4], plus:[-1002] };
 const tussen = (x, [a, b]) => x < a ? a - x : x > b ? x - b : 0;
 const binnen = ([a, b], rnd) => a + Math.floor(rnd() * (b - a + 1));
 
-/* Achterstevoren bouwen: begin met één getal en splits het steeds op een leeg buurvakje, in twee gelijke
-   helften of in een getal en een joker. Zo is elke puzzel oplosbaar. */
-function bouw(p, eind, jokers, gaten, rnd){
+/* eindgetal: een macht van 2 (zonder jokers of met ×-jokers), of een even getal (met +2) */
+function kiesEind([lo, hi], soort, rnd){
+  if(soort === "plus") return 2 * binnen([Math.ceil(lo / 2), Math.floor(hi / 2)], rnd);
+  const machten = [];
+  for(let v = 1; v <= hi; v *= 2) if(v >= lo) machten.push(v);
+  return kies(machten, rnd);
+}
+
+/* Achterstevoren bouwen: begin met het eindgetal en splits het steeds op een leeg buurvakje, in twee gelijke
+   helften of in een getal en een joker (v = n × k, of v = n + k). Zo is elke puzzel oplosbaar. */
+function bouw(p, eind, jokers, soort, gaten, rnd){
   const N = p.R * p.C, st = new Array(N).fill(0), gat = new Set();
-  /* lege vakjes liever aan de rand, net als bij #3, #8 en #12 */
+  /* lege vakjes meestal in de hoeken (#12, #15, #17, #19), anders aan de rand (#3, #8) */
+  const hoeken = [0, p.C - 1, N - p.C, N - 1];
   while(gat.size < gaten){
-    const rand = [];
-    for(let i = 0; i < N; i++){ const r = (i / p.C) | 0, c = i % p.C; if(!gat.has(i) && (r === 0 || c === 0 || r === p.R - 1 || c === p.C - 1)) rand.push(i); }
-    gat.add(kies(rand, rnd));
+    const vrijeHoek = hoeken.filter(i => !gat.has(i)), rand = [];
+    for(let i = 0; i < N; i++){ const r = (i / p.C) | 0, c = i % p.C; if(!gat.has(i) && !hoeken.includes(i) && (r === 0 || c === 0 || r === p.R - 1 || c === p.C - 1)) rand.push(i); }
+    gat.add(vrijeHoek.length && (rnd() < .8 || !rand.length) ? kies(vrijeHoek, rnd) : kies(rand, rnd));
   }
   const vrij = [...Array(N).keys()].filter(i => !gat.has(i));
-  st[kies(vrij, rnd)] = Math.pow(2, eind);
+  st[kies(vrij, rnd)] = eind;
   let teJoker = jokers;
   const naastJoker = i => buren(p, i).some(j => isJoker(st[j]));
   for(let n = 1; n < vrij.length; n++){
@@ -263,12 +281,16 @@ function bouw(p, eind, jokers, gaten, rnd){
       if(!isGetal(st[a])) continue;
       for(const b of buren(p, a)){
         if(st[b] || gat.has(b)) continue;
-        if(st[a] >= 2) opties.push({ a, b, soort:"half", w:1 });
-        /* jokers: nooit naast een andere joker, en het getal ernaast niet kleiner dan 1 */
-        if(teJoker) for(const k of [2, 4]) if(st[a] % k === 0){
-          const w = 3 * teJoker / (vrij.length - n);
-          if(!naastJoker(a)) opties.push({ a, b, soort:"jokerHier", k, w });
-          if(!naastJoker(b) && !buren(p, b).some(j => j !== a && isJoker(st[j]))) opties.push({ a, b, soort:"jokerDaar", k, w });
+        /* halveren, zolang de helft even is of klein (LinkedIn heeft alleen 3 en 5 als oneven getallen) */
+        if(st[a] >= 2 && st[a] % 2 === 0 && ((st[a] / 2) % 2 === 0 || st[a] / 2 <= 5)) opties.push({ a, b, soort:"half", w:1 });
+        /* jokers: nooit naast een andere joker, en het getal ernaast minstens 1 */
+        if(teJoker) for(const j of JOKERS[soort]){
+          const rest = jokerKeer(j) ? (st[a] % jokerWaarde(j) ? 0 : st[a] / jokerWaarde(j)) : st[a] - jokerWaarde(j);
+          /* met +2 alleen een even getal of een klein oneven getal overhouden, zoals 3 en 5 bij #16, #17 en #19 */
+          if(rest < 1 || (rest % 2 && rest > 5)) continue;
+          const w = 8 * teJoker / (vrij.length - n);
+          if(!naastJoker(a)) opties.push({ a, b, soort:"jokerHier", j, rest, w });
+          if(!naastJoker(b) && !buren(p, b).some(k => k !== a && isJoker(st[k]))) opties.push({ a, b, soort:"jokerDaar", j, rest, w });
         }
       }
     }
@@ -277,8 +299,8 @@ function bouw(p, eind, jokers, gaten, rnd){
     for(const k of opties){ x -= k.w; if(x <= 0){ o = k; break; } }
     const v = st[o.a];
     if(o.soort === "half"){ st[o.a] = v / 2; st[o.b] = v / 2; }
-    else if(o.soort === "jokerHier"){ st[o.a] = -o.k; st[o.b] = v / o.k; teJoker--; }
-    else { st[o.a] = v / o.k; st[o.b] = -o.k; teJoker--; }
+    else if(o.soort === "jokerHier"){ st[o.a] = o.j; st[o.b] = o.rest; teJoker--; }
+    else { st[o.a] = o.rest; st[o.b] = o.j; teJoker--; }
   }
   if(teJoker) return null;
   /* jokers mogen niet naast elkaar liggen (ook niet door een latere split) */
@@ -307,14 +329,17 @@ function slagingskans(p, rnd, keer){
 
 function genereerDag(dag, seed){
   const rnd = rng(seed), D = DAGEN[dag];
+  /* één jokersoort per puzzel, net als bij LinkedIn */
+  const soort = rnd() < .5 ? "keer" : "plus";
   let best = null;
-  for(let poging = 0; poging < 80; poging++){
+  for(let poging = 0; poging < 1500; poging++){
     const p = { R:D.R, C:D.C };
-    const st = bouw(p, binnen(D.eind, rnd), binnen(D.jokers, rnd), binnen(D.gaten, rnd), rnd);
+    const jokers = binnen(D.jokers, rnd), s = jokers ? soort : "keer";
+    const st = bouw(p, kiesEind(D.eind, s, rnd), jokers, s, binnen(D.gaten, rnd), rnd);
     if(!st) continue;
-    /* zoals bij LinkedIn: een paar enen, maar niet alleen maar kleine getallen */
+    /* zoals bij LinkedIn: 2 tot 6 enen, maar niet alleen maar enen */
     const enen = st.filter(v => v === 1).length;
-    if(enen < 1 || enen > p.R * p.C / 2) continue;
+    if(enen < 2 || enen > 6) continue;
     p.start = st;
     p.kans = slagingskans(p, rnd, 300);
     const mis = tussen(p.kans, D.kans);
@@ -329,7 +354,7 @@ function echtePuzzel(nr){
   return e ? { R:e.R, C:e.C, start:e.cellen.slice(), echt:e } : null;
 }
 
-const api = { ECHT, DAGEN, TECHNIEKEN, genereerDag, echtePuzzel, rng, hash, buren, cellen, zetten, doe, uitkomst, past, kanZet, gewonnen,
+const api = { ECHT, DAGEN, TECHNIEKEN, genereerDag, echtePuzzel, _bouw:bouw, _kiesEind:kiesEind, rng, hash, buren, cellen, zetten, doe, uitkomst, past, kanZet, gewonnen,
   isGetal, isJoker, jokerTekst, celTekst, blokkade, oplosbaar, veilig, stap, techniek, beschrijf, blokTekst, zetZin, naamCel, richtingNaam, slagingskans };
 if(typeof module !== "undefined" && module.exports) module.exports = api;
 else root.SumbreakLogica = api;

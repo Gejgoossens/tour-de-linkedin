@@ -19,7 +19,7 @@ opslag.partijen = opslag.partijen.filter(x => x.dag >= 0 && x.dag < 7);
 /* Vanaf hoeveel seconden stilstand telt een pauze als "vastlopen" (per dag, ma t/m zo)?
    Een samenvoeging kost meestal een seconde; op grote borden zoek je langer naar de goede volgorde.
    Een denkpauze voor de techniektabel telt vanaf 40% daarvan, met een ondergrens van 1 seconde. */
-const VAST_VANAF = [3, 3, 4, 4, 5, 5, 6];
+const VAST_VANAF = [5, 3, 4, 3, 3, 4, 5];   // 4×4-dagen (ma, wo, za, zo) iets ruimer dan 3×3-dagen
 const vastVanaf = () => VAST_VANAF[dag];
 const pauzeVanaf = () => Math.max(1, Math.round(VAST_VANAF[dag] * 4) / 10);
 const secTekst = x => `${String(x).replace(".", ",")} ${x === 1 ? "seconde" : "seconden"}`;
@@ -82,7 +82,7 @@ function loop(aan){
 doel.innerHTML = `
 <section class="kr">
   <h2>Sumbreak-training</h2>
-  <p class="toel">Sleep een getal op een buur met hetzelfde getal: samen worden ze de som. Een paarse joker (×2, ×4) past op elk getal en vermenigvuldigt het. Alleen boven, onder, links en rechts, nooit schuin. Niets schuift, dus elk vakje dat leeg raakt blijft leeg. Voeg samen tot er één getal over is.</p>
+  <p class="toel">Sleep een getal op een buur met hetzelfde getal: samen worden ze de som. Een paarse joker (×2, ×4 of +2) past op elk getal: hij vermenigvuldigt het of telt er iets bij op. Alleen boven, onder, links en rechts, nooit schuin. Niets schuift, dus elk vakje dat leeg raakt blijft leeg. Voeg samen tot er één getal over is.</p>
   <div class="kr-balk">
     <div class="tabs kr-dagen" id="sbDag" role="group" aria-label="Kies een dag: maandag is het makkelijkst, zondag het moeilijkst">${L.DAGEN.map((d, i) => `<button data-dag="${i}" title="${d.naam}: ${d.label}, ${d.R}×${d.C}, zoals LinkedIn ${d.zoals}">${d.kort}<small>${d.klein}</small></button>`).join("")}</div>
     <div class="kr-klok" id="sbKlok" aria-label="Tijd">0:00</div>
@@ -106,7 +106,7 @@ doel.innerHTML = `
     <summary>Zo speel je</summary>
     <ul>
       <li>Sleep een getal op een gelijke buur, of tik eerst de ene en dan de andere. De som komt op de cel waar je loslaat.</li>
-      <li>Een joker (paars, met een wit ruitje) past op elk getal ernaast, in beide richtingen: ×2 verdubbelt het, ×4 maakt het vier keer zo groot. Twee jokers kunnen niet samen, en elke joker moet op: je wint pas als er één getal over is.</li>
+      <li>Een joker (paars, met een wit ruitje) past op elk getal ernaast, in beide richtingen: ×2 verdubbelt het, ×4 maakt het vier keer zo groot, +2 telt er 2 bij op. Twee jokers kunnen niet samen, en elke joker moet op: je wint pas als er één getal over is.</li>
       <li>Alleen boven, onder, links of rechts. Schuin telt niet, en over een leeg vakje heen ook niet.</li>
       <li>Niets schuift. Een leeg vakje blijft leeg, dus let op welke kant je op sleept.</li>
       <li>Een getal waarvan alle buren grotere getallen zijn, zit voorgoed vast: buren worden alleen maar groter.</li>
