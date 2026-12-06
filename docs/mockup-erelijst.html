@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup erelijst: winnaar per week per spel</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>:root{
+  /* tv-uitzending van een grote ronde: donker asfalt, geel accent */
+  --geel:#FFD300; --geel-d:#4A3A00; --geel-zacht:rgba(255,211,0,.18);
+  --asfalt:#F2F3F5;          /* tekst en lijnen op donker */
+  --inkt:#14161A;            /* donkere tekst op geel/wit */
+  --pagina:#14161A; --wit:#1E2127; --wit-2:#262A31; --lijn:#2E333B; --sub:#A3A9B3;
+  --blauw:#5AA2F0; --rood:#F0525A; --groen:#4CC38A;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pagina);color:var(--asfalt);font:16px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blauw);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.merk{font:800 28px/1 var(--cond);margin:0}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button{width:38px;height:38px;border:1.5px solid var(--asfalt);background:var(--wit);border-radius:4px;cursor:pointer;font-size:20px;line-height:1}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav select{height:38px;border:1.5px solid var(--asfalt);background:var(--wit);border-radius:4px;padding:0 10px;font-family:var(--cond);font-size:17px;font-weight:700}
+
+.hero{background:var(--geel);color:var(--geel-d);overflow:hidden;border-radius:2px}
+.finish{height:14px;background:repeating-conic-gradient(var(--inkt) 0 25%,#F2F3F5 0 50%) 0 0/14px 14px}
+.hero-in{padding:18px 22px 0}
+.hero .kop{font:700 18px/1.2 var(--cond);margin:0}
+.hero .winnaar{font:900 italic clamp(50px,12vw,92px)/.92 var(--cond);color:var(--inkt);margin:10px 0 10px;text-transform:uppercase;letter-spacing:-.01em}
+.hero .detail{font-size:16px;margin:0;max-width:52ch}
+.hero .detail b{font-weight:600;color:var(--inkt)}
+.profiel{display:block;width:100%;height:auto;margin-top:12px}
+.profiel .lijn{fill:none;stroke:var(--inkt);stroke-width:2.5;stroke-linejoin:round}
+.profiel text{font-family:var(--cond);font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  .profiel .lijn{stroke-dasharray:1600;stroke-dashoffset:1600;animation:teken 1.4s ease-out .15s forwards}
+  @keyframes teken{to{stroke-dashoffset:0}}
+}
+
+section{background:var(--wit);border:1px solid var(--lijn);border-radius:6px;padding:18px 18px 10px;margin-top:16px}
+section h2{font:800 italic 27px/1.05 var(--cond);margin:0 0 6px;text-transform:uppercase;letter-spacing:.01em}
+section h2::before{content:"";display:inline-block;width:9px;height:.72em;background:var(--geel);margin-right:9px;transform:skewX(-14deg)}
+.toel{color:var(--sub);font-size:14px;margin:0 0 10px}
+
+.renner{display:grid;grid-template-columns:24px 40px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:10px 0;border-top:1px solid var(--lijn)}
+.renner:first-of-type{border-top:0}
+.pos{font:700 20px/1 var(--cond);color:var(--sub);text-align:center}
+.pos.een{color:var(--asfalt)}
+.renner.buiten{color:var(--sub)}
+.renner.buiten .bib{border-color:var(--lijn);background:transparent;color:var(--sub)}
+.bib{position:relative;width:40px;height:30px;border:1.5px solid #F2F3F5;border-radius:2px;background:#F2F3F5;color:var(--inkt);display:flex;align-items:center;justify-content:center;font:800 18px/1 var(--cond)}
+.bib::before,.bib::after{content:"";position:absolute;top:3px;width:3px;height:3px;border-radius:50%;background:#8A9099}
+.bib::before{left:3px}.bib::after{right:3px}
+.naam{font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.truitjes{display:inline-flex;gap:2px}
+.splits{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.split{font-size:12px;padding:1px 6px;border-radius:3px;background:var(--pagina);color:var(--sub);font-variant-numeric:tabular-nums}
+.split.best{background:var(--geel);color:var(--geel-d);font-weight:600}
+.split.mis{text-decoration:line-through}
+.sub2{color:var(--sub);font-size:14px;margin-top:2px}
+.tijd{text-align:right;font:700 20px/1 var(--cond);font-variant-numeric:tabular-nums}
+.tijd small{display:block;font:500 14px/1.4 Barlow,sans-serif;color:var(--sub)}
+
+.truien{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:8px}
+.trui{width:100%;text-align:left;background:var(--wit);font:inherit;color:inherit;cursor:default;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:12px;border:1px solid var(--lijn);border-radius:4px}
+button.trui{cursor:pointer}
+button.trui:hover{border-color:var(--asfalt)}
+.tabs button svg{vertical-align:-4px}
+.t-naam{font:700 18px/1.1 var(--cond)}
+.t-spel{font-size:13px;color:var(--sub)}
+.t-drager{font-weight:600;margin-top:4px}
+.t-dag{font-size:13px;color:var(--sub)}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.tabs button{border:1.5px solid var(--asfalt);background:var(--wit);border-radius:20px;padding:4px 14px;cursor:pointer;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--geel);border-color:var(--geel);color:var(--inkt)}
+.tabs button:hover{border-color:var(--geel)}
+
+.ere{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:8px}
+.ere h3{font:700 18px/1.2 var(--cond);margin:0 0 6px}
+.ere ol{list-style:none;margin:0;padding:0}
+.ere li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--lijn);font-size:15px}
+.ere li:first-child{border-top:0}
+.bezig{color:var(--sub)}
+.leeg{color:var(--sub);font-size:14px;padding:6px 0}
+
+.views{margin:0 0 14px}
+.views button{font:700 18px/1 var(--cond);padding:8px 18px;border-radius:4px}
+#statFilter{margin:0 0 4px}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:8px}
+.rec{border:1px solid var(--lijn);border-radius:4px;padding:12px}
+.rec h3{font:700 18px/1.1 var(--cond);margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.rec ol{list-style:none;margin:0;padding:0}
+.rec li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;padding:5px 0;border-top:1px solid var(--lijn);font-size:14px;align-items:baseline}
+.rec li:first-child{border-top:0}
+.rec li b{font:700 17px/1 var(--cond);font-variant-numeric:tabular-nums}
+.d{color:var(--sub);font-size:12px}
+.rec-noot{margin:6px 0 0}
+.scroll{overflow-x:auto;margin-bottom:10px}
+.tbl{width:100%;min-width:340px;border-collapse:collapse;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 2px;text-align:center;border-bottom:1px solid var(--wit)}
+.tbl th{font:700 15px/1.1 var(--cond)}
+.tbl th small{display:block;font:400 11px/1.3 Barlow,sans-serif;color:var(--sub)}
+.tbl td:first-child,.tbl th:first-child{text-align:left;width:72px;font-weight:600;padding-left:0}
+.tbl td.best{font-weight:700;box-shadow:inset 0 0 0 2px var(--asfalt)}
+.tbl tr.som td{border-top:2px solid var(--asfalt);font-weight:600}
+.tbl.vrij{table-layout:auto}
+.tbl.vrij td,.tbl.vrij th{border-bottom:1px solid var(--lijn)}
+.tbl.matrix td{border:1px solid var(--lijn)}
+.tbl.matrix td:first-child{border:0}
+.tbl.matrix td.voor{background:var(--geel-zacht);color:var(--geel);font-weight:600}
+.tbl.matrix tr.gekozen td{outline:2px solid var(--asfalt);outline-offset:-2px}
+.conclusie{font-size:15px;margin:0 0 10px;max-width:62ch}
+.profielen{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.prof{border:1px solid var(--lijn);border-radius:4px;padding:12px}
+.kop2{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px}
+.mini b{display:block;font:700 22px/1 var(--cond);font-variant-numeric:tabular-nums}
+.mini span{font-size:12px;color:var(--sub)}
+.prof p{margin:5px 0 0;font-size:14px}
+.prof p b{font-weight:600}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0 10px}
+.legenda i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.feit{padding:9px 0;border-top:1px solid var(--lijn);font-size:15px}
+.feit:first-of-type{border-top:0}
+.feit b{font-weight:600}
+[hidden]{display:none!important}
+footer{color:var(--sub);font-size:13px;margin-top:22px;max-width:62ch}
+.status{background:var(--wit);border:1px solid var(--lijn);border-radius:6px;padding:18px;color:var(--sub)}
+
+/* invoerscherm */
+.tabs .invoer-knop{margin-left:auto;font:800 18px/1 var(--cond);text-transform:uppercase;padding:8px 16px;border-radius:4px;border:1.5px solid var(--geel);background:var(--geel);color:var(--inkt);cursor:pointer}
+.tabs .invoer-knop:hover{background:#fff;border-color:#fff}
+dialog#invoer{width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:6px;padding:0;background:var(--wit);color:var(--asfalt);box-shadow:0 12px 40px rgba(0,0,0,.6);border:1px solid var(--lijn)}
+dialog#invoer::backdrop{background:rgba(8,9,11,.7)}
+#invoerForm{padding:18px}
+.in-kop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.in-kop h2{font:800 italic 26px/1.1 var(--cond);margin:0;text-transform:uppercase}
+.in-sluit{width:36px;height:36px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--sub)}
+.in-rij{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#invoerForm label{display:block;font-weight:600;font-size:14px}
+#invoerForm select,#invoerForm input{display:block;width:100%;margin-top:4px;height:42px;border:1.5px solid var(--asfalt);border-radius:4px;background:var(--wit);padding:0 10px;font:16px Barlow,system-ui,sans-serif;color:var(--asfalt)}
+.in-tijden{display:grid;gap:8px;margin-bottom:12px}
+#invoerForm .in-tijd{display:grid;grid-template-columns:22px 1fr 110px;align-items:center;gap:10px}
+#invoerForm .in-tijd input{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#invoerForm select,#invoerForm input{background:var(--wit-2);border-color:#4A505A}
+#invoerForm input:focus,#invoerForm select:focus{border-color:var(--geel)}
+#invoerForm input[aria-invalid="true"]{border-color:var(--rood);box-shadow:0 0 0 2px rgba(240,82,90,.35)}
+.in-code small{display:block;font-weight:400;color:var(--sub);margin-top:4px}
+.in-code{margin-bottom:10px}
+.in-melding{min-height:1.5em;font-size:14px;margin:0 0 10px}
+.in-melding.fout{color:var(--rood)}
+.in-melding.goed{color:var(--groen)}
+.in-knoppen{display:flex;justify-content:flex-end}
+.in-opslaan{font:800 18px/1 var(--cond);text-transform:uppercase;padding:10px 22px;border:0;border-radius:4px;background:var(--geel);color:var(--inkt);cursor:pointer}
+.in-opslaan:disabled{opacity:.5;cursor:default}
+
+/* tour-verloop */
+.tv-grafiek{position:relative;margin:6px 0 2px;touch-action:pan-y}
+.tv-grafiek:focus-visible{outline-offset:4px}
+.tv-grafiek svg{display:block}
+.tv-uitleg{margin:0 0 8px}
+.tv-tip{position:absolute;top:8px;min-width:150px;background:var(--wit);border:1px solid var(--lijn);border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.5);padding:8px 10px;font-size:13px;pointer-events:none}
+.tv-tip-kop{font:700 15px/1.2 var(--cond);margin-bottom:4px}
+.tv-tip-rij{display:grid;grid-template-columns:12px 12px 1fr auto;gap:6px;align-items:center;padding:1px 0}
+.tv-tip-rij i{display:block;width:12px;height:3px;border-radius:2px}
+.tv-tip-rij b{font-variant-numeric:tabular-nums;font-weight:600}
+.tv-kalender{display:flex;gap:2px;margin:8px 0 6px}
+.tv-kalender span{flex:1;height:8px;border-radius:2px;background:var(--lijn)}
+.tv-kalender span.ma:not(:first-child){margin-left:5px}
+.tv-kalender span.af{background:var(--asfalt)}
+.tv-kalender span.nu{background:var(--geel);box-shadow:inset 0 0 0 1.5px var(--asfalt)}
+.tv-kalender span.mis{background:repeating-linear-gradient(45deg,var(--lijn) 0 2px,var(--wit) 0 4px)}
+.in-modus{margin:0 0 12px}
+#invoerForm .in-tijd .bib{width:30px;height:24px;font-size:15px}
+#invoerForm .in-tijd{grid-template-columns:30px 1fr 110px}
+
+/* uitslag als tabel, zoals de foto's in de groepsapp */
+.uitslag-tbl{width:100%;min-width:330px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
+.uitslag-tbl th,.uitslag-tbl td{padding:6px 6px;text-align:right;white-space:nowrap}
+.uitslag-tbl thead th{font:700 17px/1.1 var(--cond);vertical-align:bottom}
+.uitslag-tbl thead th{white-space:normal}
+.uitslag-tbl thead th .truitjes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px;margin-top:3px}
+.uitslag-tbl tr>:first-child{width:76px}
+.uitslag-tbl tbody th,.uitslag-tbl tfoot th{text-align:left;font-weight:500;padding-left:0}
+.uitslag-tbl tbody tr+tr td,.uitslag-tbl tbody tr+tr th{border-top:1px solid var(--pagina)}
+.uitslag-tbl td.snel{font-weight:700;background:var(--geel-zacht);color:var(--geel)}
+.uitslag-tbl td.traag,.lg-traag{color:var(--rood)}
+.uitslag-tbl td.straf{color:var(--sub);font-style:italic}
+.uitslag-tbl tr.tot td,.uitslag-tbl tr.tot th{border-top:2px solid var(--asfalt);font-size:18px}
+.uitslag-tbl tr.tot td{font-weight:600}
+.uitslag-tbl tr.tot td.snel{font-weight:800}
+.uitslag-tbl tr.plek td,.uitslag-tbl tr.plek th{font-size:13px;color:var(--sub);padding-top:2px}
+.uitslag-tbl tr.plek td small{display:block;font-size:12px}
+.lg-snel{font-weight:700;background:var(--geel-zacht);color:var(--geel);padding:0 3px}
+@media (max-width:480px){.uitslag-tbl{min-width:0;font-size:15px}.uitslag-tbl tr>:first-child{width:58px}.uitslag-tbl th,.uitslag-tbl td{padding:6px 3px}.uitslag-tbl thead th{font-size:15px}.uitslag-tbl thead th .truitjes{display:none}.uitslag-tbl tr.tot td,.uitslag-tbl tr.tot th{font-size:16px}}
+
+
+/* ===== omroep: bewegend peloton met live-balk ===== */
+.omroep{position:relative;background:#0F1217;border-bottom:1px solid var(--lijn)}
+.omroep canvas{display:block;width:100%;height:clamp(190px,30vw,300px)}
+.omroep .merk{position:absolute;top:clamp(12px,2.4vw,24px);left:max(16px,calc(50% - 380px));margin:0;font:900 italic clamp(32px,6.4vw,60px)/.88 var(--cond);text-transform:uppercase;color:#F2F3F5;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
+.omroep .merk em{font-style:inherit;color:var(--geel)}
+.ticker{display:flex;align-items:stretch;background:var(--pagina);border-top:3px solid var(--geel);font:700 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ticker .live{background:var(--rood);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px;flex:none;position:relative;z-index:1}
+.ticker .live.herhaling{background:#4A505A}
+.ticker .live i{width:8px;height:8px;border-radius:50%;background:#fff}
+.ticker .baan{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center}
+.ticker .loop{display:flex;gap:30px;padding:0 16px;width:max-content}
+.ticker .loop b{color:var(--geel)}
+.ticker .loop .sep{color:var(--rood)}
+.top .nav{margin-left:auto}
+.nav button,.nav select{border-color:#4A505A;background:var(--wit);color:var(--asfalt)}
+.nav button:hover:not(:disabled),.nav select:hover{border-color:var(--geel)}
+.tabs button{border-color:#4A505A;background:var(--wit);color:var(--asfalt)}
+.tabs button[aria-pressed="true"]{background:var(--geel);border-color:var(--geel);color:var(--inkt)}
+.views button{text-transform:uppercase;font-style:italic;font-weight:800}
+.trui{background:var(--wit-2)}
+button.trui:hover{border-color:var(--geel);transform:translateY(-2px)}
+.trui svg{transition:transform .25s}
+button.trui:hover svg{transform:rotate(-8deg) scale(1.08)}
+.split{background:var(--wit-2)}
+footer{border-top:1px solid var(--lijn);padding-top:14px}
+
+/* ===== beweging ===== */
+@media (prefers-reduced-motion:no-preference){
+  .ticker .live i{animation:knipper 1.2s steps(2) infinite}
+  @keyframes knipper{50%{opacity:.2}}
+  .ticker .loop{animation:schuif var(--duur,40s) linear infinite}
+  @keyframes schuif{to{transform:translateX(-50%)}}
+  /* secties komen binnen bij laden en bij wisselen van weergave */
+  .instroom>*{animation:inrij .55s cubic-bezier(.2,.8,.2,1) both}
+  .instroom>:nth-child(2){animation-delay:.07s}.instroom>:nth-child(3){animation-delay:.14s}
+  .instroom>:nth-child(4){animation-delay:.21s}.instroom>:nth-child(5){animation-delay:.28s}
+  .instroom>:nth-child(6){animation-delay:.35s}.instroom>:nth-child(7){animation-delay:.42s}
+  @keyframes inrij{from{opacity:0;transform:translateY(18px)}}
+  /* elke etappe: winnaar schuift in beeld, lijnen tekenen zich, uitslag licht op */
+  .hero .winnaar{animation:winnaar .6s cubic-bezier(.2,.9,.25,1.2) both}
+  @keyframes winnaar{from{opacity:0;transform:translateX(-40px) skewX(-8deg)}}
+  .hero .kop,.hero .detail{animation:inrij .5s .1s both}
+  .teken{stroke-dasharray:1;stroke-dashoffset:1;animation:lijntekenen 1.3s ease-out forwards}
+  @keyframes lijntekenen{to{stroke-dashoffset:0}}
+  .eindpunt{animation:verschijn .4s 1.1s both}
+  @keyframes verschijn{from{opacity:0}}
+  .tv-kalender span{animation:blokje .3s both;animation-delay:calc(var(--i) * 25ms)}
+  @keyframes blokje{from{opacity:0;transform:scaleY(.2)}}
+  .uitslag-tbl tbody tr,.uitslag-tbl tfoot tr{animation:inrij .4s both}
+  .uitslag-tbl tbody tr:nth-child(2){animation-delay:.05s}.uitslag-tbl tbody tr:nth-child(3){animation-delay:.1s}
+  .uitslag-tbl tbody tr:nth-child(4){animation-delay:.15s}.uitslag-tbl tbody tr:nth-child(5){animation-delay:.2s}
+  .uitslag-tbl tfoot tr{animation-delay:.28s}
+  .uitslag-tbl td.snel{animation:snel .7s .4s both}
+  @keyframes snel{from{background:transparent;color:var(--asfalt)}50%{background:rgba(255,211,0,.45)}}
+  .uitslag-tbl td.traag{animation:traag .6s .5s both}
+  @keyframes traag{from{color:var(--asfalt)}}
+  #klassement .renner{animation:inrij .4s both;animation-delay:calc(var(--i,0) * 45ms)}
+  .trui{transition:transform .2s,border-color .2s}
+}
+
+/* ===== podium op de plek van het oude winnaarsscherm ===== */
+.hero-kopregel{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.huld-knop{font:800 16px/1 var(--cond);text-transform:uppercase;padding:7px 14px;border:0;border-radius:20px;background:var(--inkt);color:var(--geel);cursor:pointer}
+.huld-knop:hover{background:#000}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;max-width:460px;margin:16px auto 14px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod-naam{font:900 italic clamp(20px,5vw,30px)/1 var(--cond);color:var(--inkt);text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-tijd{font:700 15px/1.3 var(--cond);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.pod-blok{width:100%;background:var(--inkt);color:var(--geel);font:900 italic 34px/1 var(--cond);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;border-radius:2px 2px 0 0}
+.pod.p1 .pod-blok{height:86px}.pod.p2 .pod-blok{height:62px;color:#C9CED6}.pod.p3 .pod-blok{height:44px;color:#C98A4B}
+.pod.p1 .pod-naam{font-size:clamp(24px,6.4vw,38px)}
+
+/* ===== huldiging over het hele scherm ===== */
+body.huld-open{overflow:hidden}
+.huld{position:fixed;inset:0;z-index:50;background:#0F1217;color:var(--asfalt);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.huld:focus{outline:0}
+.huld-boven{padding:12px 16px 6px}
+.huld-balk{display:flex;gap:4px;margin-bottom:10px}
+.huld-balk i{flex:1;height:4px;background:#2E333B;border-radius:2px;overflow:hidden}
+.huld-balk b{display:block;height:100%;width:0;background:var(--geel)}
+.huld-kopregel{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.huld-kop{margin:0;min-width:0;font:700 15px/1.2 var(--cond);color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.huld-sluit{flex:none;border:1.5px solid #4A505A;background:transparent;border-radius:20px;padding:5px 14px;cursor:pointer;font-size:14px}
+.huld-sluit:hover{border-color:var(--geel)}
+.huld-titel{font:900 italic clamp(34px,7vw,64px)/.95 var(--cond);text-transform:uppercase;margin:6px 0 0;display:flex;align-items:center;gap:12px}
+.huld-titel svg{flex:none;width:clamp(36px,6vw,52px);height:auto}
+.rood{color:var(--rood)}
+.huld-baan{position:relative;min-height:0;cursor:pointer}
+.huld-baan canvas{display:block;width:100%;height:100%}
+.huld-rook{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(calc(1 + var(--n,0)*.025));max-width:calc(100% - 24px);white-space:nowrap;font:900 italic 22px/1 var(--cond);text-transform:uppercase;padding:11px 18px;border:0;border-radius:26px;background:var(--geel);color:var(--inkt);cursor:pointer;box-shadow:0 4px 0 #8A7200,0 8px 18px rgba(0,0,0,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.huld-rook[hidden]{display:none}
+.huld-rook:active{box-shadow:0 1px 0 #8A7200;translate:0 3px}
+.huld-rook b{font-style:normal;background:var(--inkt);color:var(--geel);border-radius:12px;padding:2px 7px;margin-left:4px;font-size:16px;vertical-align:1px}
+@media (prefers-reduced-motion:no-preference){
+  .huld-rook{animation:rook-in .35s cubic-bezier(.2,.9,.25,1.4)}
+  .huld-rook.pof{animation:rook-pof .3s ease-out}
+}
+@keyframes rook-in{from{opacity:0;scale:.4}}
+@keyframes rook-pof{35%{scale:1.14;rotate:-3deg}70%{rotate:2deg}}
+.huld-paneel{padding:10px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.huld-inhoud{min-height:200px}
+.huld-verder{align-self:stretch;font:800 20px/1 var(--cond);text-transform:uppercase;padding:13px 18px;border:1.5px solid #4A505A;border-radius:4px;background:var(--wit);color:var(--asfalt);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.huld-verder.klaar,.huld-verder:hover{background:var(--geel);border-color:var(--geel);color:var(--inkt)}
+.huld-sub{color:var(--sub);font-size:14px;margin:0 0 8px}
+.huld-lijst{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.huld-lijst li{display:grid;grid-template-columns:24px 8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 10px;background:var(--wit);border-radius:3px;font:700 20px/1.1 var(--cond)}
+.huld-lijst li i{width:8px;height:20px;border-radius:2px}
+.huld-lijst .pos{color:var(--sub);text-align:center}
+.huld-lijst .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.huld-lijst .nm small{font:600 13px Barlow,sans-serif;margin-left:4px}
+.huld-lijst b{font-variant-numeric:tabular-nums}
+.huld-lijst b.straf{font:italic 500 14px Barlow,sans-serif;color:var(--sub)}
+.huld-lijst li.een{background:var(--geel);color:var(--inkt)}
+.huld-lijst li.een .pos{color:var(--inkt)}
+.huld-lantaarn{display:flex;gap:16px;align-items:flex-start}
+.huld-groot{font:900 italic clamp(34px,7vw,52px)/1 var(--cond);text-transform:uppercase;margin:0 0 4px}
+.huld-grap{font-size:18px;max-width:36ch;margin:10px 0 0}
+.huld-slot{font:800 italic 24px/1.1 var(--cond);text-transform:uppercase;color:var(--geel);margin:12px 0 0}
+.huld [data-a]{opacity:0}
+.huld [data-a].in{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .huld [data-a]{transform:translateY(10px);transition:opacity .25s,transform .4s cubic-bezier(.2,.9,.25,1.2)}
+  .huld li[data-a]{transform:translateX(28px)}
+  .huld [data-a].in{transform:none}
+  .huld-verder.klaar{animation:tik 1.6s ease-in-out infinite}
+  @keyframes tik{50%{box-shadow:0 0 0 6px rgba(255,211,0,.25)}}
+  .huld-knop span{display:inline-block;transition:transform .2s}
+  .huld-knop:hover span{transform:scale(1.25)}
+  .pod{animation:inrij .5s cubic-bezier(.2,.9,.25,1.2) both}
+  .pod.p1{animation-delay:.25s}.pod.p3{animation-delay:.12s}
+}
+@media (min-width:900px){
+  .huld{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}
+  .huld-boven{grid-column:1/-1;padding:16px 24px 8px}
+  .huld-paneel{grid-row:2;grid-column:2;align-self:center;padding:16px 24px 16px 8px}
+}
+
+/* ===== persoonlijke statistieken (statistiek.js), vormranglijst, puzzelkalender en weetje van de dag ===== */
+:root{--vm-oranje:#F08A3C}
+.vm-sub{margin:0 0 10px}
+.vm-sub button{font:800 italic 18px/1 var(--cond);text-transform:uppercase;padding:7px 18px;border-radius:4px}
+.vm-onthoud{color:var(--sub);font-size:13px;margin:0 0 10px}
+.tabs .vm-sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.vm-s{color:var(--sub);font-size:13px}
+.vm-op{color:var(--blauw)} .vm-neer{color:var(--vm-oranje)}
+.vm-hero{background:var(--geel);color:var(--inkt);border-radius:3px;overflow:hidden}
+.vm-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:6px 18px;padding:16px 20px 18px;align-items:center}
+.vm-eyebrow{font:700 15px/1.1 var(--cond);letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--geel-d)}
+.vm-naam{font:900 italic clamp(44px,10vw,76px)/.9 var(--cond);text-transform:uppercase;margin:6px 0 4px}
+.vm-watt{font:800 clamp(40px,9vw,60px)/1 var(--cond);font-variant-numeric:tabular-nums}
+.vm-watt small{font-size:.5em;margin-left:3px}
+.vm-delta{font-weight:600;font-size:15px;margin:4px 0 0}
+.vm-delta b{font-weight:700}
+.vm-rang{font-size:14px;margin:6px 0 0;color:var(--geel-d)}
+.vm-meter{width:100%;height:auto;display:block}
+.vm-uitleg-knop{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:none;border:1.5px solid var(--inkt);color:var(--inkt);border-radius:20px;padding:3px 12px 3px 4px;font:600 14px/1.4 Barlow,sans-serif;cursor:pointer}
+.vm-uitleg-knop:hover{background:rgba(20,22,26,.1)}
+.vm-uitleg-knop .i{width:20px;height:20px;border-radius:50%;background:var(--inkt);color:var(--geel);display:inline-flex;align-items:center;justify-content:center;font:800 italic 14px/1 var(--cond)}
+.vm-watt-uitleg{background:var(--inkt);color:var(--asfalt);margin:0 20px 18px;padding:14px 16px;border-radius:4px;font-size:14px}
+.vm-watt-uitleg h3{font:800 italic 20px/1.1 var(--cond);text-transform:uppercase;color:var(--geel);margin:0 0 8px}
+.vm-watt-uitleg ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.vm-watt-uitleg b{color:var(--geel);font-weight:600}
+.vm-vb{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--lijn);color:var(--sub)}
+.vm-vb b{color:var(--asfalt)!important}
+.vm-spellen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.vm-spelkaart{background:var(--wit);border:1px solid var(--lijn);border-radius:4px;padding:10px 10px 6px;min-width:0;cursor:pointer;text-align:left}
+.vm-spelkaart:hover,.vm-spelkaart[aria-pressed="true"]{border-color:var(--geel)}
+.vm-sk-kop{display:flex;align-items:center;gap:5px;font:700 16px/1 var(--cond);text-transform:uppercase}
+.vm-sk-w{font:800 26px/1.1 var(--cond);font-variant-numeric:tabular-nums;margin-top:6px}
+.vm-sk-w small{font-size:14px;color:var(--sub);margin-left:2px}
+.vm-sk-d{font-size:12px;color:var(--sub);white-space:nowrap}
+.vm-spark{display:block;width:100%;height:30px;margin-top:4px}
+.vm-grafiek{position:relative}
+.vm-grafiek svg{display:block;touch-action:pan-y;max-width:100%}
+.vm-grafiek text{font:12px Barlow,sans-serif;fill:var(--sub)}
+.vm-grafiek text.vm-rijlabel{font:700 16px var(--cond);fill:var(--asfalt)}
+.vm-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:8px 0 2px;color:var(--sub)}
+.vm-legenda span{display:inline-flex;align-items:center;gap:6px}
+.vm-legenda i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.vm-legenda i.lijn{width:18px;height:3px;border-radius:2px}
+.vm-legenda i.ring{background:transparent;border:2px solid var(--rood)}
+.vm-tip{position:fixed;z-index:60;pointer-events:none;background:#0B0C0E;border:1px solid var(--lijn);border-radius:4px;padding:8px 10px;font-size:13px;line-height:1.4;max-width:240px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.vm-tip b{font-weight:600}
+.vm-tip .t-k{font:700 15px/1.1 var(--cond);text-transform:uppercase;color:var(--geel);display:block;margin-bottom:2px}
+.vm-tip .t-s{color:var(--sub)}
+.vm-tbl{width:100%;min-width:480px;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+.vm-tbl th{font:700 15px/1.1 var(--cond);padding:4px 2px;text-align:center}
+.vm-tbl td{padding:7px 2px;text-align:center;border-radius:3px;background:var(--wit-2)}
+.vm-tbl td:first-child,.vm-tbl th:first-child{text-align:left;width:76px;font-weight:600;background:none;padding-left:0}
+.vm-tbl td .pijl{display:block;font-size:11px;line-height:1.1}
+.vm-tbl tr.som td{font-weight:700}
+.vm-tbl tr.som td:first-child{color:var(--geel)}
+.vm-tbl td.ster{box-shadow:inset 0 0 0 2px var(--geel)}
+.vm-tbl td.leeg{color:var(--sub);background:transparent}
+.vm-schaal{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin:4px 0 6px;flex-wrap:wrap}
+.vm-schaal .balk{width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--vm-oranje) 55%,var(--wit-2)),var(--wit-2),color-mix(in srgb,var(--blauw) 55%,var(--wit-2)))}
+.vm-h3{font:700 18px/1.1 var(--cond);text-transform:uppercase;margin:14px 0 4px}
+.vm-lijst{list-style:none;margin:0 0 8px;padding:0}
+.vm-lijst li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--lijn);font-size:14px}
+.vm-lijst li:first-child{border-top:0}
+.vm-lijst .pos{font:700 18px/1 var(--cond);color:var(--sub)}
+.vm-lijst .w{font:800 20px/1 var(--cond);font-variant-numeric:tabular-nums;color:var(--geel)}
+.vm-tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.vm-tegel{background:var(--wit-2);border-radius:4px;padding:10px 12px}
+.vm-tegel b{display:block;font:800 26px/1.05 var(--cond);font-variant-numeric:tabular-nums}
+.vm-tegel span{font-size:13px;color:var(--sub)}
+.vm-feit{padding:9px 0;border-top:1px solid var(--lijn);font-size:15px;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}
+.vm-feit:first-of-type{border-top:0}
+.vm-feit .ic{font:800 18px/1.3 var(--cond);color:var(--geel)}
+.vm-feit b{font-weight:600}
+.vm-vorm-rij{display:grid;grid-template-columns:22px 40px minmax(0,1fr) 110px 74px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--lijn)}
+.vm-vorm-rij:first-of-type{border-top:0}
+.vm-vorm-rij .pos{font:700 20px/1 var(--cond);color:var(--sub);text-align:center}
+.vm-vorm-rij .nm{font-weight:600;min-width:0}
+.vm-vorm-rij .nm small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.vm-vorm-rij .w{font:800 22px/1 var(--cond);text-align:right;font-variant-numeric:tabular-nums}
+.vm-vorm-rij .w small{display:block;font:500 12px/1.4 Barlow,sans-serif}
+.vm-vorm-rij .vm-spark{width:110px;height:28px;margin:0}
+.vm-kal{border-spacing:3px;border-collapse:separate;font-size:11px;font-variant-numeric:tabular-nums}
+.vm-kal th{font:700 14px/1 var(--cond);color:var(--sub);padding:2px 0;width:60px}
+.vm-kal th.wk{width:44px;text-align:left;font:500 11px/1 Barlow,sans-serif}
+.vm-kal td{height:30px;text-align:center;border-radius:3px;color:var(--inkt);font-weight:600}
+.vm-kal td.x{background:transparent}
+/* weetje van de dag op de Tour-pagina */
+#weetje:empty{display:none}
+.vm-weetje{background:var(--inkt);border:1px solid var(--lijn);border-radius:4px;overflow:hidden;margin-top:16px}
+.vm-w-band{display:flex;align-items:stretch;flex-wrap:wrap}
+.vm-w-label{background:var(--geel);color:var(--inkt);font:900 italic 18px/1 var(--cond);text-transform:uppercase;padding:9px 18px 8px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);letter-spacing:.03em}
+.vm-w-cat{align-self:center;font:700 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--sub);padding:6px 12px}
+.vm-w-tekst{font:700 clamp(22px,5vw,32px)/1.12 var(--cond);margin:14px 18px 10px;text-wrap:balance}
+.vm-w-tekst b{color:var(--geel);font-weight:800}
+.vm-w-zeld{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 18px 14px}
+.vm-pill{font:700 14px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:20px;border:1.5px solid var(--geel);color:var(--geel)}
+.vm-pill.vol{background:var(--geel);color:var(--inkt)}
+.vm-zeldmeter{display:inline-flex;gap:2px;align-items:flex-end;height:18px}
+.vm-zeldmeter i{width:5px;background:var(--lijn);border-radius:1px}
+.vm-zeldmeter i.aan{background:var(--geel)}
+.vm-ook{margin:0 18px 12px;border-top:1px solid var(--lijn);padding-top:8px}
+.vm-ook summary{cursor:pointer;font:700 15px/1.4 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--sub)}
+.vm-ook .vm-feit{font-size:14px}
+.vm-ook .vm-feit:first-of-type{border-top:0}
+.huld-weetje{font:800 italic clamp(24px,5vw,36px)/1.1 var(--cond);margin:0;text-wrap:balance}
+.huld-zeld{margin:12px 0 0}
+.huld-zeld span{font:700 15px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:20px;background:var(--geel);color:var(--inkt);display:inline-block}
+@media (max-width:620px){
+  .vm-hero-in{grid-template-columns:1fr}
+  .vm-meter{max-width:280px}
+  .vm-spellen{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vm-vorm-rij{grid-template-columns:22px 40px minmax(0,1fr) 70px}
+  .vm-vorm-rij .vm-spark{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .vm-teken{stroke-dasharray:1;stroke-dashoffset:1;animation:vmTeken 1.1s ease-out .1s forwards}
+  @keyframes vmTeken{to{stroke-dashoffset:0}}
+}
+
+/* ===== Kronen (trainen) ===== */
+.kr-balk{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kr-klok{font:800 30px/1 var(--cond);font-variant-numeric:tabular-nums}
+.kr-soort{color:var(--sub);font-size:14px;margin:0 0 10px}
+.kr-bord{--n:7;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);width:min(100%,480px);aspect-ratio:1;margin:0 auto;border:3px solid var(--inkt);outline:1px solid var(--lijn);border-radius:6px;overflow:hidden;background:var(--inkt);touch-action:none;user-select:none;-webkit-user-select:none}
+.kr-cel{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;margin:0;border:0;border-top:1px solid rgba(20,22,26,.3);border-left:1px solid rgba(20,22,26,.3);border-radius:0;color:var(--inkt);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kr-cel.rb{border-top:3px solid var(--inkt)}
+.kr-cel.rl{border-left:3px solid var(--inkt)}
+.kr-cel svg{width:58%;height:58%;fill:var(--inkt)}
+.kr-cel i{font:500 clamp(14px,4.2vw,24px)/1 Barlow,sans-serif;font-style:normal;color:rgba(20,22,26,.6)}
+.kr-cel:focus-visible{outline:3px solid var(--inkt);outline-offset:-5px}
+.kr-cel.botst{background-image:repeating-linear-gradient(45deg,rgba(200,20,40,.55) 0 5px,transparent 5px 10px)}
+.kr-cel.botst svg{fill:#A30D22}
+.kr-cel.dof{filter:brightness(.4) saturate(.7)}
+/* hint: vakjes die afvallen worden flets met schuine streepjes */
+.kr-cel.streep{background-image:repeating-linear-gradient(135deg,rgba(20,22,26,.5) 0 2px,transparent 2px 8px),linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5))}
+.kr-cel.streep svg,.kr-cel.streep i{opacity:.55}
+.kr-cel.doel{box-shadow:inset 0 0 0 3px var(--inkt),inset 0 0 0 7px #fff;z-index:1}
+.kr-bord.klaar .kr-cel{cursor:default}
+@media (prefers-reduced-motion:no-preference){
+  .kr-cel.kroon svg{animation:kr-pop .18s ease-out}
+  @keyframes kr-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+  .kr-bord:not(.kr-mini) .kr-cel.doel{animation:kr-puls 1.1s ease-in-out infinite}
+  @keyframes kr-puls{50%{box-shadow:inset 0 0 0 3px var(--inkt),inset 0 0 0 4px #fff}}
+  .kr-bord.klaar .kr-cel.kroon svg{animation:kr-feest .6s ease-out}
+  @keyframes kr-feest{40%{transform:scale(1.35) rotate(-8deg)}}
+}
+.kr-knoppen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 10px}
+.kr-knoppen button{flex:1 1 0;min-width:96px;max-width:160px;min-height:44px;border:1.5px solid var(--asfalt);background:var(--wit);border-radius:22px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:15px}
+.kr-knoppen button:hover:not(:disabled){border-color:var(--geel)}
+.kr-knoppen button:disabled{opacity:.35;cursor:default}
+.kr-knoppen button.hoofd{background:var(--geel);border-color:var(--geel);color:var(--inkt);max-width:240px}
+.kr-hint{max-width:480px;margin:0 auto 12px;padding:12px 14px;border-left:4px solid var(--geel);background:var(--wit-2);border-radius:0 4px 4px 0;font-size:15px}
+.kr-hint{position:relative}
+.kr-hint p{margin:0 0 8px}
+.kr-hint-kop{font:700 18px/1 var(--cond);margin-bottom:6px}
+.kr-hint-sluit{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--sub)}
+.kr-hint-sluit:hover{color:var(--asfalt)}
+.kr-hint .kr-actie{font-weight:600}
+.kr-toon{min-height:40px;border:1.5px solid var(--asfalt);background:var(--wit);border-radius:20px;padding:4px 18px;cursor:pointer;font-weight:600;font-size:15px}
+.kr-toon:hover{border-color:var(--geel)}
+.kr-auto{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--sub);margin-bottom:10px;cursor:pointer}
+.kr-auto input{width:18px;height:18px;accent-color:var(--geel)}
+.kr-uitleg{font-size:14px;color:var(--sub);margin-bottom:8px}
+.kr-uitleg summary{cursor:pointer;font-weight:600;color:var(--asfalt)}
+.kr-uitleg ul{margin:8px 0;padding-left:20px}
+.kr-uitleg li{margin:4px 0}
+
+.kr-tegels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kr-tegels div{border:1px solid var(--lijn);border-radius:4px;padding:10px 8px;min-width:0}
+.kr-tegels b{display:block;font:800 26px/1 var(--cond);font-variant-numeric:tabular-nums}
+.kr-tegels span{font-size:12px;color:var(--sub)}
+@media (max-width:480px){.kr-tegels{grid-template-columns:repeat(2,1fr)}}
+.kr-vorm{display:flex;align-items:flex-end;gap:4px;height:56px;margin:4px 0 6px}
+.kr-vorm i{flex:1 1 0;max-width:28px;background:var(--lijn);border-radius:2px 2px 0 0}
+.kr-vorm i.nu{background:var(--geel)}
+.kr-lijn{position:relative;height:30px;background:var(--wit-2);border-radius:3px;margin-top:6px;overflow:hidden}
+.kr-lijn i.vast{position:absolute;top:0;bottom:0;background:var(--rood);min-width:16px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.kr-lijn i.vast b{font:800 15px/1 var(--cond);color:var(--inkt)}
+.kr-lijn u{position:absolute;top:0;bottom:0;width:2px;background:var(--asfalt);opacity:.8}
+.kr-lijn-as{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:2px 0 12px}
+.kr-kaart{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--lijn)}
+@media (max-width:520px){.kr-kaart{grid-template-columns:1fr}.kr-kaart .kr-bord{max-width:260px;margin:0}}
+.kr-kaart h3{font:700 20px/1.1 var(--cond);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.kr-kaart p{margin:0 0 6px;font-size:15px}
+.kr-nr{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--rood);color:var(--inkt);font:800 15px/1 var(--cond)}
+.kr-deed{color:var(--sub)}
+.kr-bord.kr-mini{border-width:2px;border-radius:4px;touch-action:auto}
+.kr-bord.kr-mini .kr-cel{cursor:default}
+.kr-bord.kr-mini .kr-cel.rb{border-top-width:2px}
+.kr-bord.kr-mini .kr-cel.rl{border-left-width:2px}
+.kr-bord.kr-mini .kr-cel i{font-size:12px}
+.kr-bord.kr-mini .kr-cel.doel{box-shadow:inset 0 0 0 2px var(--inkt),inset 0 0 0 4px #fff}
+.kr-tech td:first-child,.kr-tech th:first-child{text-align:left;width:auto;font-weight:600}
+.kr-tech td,.kr-tech th{padding:8px 5px;white-space:nowrap}
+.kr-tech td:first-child{white-space:normal}
+.kr-staaf{display:block;height:5px;background:var(--wit-2);border-radius:3px;margin-top:5px;min-width:70px}
+.kr-staaf i{display:block;height:100%;background:var(--geel);border-radius:3px}
+.kr-tip{border-left:4px solid var(--geel);background:var(--wit-2);padding:12px 14px;border-radius:0 4px 4px 0;font-size:15px;margin:4px 0 10px}
+.kr-dagen{flex-wrap:nowrap;gap:4px;flex:1 1 auto;min-width:0;max-width:380px}
+.kr-dagen button{flex:1 1 0;min-width:0;padding:5px 0;border-radius:6px;font:700 16px/1.1 var(--cond);text-align:center}
+.kr-dagen button small{display:block;font:500 11px/1.2 Barlow,sans-serif;opacity:.75}
+.kr-soort b{color:var(--asfalt)}
+.kr-veld{position:relative;width:min(100%,480px);margin:0 auto}
+.kr-bord.wacht{visibility:hidden}
+.kr-start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--lijn);border-radius:6px;background:repeating-conic-gradient(var(--wit-2) 0 25%,var(--wit) 0 50%) 0 0/25% 25%}
+.kr-start[hidden]{display:none}
+.kr-start button{min-width:150px;min-height:56px;border:0;border-radius:28px;background:var(--geel);color:var(--inkt);font:800 26px/1 var(--cond);text-transform:uppercase;cursor:pointer}
+.kr-start button:hover{background:#fff}
+.kr-start span{font-size:14px;color:var(--sub);background:var(--wit);padding:2px 8px;border-radius:3px}
+.kr-bord.kr-mini .kr-cel.streep{background-image:repeating-linear-gradient(135deg,rgba(20,22,26,.5) 0 1.5px,transparent 1.5px 5px),linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5))}
+@media (prefers-reduced-motion:no-preference){
+  .kr-bord:not(.kr-mini) .kr-cel.streep{animation:kr-streep .35s ease-out}
+  @keyframes kr-streep{from{background-image:none}}
+}
+.kr-lijn s{position:absolute;top:0;bottom:0;width:3px;background:var(--geel)}
+.kr-nr.hint{background:var(--geel)}
+.kr-deed b{color:var(--asfalt);font-weight:600}
+.kr-wie{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 8px}
+.kr-wie select{height:38px;border:1.5px solid var(--geel);background:var(--wit);border-radius:4px;padding:0 10px;font:700 18px/1 var(--cond);min-width:120px}
+.kr-start{padding:16px;text-align:center}
+.kr-start button[hidden]{display:none}
+.kr-start button:disabled{opacity:.45;cursor:default;background:var(--geel)}
+.kr-start span{max-width:300px;padding:6px 10px}
+.kr-start span b{color:var(--asfalt)}
+.kr-uitslag td,.kr-uitslag th{padding:8px 6px;text-align:center;font-size:15px}
+.kr-uitslag td:nth-child(2),.kr-uitslag th:nth-child(2){text-align:left;font-weight:600;width:auto}
+.kr-uitslag td:first-child,.kr-uitslag th:first-child{width:28px;text-align:center;color:var(--sub)}
+.kr-uitslag tr.ik td{background:var(--geel-zacht)}
+.kr-uitslag tr.leeg td{color:var(--sub);font-weight:400}
+.kr-uitslag small{font-weight:400;color:var(--sub)}
+.kr-let{color:var(--geel)}
+.kr-code{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:0 0 10px}
+.kr-code label{display:flex;flex-direction:column;gap:4px;font-size:14px;flex:1 1 180px}
+.kr-code input{height:40px;border:1.5px solid var(--asfalt);background:var(--pagina);color:var(--asfalt);border-radius:4px;padding:0 10px;font:inherit}
+.kr-code button{height:40px;border:0;border-radius:20px;background:var(--geel);color:var(--inkt);font-weight:600;padding:0 16px;cursor:pointer}
+
+/* ---- Tango-training: licht bord zoals bij LinkedIn, met de tekens op de lijnen tussen de vakjes ---- */
+.tg-bord{position:relative;width:min(100%,480px);aspect-ratio:1;margin:0 auto;border:3px solid var(--inkt);outline:1px solid var(--lijn);border-radius:10px;background:#fff;user-select:none;-webkit-user-select:none}
+.tg-raster{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);width:100%;height:100%;border-radius:7px;overflow:hidden}
+.tg-cel{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;margin:0;border:0;border-top:1.5px solid #DCDEE6;border-left:1.5px solid #DCDEE6;border-radius:0;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tg-cel:nth-child(6n+1){border-left:0}
+.tg-cel:nth-child(-n+6){border-top:0}
+.tg-cel.vast{background:#EEF0F5;cursor:default}
+.tg-cel svg{width:60%;height:60%;display:block}
+.tg-cel:focus-visible{outline:3px solid var(--blauw);outline-offset:-4px}
+.tg-cel.fout{background-image:repeating-linear-gradient(135deg,rgba(214,40,57,.5) 0 4px,transparent 4px 10px)}
+.tg-cel.dof{filter:brightness(.55)}
+.tg-cel.streep{background-image:repeating-linear-gradient(135deg,rgba(20,22,26,.55) 0 2px,transparent 2px 8px)}
+.tg-cel.streep svg{opacity:.55}
+.tg-cel.doel{box-shadow:inset 0 0 0 3px var(--inkt),inset 0 0 0 7px var(--geel);z-index:1}
+.tg-bord.klaar .tg-cel{cursor:default}
+.tg-bord.wacht{visibility:hidden}
+.tg-tekens{position:absolute;inset:0;pointer-events:none}
+.tg-teken{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,5.4vw,25px);height:clamp(17px,5.4vw,25px);border-radius:50%;background:#fff;border:1.5px solid #D5D8E0;color:#1B1F26;display:flex;align-items:center;justify-content:center;font:800 clamp(13px,4.2vw,19px)/1 Arial,Helvetica,sans-serif;z-index:2}
+.tg-teken.dof{opacity:.35}
+.tg-teken.aan{border-color:var(--inkt);background:var(--geel);box-shadow:0 0 0 2px var(--inkt)}
+.tg-melding{min-height:21px;max-width:480px;margin:8px auto 0;text-align:center;font-size:14px;font-weight:600;color:var(--rood)}
+@media (prefers-reduced-motion:no-preference){
+  .tg-bord:not(.tg-mini) .tg-cel svg{animation:kr-pop .16s ease-out}
+  .tg-bord:not(.tg-mini) .tg-cel.doel{animation:tg-puls 1.1s ease-in-out infinite}
+  @keyframes tg-puls{50%{box-shadow:inset 0 0 0 3px var(--inkt),inset 0 0 0 4px var(--geel)}}
+  .tg-bord.klaar:not(.tg-mini) .tg-cel svg{animation:kr-feest .6s ease-out}
+}
+.tg-bord.tg-mini{border-width:2px;border-radius:6px}
+.tg-bord.tg-mini .tg-raster{border-radius:4px}
+.tg-bord.tg-mini .tg-cel{cursor:default;border-top-width:1px;border-left-width:1px}
+.tg-bord.tg-mini .tg-cel.doel{box-shadow:inset 0 0 0 2px var(--inkt),inset 0 0 0 5px var(--geel)}
+.tg-bord.tg-mini .tg-cel.fout{background-image:repeating-linear-gradient(135deg,rgba(214,40,57,.5) 0 2px,transparent 2px 6px)}
+.tg-bord.tg-mini .tg-cel.streep{background-image:repeating-linear-gradient(135deg,rgba(20,22,26,.55) 0 1.5px,transparent 1.5px 5px)}
+.tg-bord.tg-mini .tg-teken{width:13px;height:13px;font-size:10px;border-width:1px}
+@media (max-width:520px){.kr-kaart .tg-bord{max-width:260px;margin:0}}
+#speelKies{margin-bottom:0}
+@media (max-width:480px){.tg-knoppen button{flex:1 1 40%;max-width:none}}
+
+/* ---- Sumbreak-training: bord zoals LinkedIn het tekent (lichte modus, vierkante tegels) ----
+   Maten uit LinkedIns SVG van 345 breed: tegels met 12 tussenruimte en hoekjes van 8 (op 77,25),
+   tekst 18 hoog in system-ui 500, jokers met een wit ruitje van 56% op 40%, lege vakjes #E9E3DC. */
+.sb-veld{width:min(100%,480px)}
+.sb-bord{--b:min(100vw - 40px,480px);position:relative;width:100%;aspect-ratio:var(--c)/var(--r);margin:0 auto;padding:4%;border-radius:12px;background:#F8FAFD;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.sb-raster{position:relative;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:calc(100% * 12 / 345);width:100%;height:100%}
+.sb-cel{position:relative;display:flex;align-items:stretch;justify-content:stretch;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:10.4%;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+.sb-cel.leeg{background:#E9E3DC;cursor:default}
+.sb-bol{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10.4%;background:var(--bg);color:var(--tx);transition:box-shadow .12s,transform .12s}
+.sb-bol b{position:relative;font-weight:500;font-size:calc(var(--b) * 18 / 345);line-height:1;font-variant-numeric:tabular-nums}
+.sb-bol.joker i{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:9.2%;background:rgba(255,255,255,.4);transform:rotate(45deg)}
+.sb-cel:focus-visible{outline:none}
+.sb-cel:focus-visible .sb-bol,.sb-cel.leeg:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 5px #0A66C2}
+.sb-cel.sel .sb-bol{box-shadow:0 0 0 3px #fff,0 0 0 6px #1B1F23;transform:scale(1.04)}
+.sb-cel.kan .sb-bol{box-shadow:0 0 0 3px #fff,0 0 0 5px #0A66C2}
+.sb-cel.boven .sb-bol{transform:scale(1.08)}
+.sb-cel.sleept{z-index:5;transition:none;pointer-events:none}
+.sb-cel.sleept .sb-bol{transform:scale(1.06);box-shadow:0 10px 20px rgba(20,22,26,.25)}
+.sb-cel.dof{opacity:.35}
+.sb-cel.bron .sb-bol,.sb-cel.doel .sb-bol{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--geel),0 0 0 7.5px #1B1F23}
+.sb-cel.bron.rood .sb-bol{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--rood),0 0 0 7.5px #1B1F23}
+.sb-cel.fout .sb-bol{background-image:repeating-linear-gradient(135deg,rgba(214,40,57,.6) 0 4px,transparent 4px 10px)}
+.sb-bord.klaar .sb-cel{cursor:default}
+.sb-bord.wacht{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .sb-bord:not(.sb-mini) .sb-cel.nieuw .sb-bol{animation:sb-pop .25s ease-out}
+  @keyframes sb-pop{0%{transform:scale(.75)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .sb-bord:not(.sb-mini) .sb-cel.bron .sb-bol,.sb-bord:not(.sb-mini) .sb-cel.doel .sb-bol{animation:sb-puls 1.1s ease-in-out infinite}
+  @keyframes sb-puls{50%{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--geel),0 0 0 5.5px #1B1F23}}
+  .sb-bord.klaar:not(.sb-mini) .sb-cel.vol .sb-bol{animation:kr-feest .6s ease-out}
+}
+.sb-bord.sb-mini{--b:200px;border-radius:8px;touch-action:auto}
+.sb-bord.sb-mini .sb-cel{cursor:default}
+.sb-bord.sb-mini .sb-cel.bron .sb-bol,.sb-bord.sb-mini .sb-cel.doel .sb-bol{box-shadow:0 0 0 1.5px #fff,0 0 0 3.5px var(--geel),0 0 0 4.5px #1B1F23}
+.sb-bord.sb-mini .sb-cel.bron.rood .sb-bol{box-shadow:0 0 0 1.5px #fff,0 0 0 3.5px var(--rood),0 0 0 4.5px #1B1F23}
+@media (max-width:520px){.kr-kaart .sb-bord{max-width:260px;margin:0}.sb-bord.sb-mini{--b:260px}}
+.kr-lijn s.sb-fout{background:var(--rood);width:3px}
+.sb-echt{margin-top:-4px;flex-wrap:wrap;font-weight:500;font-size:15px}
+.sb-echt select{font-size:16px;min-width:0;max-width:100%}
+/* hint zoals op LinkedIn: rand om het paar, de bron schuift steeds naar het doel en wordt de uitkomst */
+.sb-hintlaag{position:absolute;inset:0;pointer-events:none;z-index:3}
+.sb-hintrand{position:absolute;box-sizing:border-box;border:2px solid #1B1F23;border-radius:calc(var(--b) * 14 / 345)}
+.sb-hintgeest{position:absolute;display:none}
+.sb-hintgeest>div{position:absolute;inset:0;display:flex}
+@media (prefers-reduced-motion:no-preference){
+  .sb-hintgeest{display:block;animation:sb-hint 2.6s ease-in-out infinite}
+  .sb-hintgeest .uit{opacity:0;animation:sb-hint-uit 2.6s ease-in-out infinite}
+  .sb-hintgeest .van{animation:sb-hint-van 2.6s ease-in-out infinite}
+  .sb-cel.hint-bron{background:#E9E3DC}
+  .sb-cel.hint-bron .sb-bol{visibility:hidden}
+  @keyframes sb-hint{0%,18%{transform:none;opacity:1}55%,84%{transform:translate(var(--dx),var(--dy));opacity:1}92%{transform:translate(var(--dx),var(--dy));opacity:0}93%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+  @keyframes sb-hint-uit{0%,45%{opacity:0}55%,100%{opacity:1}}
+  @keyframes sb-hint-van{0%,45%{opacity:1}55%,100%{opacity:0}}
+}
+/* hintknop: tien seconden afkoelen, zichtbaar als een balk die volloopt */
+.sb-hintknop{position:relative;overflow:hidden}
+.sb-hintknop span{position:relative}
+.sb-hintknop.koelt{opacity:.6}
+.sb-hintknop.koelt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--wit-2);transform-origin:left;animation:sb-koel 10s linear forwards}
+@keyframes sb-koel{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tg-melding.info{color:var(--asfalt);font-weight:500}
+.sb-extra{margin-top:0}
+.sb-voorlees{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.mock-kop{background:var(--wit-2);border:1px dashed var(--geel);border-radius:6px;padding:12px 14px;margin-top:16px}
+.mock-kop p{margin:6px 0 0;font-size:14px;color:var(--sub)}
+.mock-kop p b{color:var(--asfalt)}
+.scroll{overflow-x:auto;margin:0 -18px;padding:0 18px}
+.ww{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+.ww th,.ww td{padding:7px 6px;border-top:1px solid var(--lijn);text-align:center;vertical-align:middle}
+.ww thead th{border-top:0;font:700 14px/1.1 var(--cond);color:var(--sub)}
+.th-in{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ww .wk{text-align:left;font:700 16px/1.1 var(--cond);white-space:nowrap;position:sticky;left:0;background:var(--wit)}
+.ww .wk small{display:block;font:500 12px/1.3 Barlow,sans-serif;color:var(--sub)}
+.ww td.ak{background:var(--geel-zacht)}
+.ww tr.nu td,.ww tr.nu th{opacity:.6}
+.ww tfoot td,.ww tfoot th{border-top:2px solid var(--lijn);font-size:13px;color:var(--sub)}
+.ww tfoot b{color:var(--asfalt);font-weight:600}
+.chip{display:inline-block;padding:2px 8px;border-radius:12px;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);margin:1px;white-space:nowrap}
+.leeg-c{color:var(--sub)}
+.wk-d{border-top:1px solid var(--lijn)}
+.wk-d:first-of-type{border-top:0}
+.wk-d summary{list-style:none;display:grid;grid-template-columns:1fr auto auto 14px;align-items:center;gap:8px;padding:8px 0;cursor:pointer;font-size:15px}
+.wk-d summary::-webkit-details-marker{display:none}
+.pijl{width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);justify-self:center;transition:transform .2s}
+.wk-d[open] .pijl{transform:rotate(-135deg)}
+.per-spel{list-style:none;margin:0 0 10px;padding:4px 0 4px 14px;border-left:3px solid var(--geel)}
+.per-spel li{display:grid;grid-template-columns:20px 70px 1fr auto;align-items:center;gap:8px;padding:3px 0;font-size:14px;border:0}
+.per-spel li span{color:var(--sub)}
+.per-spel li small{color:var(--sub);font-variant-numeric:tabular-nums}
+.balk{display:grid;grid-template-columns:60px 1fr 24px;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.balk i{display:block;height:10px;border-radius:5px;width:var(--w);background:var(--c)}
+.balk b{text-align:right}
+</style></head><body><div class="wrap">
+<div class="mock-kop"><div class="tabs" role="group" aria-label="Kies variant">
+<button data-v="A">Variant A: tabel</button><button data-v="B">Variant B: uitklappen</button><button data-v="C">Variant C: per trui</button></div>
+<p id="uitleg"></p></div>
+<section id="erelijst"><h2>Erelijst</h2><div id="ereBody"></div></section>
+</div><script>const CSV = `Datum,Speler,Spel,Tijd,IngevoerdOp
+2026-08-31,Matta,Wend,6,
+2026-08-31,Bouw,Wend,7,
+2026-08-31,Corne,Wend,11,
+2026-08-31,Jari,Wend,17,
+2026-08-31,Matta,Zip,4,
+2026-08-31,Bouw,Zip,5,
+2026-08-31,Corne,Zip,5,
+2026-08-31,Jari,Zip,7,
+2026-08-31,Matta,Patches,8,
+2026-08-31,Bouw,Patches,3,
+2026-08-31,Corne,Patches,4,
+2026-08-31,Jari,Patches,7,
+2026-08-31,Matta,Tango,33,
+2026-08-31,Bouw,Tango,33,
+2026-08-31,Corne,Tango,26,
+2026-08-31,Jari,Tango,47,
+2026-08-31,Matta,Queens,16,
+2026-08-31,Bouw,Queens,7,
+2026-08-31,Corne,Queens,7,
+2026-08-31,Jari,Queens,9,
+2026-09-01,Matta,Wend,13,
+2026-09-01,Bouw,Wend,11,
+2026-09-01,Corne,Wend,13,
+2026-09-01,Jari,Wend,23,
+2026-09-01,Matta,Zip,8,
+2026-09-01,Bouw,Zip,7,
+2026-09-01,Corne,Zip,8,
+2026-09-01,Jari,Zip,7,
+2026-09-01,Matta,Patches,3,
+2026-09-01,Bouw,Patches,4,
+2026-09-01,Corne,Patches,4,
+2026-09-01,Jari,Patches,4,
+2026-09-01,Matta,Tango,27,
+2026-09-01,Bouw,Tango,30,
+2026-09-01,Corne,Tango,31,
+2026-09-01,Jari,Tango,74,
+2026-09-01,Matta,Queens,37,
+2026-09-01,Bouw,Queens,6,
+2026-09-01,Corne,Queens,12,
+2026-09-01,Jari,Queens,11,
+2026-09-02,Matta,Wend,22,
+2026-09-02,Bouw,Wend,16,
+2026-09-02,Corne,Wend,32,
+2026-09-02,Jari,Wend,47,
+2026-09-02,Matta,Zip,23,
+2026-09-02,Bouw,Zip,7,
+2026-09-02,Corne,Zip,18,
+2026-09-02,Jari,Zip,13,
+2026-09-02,Matta,Patches,10,
+2026-09-02,Bouw,Patches,8,
+2026-09-02,Corne,Patches,6,
+2026-09-02,Jari,Patches,15,
+2026-09-02,Matta,Tango,20,
+2026-09-02,Bouw,Tango,33,
+2026-09-02,Corne,Tango,24,
+2026-09-02,Jari,Tango,45,
+2026-09-02,Matta,Queens,23,
+2026-09-02,Bouw,Queens,18,
+2026-09-02,Corne,Queens,18,
+2026-09-02,Jari,Queens,27,
+2026-09-03,Matta,Wend,35,
+2026-09-03,Bouw,Wend,90,
+2026-09-03,Corne,Wend,49,
+2026-09-03,Jari,Wend,13,
+2026-09-03,Matta,Zip,12,
+2026-09-03,Bouw,Zip,8,
+2026-09-03,Corne,Zip,16,
+2026-09-03,Jari,Zip,11,
+2026-09-03,Matta,Patches,12,
+2026-09-03,Bouw,Patches,12,
+2026-09-03,Corne,Patches,18,
+2026-09-03,Jari,Patches,124,
+2026-09-03,Matta,Tango,54,
+2026-09-03,Bouw,Tango,37,
+2026-09-03,Corne,Tango,31,
+2026-09-03,Jari,Tango,49,
+2026-09-03,Matta,Queens,57,
+2026-09-03,Bouw,Queens,62,
+2026-09-03,Corne,Queens,24,
+2026-09-03,Jari,Queens,11,
+2026-09-04,Matta,Wend,47,
+2026-09-04,Bouw,Wend,15,
+2026-09-04,Corne,Wend,51,
+2026-09-04,Jari,Wend,40,
+2026-09-04,Giyo,Wend,123,
+2026-09-04,Matta,Zip,6,
+2026-09-04,Bouw,Zip,28,
+2026-09-04,Corne,Zip,23,
+2026-09-04,Jari,Zip,17,
+2026-09-04,Giyo,Zip,11,
+2026-09-04,Matta,Patches,20,
+2026-09-04,Bouw,Patches,17,
+2026-09-04,Corne,Patches,14,
+2026-09-04,Jari,Patches,33,
+2026-09-04,Giyo,Patches,54,
+2026-09-04,Matta,Tango,58,
+2026-09-04,Bouw,Tango,54,
+2026-09-04,Corne,Tango,23,
+2026-09-04,Jari,Tango,50,
+2026-09-04,Giyo,Tango,233,
+2026-09-04,Matta,Queens,43,
+2026-09-04,Bouw,Queens,19,
+2026-09-04,Corne,Queens,40,
+2026-09-04,Jari,Queens,41,
+2026-09-04,Giyo,Queens,65,
+2026-09-05,Matta,Wend,25,
+2026-09-05,Bouw,Wend,26,
+2026-09-05,Corne,Wend,16,
+2026-09-05,Jari,Wend,61,
+2026-09-05,Giyo,Wend,53,
+2026-09-05,Matta,Zip,16,
+2026-09-05,Bouw,Zip,7,
+2026-09-05,Corne,Zip,11,
+2026-09-05,Jari,Zip,44,
+2026-09-05,Giyo,Zip,7,
+2026-09-05,Matta,Patches,26,
+2026-09-05,Bouw,Patches,84,
+2026-09-05,Corne,Patches,23,
+2026-09-05,Jari,Patches,106,
+2026-09-05,Giyo,Patches,75,
+2026-09-05,Matta,Tango,106,
+2026-09-05,Bouw,Tango,105,
+2026-09-05,Corne,Tango,25,
+2026-09-05,Jari,Tango,45,
+2026-09-05,Giyo,Tango,117,
+2026-09-05,Matta,Queens,83,
+2026-09-05,Bouw,Queens,25,
+2026-09-05,Corne,Queens,41,
+2026-09-05,Jari,Queens,51,
+2026-09-05,Giyo,Queens,91,
+2026-09-06,Matta,Wend,70,
+2026-09-06,Bouw,Wend,109,
+2026-09-06,Corne,Wend,55,
+2026-09-06,Jari,Wend,55,
+2026-09-06,Matta,Zip,20,
+2026-09-06,Bouw,Zip,23,
+2026-09-06,Corne,Zip,12,
+2026-09-06,Jari,Zip,85,
+2026-09-06,Matta,Patches,41,
+2026-09-06,Bouw,Patches,47,
+2026-09-06,Corne,Patches,24,
+2026-09-06,Jari,Patches,85,
+2026-09-06,Matta,Tango,50,
+2026-09-06,Bouw,Tango,44,
+2026-09-06,Corne,Tango,61,
+2026-09-06,Jari,Tango,67,
+2026-09-06,Matta,Queens,158,
+2026-09-06,Bouw,Queens,52,
+2026-09-06,Corne,Queens,61,
+2026-09-06,Jari,Queens,82,
+2026-09-07,Matta,Wend,16,
+2026-09-07,Bouw,Wend,29,
+2026-09-07,Corne,Wend,33,
+2026-09-07,Jari,Wend,16,
+2026-09-07,Giyo,Wend,19,
+2026-09-07,Matta,Zip,15,
+2026-09-07,Bouw,Zip,37,
+2026-09-07,Corne,Zip,12,
+2026-09-07,Jari,Zip,29,
+2026-09-07,Giyo,Zip,15,
+2026-09-07,Matta,Patches,22,
+2026-09-07,Bouw,Patches,8,
+2026-09-07,Corne,Patches,6,
+2026-09-07,Jari,Patches,18,
+2026-09-07,Giyo,Patches,15,
+2026-09-07,Matta,Tango,33,
+2026-09-07,Bouw,Tango,31,
+2026-09-07,Corne,Tango,23,
+2026-09-07,Jari,Tango,32,
+2026-09-07,Giyo,Tango,85,
+2026-09-07,Matta,Queens,15,
+2026-09-07,Bouw,Queens,7,
+2026-09-07,Corne,Queens,9,
+2026-09-07,Jari,Queens,39,
+2026-09-07,Giyo,Queens,21,
+2026-09-08,Matta,Wend,27,
+2026-09-08,Bouw,Wend,25,
+2026-09-08,Corne,Wend,17,
+2026-09-08,Jari,Wend,29,
+2026-09-08,Giyo,Wend,44,
+2026-09-08,Matta,Zip,5,
+2026-09-08,Bouw,Zip,9,
+2026-09-08,Corne,Zip,5,
+2026-09-08,Jari,Zip,27,
+2026-09-08,Giyo,Zip,16,
+2026-09-08,Matta,Patches,11,
+2026-09-08,Bouw,Patches,7,
+2026-09-08,Corne,Patches,37,
+2026-09-08,Jari,Patches,19,
+2026-09-08,Giyo,Patches,37,
+2026-09-08,Matta,Tango,35,
+2026-09-08,Bouw,Tango,27,
+2026-09-08,Corne,Tango,71,
+2026-09-08,Jari,Tango,44,
+2026-09-08,Giyo,Tango,85,
+2026-09-08,Matta,Queens,17,
+2026-09-08,Bouw,Queens,8,
+2026-09-08,Corne,Queens,11,
+2026-09-08,Jari,Queens,11,
+2026-09-08,Giyo,Queens,41,
+2026-09-09,Matta,Wend,27,
+2026-09-09,Bouw,Wend,25,
+2026-09-09,Corne,Wend,17,
+2026-09-09,Jari,Wend,29,
+2026-09-09,Giyo,Wend,44,
+2026-09-09,Matta,Zip,5,
+2026-09-09,Bouw,Zip,9,
+2026-09-09,Corne,Zip,5,
+2026-09-09,Jari,Zip,27,
+2026-09-09,Giyo,Zip,16,
+2026-09-09,Matta,Patches,11,
+2026-09-09,Bouw,Patches,7,
+2026-09-09,Corne,Patches,37,
+2026-09-09,Jari,Patches,19,
+2026-09-09,Giyo,Patches,37,
+2026-09-09,Matta,Tango,35,
+2026-09-09,Bouw,Tango,27,
+2026-09-09,Corne,Tango,71,
+2026-09-09,Jari,Tango,44,
+2026-09-09,Giyo,Tango,85,
+2026-09-09,Matta,Queens,17,
+2026-09-09,Bouw,Queens,8,
+2026-09-09,Corne,Queens,11,
+2026-09-09,Jari,Queens,11,
+2026-09-09,Giyo,Queens,41,
+2026-09-10,Matta,Wend,33,
+2026-09-10,Bouw,Wend,18,
+2026-09-10,Corne,Wend,40,
+2026-09-10,Jari,Wend,22,
+2026-09-10,Giyo,Wend,39,
+2026-09-10,Matta,Zip,7,
+2026-09-10,Bouw,Zip,5,
+2026-09-10,Corne,Zip,6,
+2026-09-10,Jari,Zip,8,
+2026-09-10,Giyo,Zip,7,
+2026-09-10,Matta,Patches,13,
+2026-09-10,Bouw,Patches,21,
+2026-09-10,Corne,Patches,13,
+2026-09-10,Jari,Patches,13,
+2026-09-10,Giyo,Patches,13,
+2026-09-10,Matta,Tango,46,
+2026-09-10,Bouw,Tango,31,
+2026-09-10,Corne,Tango,66,
+2026-09-10,Jari,Tango,43,
+2026-09-10,Giyo,Tango,80,
+2026-09-10,Matta,Queens,25,
+2026-09-10,Bouw,Queens,27,
+2026-09-10,Corne,Queens,12,
+2026-09-10,Jari,Queens,11,
+2026-09-10,Giyo,Queens,12,
+2026-09-11,Matta,Wend,33,
+2026-09-11,Bouw,Wend,11,
+2026-09-11,Corne,Wend,28,
+2026-09-11,Jari,Wend,26,
+2026-09-11,Giyo,Wend,22,
+2026-09-11,Matta,Zip,18,
+2026-09-11,Bouw,Zip,13,
+2026-09-11,Corne,Zip,18,
+2026-09-11,Jari,Zip,30,
+2026-09-11,Giyo,Zip,20,
+2026-09-11,Matta,Patches,26,
+2026-09-11,Bouw,Patches,13,
+2026-09-11,Corne,Patches,15,
+2026-09-11,Jari,Patches,44,
+2026-09-11,Giyo,Patches,37,
+2026-09-11,Matta,Tango,51,
+2026-09-11,Bouw,Tango,41,
+2026-09-11,Corne,Tango,33,
+2026-09-11,Jari,Tango,75,
+2026-09-11,Giyo,Tango,108,
+2026-09-11,Matta,Queens,34,
+2026-09-11,Bouw,Queens,29,
+2026-09-11,Corne,Queens,35,
+2026-09-11,Jari,Queens,45,
+2026-09-11,Giyo,Queens,30,
+2026-09-13,Matta,Wend,81,
+2026-09-13,Bouw,Wend,34,
+2026-09-13,Corne,Wend,45,
+2026-09-13,Jari,Wend,96,
+2026-09-13,Giyo,Wend,127,
+2026-09-13,Matta,Zip,29,
+2026-09-13,Bouw,Zip,6,
+2026-09-13,Corne,Zip,23,
+2026-09-13,Jari,Zip,28,
+2026-09-13,Giyo,Zip,17,
+2026-09-13,Matta,Patches,30,
+2026-09-13,Bouw,Patches,13,
+2026-09-13,Corne,Patches,24,
+2026-09-13,Jari,Patches,14,
+2026-09-13,Giyo,Patches,132,
+2026-09-13,Matta,Tango,73,
+2026-09-13,Bouw,Tango,56,
+2026-09-13,Corne,Tango,34,
+2026-09-13,Jari,Tango,50,
+2026-09-13,Giyo,Tango,122,
+2026-09-13,Matta,Queens,87,
+2026-09-13,Bouw,Queens,159,
+2026-09-13,Corne,Queens,70,
+2026-09-13,Jari,Queens,94,
+2026-09-13,Giyo,Queens,114,
+2026-09-14,Matta,Wend,13,
+2026-09-14,Bouw,Wend,9,
+2026-09-14,Corne,Wend,12,
+2026-09-14,Jari,Wend,6,
+2026-09-14,Giyo,Wend,18,
+2026-09-14,Matta,Zip,4,
+2026-09-14,Bouw,Zip,5,
+2026-09-14,Corne,Zip,5,
+2026-09-14,Jari,Zip,5,
+2026-09-14,Giyo,Zip,7,
+2026-09-14,Matta,Patches,7,
+2026-09-14,Bouw,Patches,5,
+2026-09-14,Corne,Patches,7,
+2026-09-14,Jari,Patches,7,
+2026-09-14,Giyo,Patches,12,
+2026-09-14,Matta,Tango,25,
+2026-09-14,Bouw,Tango,26,
+2026-09-14,Corne,Tango,22,
+2026-09-14,Jari,Tango,48,
+2026-09-14,Giyo,Tango,53,
+2026-09-14,Matta,Queens,11,
+2026-09-14,Bouw,Queens,6,
+2026-09-14,Corne,Queens,8,
+2026-09-14,Jari,Queens,7,
+2026-09-14,Giyo,Queens,13,
+2026-09-15,Matta,Wend,17,
+2026-09-15,Bouw,Wend,14,
+2026-09-15,Corne,Wend,25,
+2026-09-15,Jari,Wend,12,
+2026-09-15,Giyo,Wend,22,
+2026-09-15,Matta,Zip,10,
+2026-09-15,Bouw,Zip,9,
+2026-09-15,Corne,Zip,10,
+2026-09-15,Jari,Zip,13,
+2026-09-15,Giyo,Zip,12,
+2026-09-15,Matta,Patches,14,
+2026-09-15,Bouw,Patches,9,
+2026-09-15,Corne,Patches,8,
+2026-09-15,Jari,Patches,11,
+2026-09-15,Giyo,Patches,18,
+2026-09-15,Matta,Tango,32,
+2026-09-15,Bouw,Tango,49,
+2026-09-15,Corne,Tango,32,
+2026-09-15,Jari,Tango,52,
+2026-09-15,Giyo,Tango,76,
+2026-09-15,Matta,Queens,12,
+2026-09-15,Bouw,Queens,7,
+2026-09-15,Corne,Queens,9,
+2026-09-15,Jari,Queens,20,
+2026-09-15,Giyo,Queens,11,
+2026-09-16,Matta,Wend,30,
+2026-09-16,Bouw,Wend,20,
+2026-09-16,Corne,Wend,26,
+2026-09-16,Jari,Wend,47,
+2026-09-16,Giyo,Wend,47,
+2026-09-16,Matta,Zip,4,
+2026-09-16,Bouw,Zip,3,
+2026-09-16,Corne,Zip,4,
+2026-09-16,Jari,Zip,6,
+2026-09-16,Giyo,Zip,12,
+2026-09-16,Matta,Patches,7,
+2026-09-16,Bouw,Patches,7,
+2026-09-16,Corne,Patches,12,
+2026-09-16,Jari,Patches,16,
+2026-09-16,Giyo,Patches,24,
+2026-09-16,Matta,Tango,37,
+2026-09-16,Bouw,Tango,29,
+2026-09-16,Corne,Tango,30,
+2026-09-16,Jari,Tango,63,
+2026-09-16,Giyo,Tango,83,
+2026-09-16,Matta,Queens,7,
+2026-09-16,Bouw,Queens,7,
+2026-09-16,Corne,Queens,7,
+2026-09-16,Jari,Queens,14,
+2026-09-16,Giyo,Queens,7,
+2026-09-17,Matta,Wend,26,
+2026-09-17,Bouw,Wend,38,
+2026-09-17,Corne,Wend,47,
+2026-09-17,Jari,Wend,88,
+2026-09-17,Giyo,Wend,74,
+2026-09-17,Matta,Zip,9,
+2026-09-17,Bouw,Zip,15,
+2026-09-17,Corne,Zip,11,
+2026-09-17,Jari,Zip,29,
+2026-09-17,Giyo,Zip,21,
+2026-09-17,Matta,Patches,10,
+2026-09-17,Bouw,Patches,10,
+2026-09-17,Corne,Patches,12,
+2026-09-17,Jari,Patches,29,
+2026-09-17,Giyo,Patches,28,
+2026-09-17,Matta,Tango,54,
+2026-09-17,Bouw,Tango,23,
+2026-09-17,Corne,Tango,20,
+2026-09-17,Jari,Tango,40,
+2026-09-17,Giyo,Tango,69,
+2026-09-17,Matta,Queens,34,
+2026-09-17,Bouw,Queens,13,
+2026-09-17,Corne,Queens,28,
+2026-09-17,Jari,Queens,30,
+2026-09-17,Giyo,Queens,29,
+2026-09-18,Matta,Wend,36,
+2026-09-18,Bouw,Wend,28,
+2026-09-18,Corne,Wend,39,
+2026-09-18,Jari,Wend,60,
+2026-09-18,Giyo,Wend,48,
+2026-09-18,Matta,Zip,4,
+2026-09-18,Bouw,Zip,3,
+2026-09-18,Corne,Zip,4,
+2026-09-18,Jari,Zip,7,
+2026-09-18,Giyo,Zip,8,
+2026-09-18,Matta,Patches,27,
+2026-09-18,Bouw,Patches,15,
+2026-09-18,Corne,Patches,25,
+2026-09-18,Jari,Patches,25,
+2026-09-18,Giyo,Patches,22,
+2026-09-18,Matta,Tango,37,
+2026-09-18,Bouw,Tango,54,
+2026-09-18,Corne,Tango,26,
+2026-09-18,Jari,Tango,61,
+2026-09-18,Giyo,Tango,64,
+2026-09-18,Matta,Queens,79,
+2026-09-18,Bouw,Queens,130,
+2026-09-18,Corne,Queens,51,
+2026-09-18,Jari,Queens,31,
+2026-09-18,Giyo,Queens,63,
+2026-09-19,Matta,Wend,51,
+2026-09-19,Bouw,Wend,33,
+2026-09-19,Corne,Wend,25,
+2026-09-19,Jari,Wend,53,
+2026-09-19,Giyo,Wend,55,
+2026-09-19,Matta,Zip,36,
+2026-09-19,Bouw,Zip,90,
+2026-09-19,Corne,Zip,15,
+2026-09-19,Jari,Zip,14,
+2026-09-19,Giyo,Zip,18,
+2026-09-19,Matta,Patches,60,
+2026-09-19,Bouw,Patches,30,
+2026-09-19,Corne,Patches,35,
+2026-09-19,Jari,Patches,28,
+2026-09-19,Giyo,Patches,33,
+2026-09-19,Matta,Tango,38,
+2026-09-19,Bouw,Tango,71,
+2026-09-19,Corne,Tango,26,
+2026-09-19,Jari,Tango,74,
+2026-09-19,Giyo,Tango,63,
+2026-09-19,Matta,Queens,70,
+2026-09-19,Bouw,Queens,25,
+2026-09-19,Corne,Queens,39,
+2026-09-19,Jari,Queens,62,
+2026-09-19,Giyo,Queens,47,
+2026-09-20,Matta,Wend,74,
+2026-09-20,Bouw,Wend,60,
+2026-09-20,Corne,Wend,82,
+2026-09-20,Jari,Wend,109,
+2026-09-20,Giyo,Wend,118,
+2026-09-20,Matta,Zip,12,
+2026-09-20,Bouw,Zip,8,
+2026-09-20,Corne,Zip,11,
+2026-09-20,Jari,Zip,26,
+2026-09-20,Giyo,Zip,46,
+2026-09-20,Matta,Patches,16,
+2026-09-20,Bouw,Patches,22,
+2026-09-20,Corne,Patches,18,
+2026-09-20,Jari,Patches,44,
+2026-09-20,Giyo,Patches,42,
+2026-09-20,Matta,Tango,43,
+2026-09-20,Bouw,Tango,33,
+2026-09-20,Corne,Tango,24,
+2026-09-20,Jari,Tango,42,
+2026-09-20,Matta,Queens,111,
+2026-09-20,Bouw,Queens,55,
+2026-09-20,Corne,Queens,85,
+2026-09-20,Jari,Queens,91,
+2026-09-20,Giyo,Queens,215,
+2026-09-21,Matta,Wend,30,
+2026-09-21,Bouw,Wend,9,
+2026-09-21,Corne,Wend,24,
+2026-09-21,Jari,Wend,24,
+2026-09-21,Giyo,Wend,27,
+2026-09-21,Matta,Zip,4,
+2026-09-21,Bouw,Zip,5,
+2026-09-21,Corne,Zip,4,
+2026-09-21,Jari,Zip,5,
+2026-09-21,Giyo,Zip,10,
+2026-09-21,Matta,Patches,4,
+2026-09-21,Bouw,Patches,11,
+2026-09-21,Corne,Patches,11,
+2026-09-21,Jari,Patches,6,
+2026-09-21,Giyo,Patches,24,
+2026-09-21,Matta,Tango,43,
+2026-09-21,Bouw,Tango,24,
+2026-09-21,Corne,Tango,25,
+2026-09-21,Jari,Tango,44,
+2026-09-21,Giyo,Tango,57,
+2026-09-21,Matta,Queens,13,
+2026-09-21,Bouw,Queens,9,
+2026-09-21,Corne,Queens,11,
+2026-09-21,Jari,Queens,18,
+2026-09-21,Giyo,Queens,14,
+2026-09-22,Matta,Wend,31,
+2026-09-22,Bouw,Wend,13,
+2026-09-22,Corne,Wend,40,
+2026-09-22,Jari,Wend,22,
+2026-09-22,Giyo,Wend,33,
+2026-09-22,Matta,Zip,16,
+2026-09-22,Bouw,Zip,23,
+2026-09-22,Corne,Zip,6,
+2026-09-22,Jari,Zip,15,
+2026-09-22,Giyo,Zip,26,
+2026-09-22,Matta,Patches,17,
+2026-09-22,Bouw,Patches,8,
+2026-09-22,Corne,Patches,12,
+2026-09-22,Jari,Patches,13,
+2026-09-22,Giyo,Patches,18,
+2026-09-22,Matta,Tango,22,
+2026-09-22,Bouw,Tango,32,
+2026-09-22,Corne,Tango,42,
+2026-09-22,Jari,Tango,32,
+2026-09-22,Giyo,Tango,53,
+2026-09-22,Matta,Queens,21,
+2026-09-22,Bouw,Queens,9,
+2026-09-22,Corne,Queens,17,
+2026-09-22,Jari,Queens,14,
+2026-09-22,Giyo,Queens,40,
+2026-09-23,Matta,Wend,31,
+2026-09-23,Bouw,Wend,13,
+2026-09-23,Corne,Wend,40,
+2026-09-23,Jari,Wend,22,
+2026-09-23,Giyo,Wend,33,
+2026-09-23,Matta,Zip,16,
+2026-09-23,Bouw,Zip,23,
+2026-09-23,Corne,Zip,6,
+2026-09-23,Jari,Zip,15,
+2026-09-23,Giyo,Zip,26,
+2026-09-23,Matta,Patches,17,
+2026-09-23,Bouw,Patches,8,
+2026-09-23,Corne,Patches,12,
+2026-09-23,Jari,Patches,13,
+2026-09-23,Giyo,Patches,18,
+2026-09-23,Matta,Tango,22,
+2026-09-23,Bouw,Tango,32,
+2026-09-23,Corne,Tango,42,
+2026-09-23,Jari,Tango,32,
+2026-09-23,Giyo,Tango,53,
+2026-09-23,Matta,Queens,21,
+2026-09-23,Bouw,Queens,9,
+2026-09-23,Corne,Queens,17,
+2026-09-23,Jari,Queens,14,
+2026-09-23,Giyo,Queens,40,
+2026-09-24,Matta,Wend,48,
+2026-09-24,Bouw,Wend,49,
+2026-09-24,Corne,Wend,51,
+2026-09-24,Jari,Wend,41,
+2026-09-24,Giyo,Wend,33,
+2026-09-24,Matta,Zip,5,
+2026-09-24,Bouw,Zip,5,
+2026-09-24,Corne,Zip,5,
+2026-09-24,Jari,Zip,7,
+2026-09-24,Giyo,Zip,14,
+2026-09-24,Matta,Patches,18,
+2026-09-24,Bouw,Patches,30,
+2026-09-24,Corne,Patches,21,
+2026-09-24,Jari,Patches,10,
+2026-09-24,Giyo,Patches,37,
+2026-09-24,Matta,Tango,29,
+2026-09-24,Bouw,Tango,31,
+2026-09-24,Corne,Tango,22,
+2026-09-24,Jari,Tango,47,
+2026-09-24,Giyo,Tango,56,
+2026-09-24,Matta,Queens,52,
+2026-09-24,Bouw,Queens,29,
+2026-09-24,Corne,Queens,49,
+2026-09-24,Jari,Queens,18,
+2026-09-24,Giyo,Queens,100,
+2026-09-25,Matta,Wend,41,
+2026-09-25,Bouw,Wend,57,
+2026-09-25,Corne,Wend,42,
+2026-09-25,Jari,Wend,48,
+2026-09-25,Giyo,Wend,200,
+2026-09-25,Matta,Zip,18,
+2026-09-25,Bouw,Zip,6,
+2026-09-25,Corne,Zip,19,
+2026-09-25,Jari,Zip,24,
+2026-09-25,Matta,Patches,17,
+2026-09-25,Bouw,Patches,12,
+2026-09-25,Corne,Patches,14,
+2026-09-25,Jari,Patches,14,
+2026-09-25,Matta,Tango,32,
+2026-09-25,Bouw,Tango,34,
+2026-09-25,Corne,Tango,23,
+2026-09-25,Jari,Tango,56,
+2026-09-25,Matta,Queens,96,
+2026-09-25,Bouw,Queens,62,
+2026-09-25,Corne,Queens,39,
+2026-09-25,Jari,Queens,89,
+2026-09-26,Matta,Wend,41,
+2026-09-26,Bouw,Wend,26,
+2026-09-26,Corne,Wend,51,
+2026-09-26,Jari,Wend,85,
+2026-09-26,Matta,Zip,14,
+2026-09-26,Bouw,Zip,7,
+2026-09-26,Corne,Zip,31,
+2026-09-26,Jari,Zip,20,
+2026-09-26,Matta,Patches,32,
+2026-09-26,Bouw,Patches,7,
+2026-09-26,Corne,Patches,13,
+2026-09-26,Jari,Patches,79,
+2026-09-26,Matta,Tango,32,
+2026-09-26,Bouw,Tango,28,
+2026-09-26,Corne,Tango,24,
+2026-09-26,Jari,Tango,40,
+2026-09-26,Matta,Queens,139,
+2026-09-26,Bouw,Queens,90,
+2026-09-26,Corne,Queens,24,
+2026-09-26,Jari,Queens,30,
+2026-09-27,Bouw,Wend,83,
+2026-09-27,Corne,Wend,65,
+2026-09-27,Bouw,Zip,18,
+2026-09-27,Corne,Zip,15,
+2026-09-27,Bouw,Patches,81,
+2026-09-27,Corne,Patches,70,
+2026-09-27,Bouw,Tango,30,
+2026-09-27,Corne,Tango,32,
+2026-09-27,Bouw,Queens,89,
+2026-09-27,Corne,Queens,48,
+2026-09-28,Matta,Wend,16,
+2026-09-28,Bouw,Wend,16,
+2026-09-28,Corne,Wend,11,
+2026-09-28,Jari,Wend,21,
+2026-09-28,Giyo,Wend,21,
+2026-09-28,Matta,Zip,5,
+2026-09-28,Bouw,Zip,7,
+2026-09-28,Corne,Zip,4,
+2026-09-28,Jari,Zip,5,
+2026-09-28,Giyo,Zip,7,
+2026-09-28,Matta,Patches,10,
+2026-09-28,Bouw,Patches,7,
+2026-09-28,Corne,Patches,9,
+2026-09-28,Jari,Patches,9,
+2026-09-28,Giyo,Patches,18,
+2026-09-28,Matta,Tango,40,
+2026-09-28,Bouw,Tango,18,
+2026-09-28,Corne,Tango,16,
+2026-09-28,Jari,Tango,39,
+2026-09-28,Giyo,Tango,61,
+2026-09-28,Matta,Queens,12,
+2026-09-28,Bouw,Queens,8,
+2026-09-28,Corne,Queens,8,
+2026-09-28,Jari,Queens,17,
+2026-09-28,Giyo,Queens,10,
+2026-09-29,Matta,Wend,37,
+2026-09-29,Bouw,Wend,20,
+2026-09-29,Corne,Wend,30,
+2026-09-29,Jari,Wend,28,
+2026-09-29,Giyo,Wend,49,
+2026-09-29,Matta,Zip,5,
+2026-09-29,Bouw,Zip,5,
+2026-09-29,Corne,Zip,6,
+2026-09-29,Jari,Zip,8,
+2026-09-29,Giyo,Zip,9,
+2026-09-29,Matta,Patches,14,
+2026-09-29,Bouw,Patches,10,
+2026-09-29,Corne,Patches,9,
+2026-09-29,Jari,Patches,79,
+2026-09-29,Giyo,Patches,36,
+2026-09-29,Matta,Tango,41,
+2026-09-29,Bouw,Tango,24,
+2026-09-29,Corne,Tango,20,
+2026-09-29,Jari,Tango,45,
+2026-09-29,Giyo,Tango,53,
+2026-09-29,Matta,Queens,19,
+2026-09-29,Bouw,Queens,8,
+2026-09-29,Corne,Queens,8,
+2026-09-29,Jari,Queens,11,
+2026-09-29,Giyo,Queens,16,
+2026-09-30,Matta,Wend,20,
+2026-09-30,Bouw,Wend,15,
+2026-09-30,Corne,Wend,23,
+2026-09-30,Jari,Wend,31,
+2026-09-30,Giyo,Wend,25,
+2026-09-30,Matta,Zip,19,
+2026-09-30,Bouw,Zip,4,
+2026-09-30,Corne,Zip,17,
+2026-09-30,Jari,Zip,19,
+2026-09-30,Giyo,Zip,33,
+2026-09-30,Matta,Patches,19,
+2026-09-30,Bouw,Patches,10,
+2026-09-30,Corne,Patches,17,
+2026-09-30,Jari,Patches,17,
+2026-09-30,Giyo,Patches,22,
+2026-09-30,Matta,Tango,33,
+2026-09-30,Bouw,Tango,39,
+2026-09-30,Corne,Tango,18,
+2026-09-30,Jari,Tango,31,
+2026-09-30,Giyo,Tango,67,
+2026-09-30,Matta,Queens,20,
+2026-09-30,Bouw,Queens,23,
+2026-09-30,Corne,Queens,19,
+2026-09-30,Jari,Queens,15,
+2026-09-30,Giyo,Queens,14,
+2026-10-01,Matta,Wend,33,
+2026-10-01,Bouw,Wend,38,
+2026-10-01,Corne,Wend,31,
+2026-10-01,Jari,Wend,34,
+2026-10-01,Giyo,Wend,30,
+2026-10-01,Matta,Zip,13,
+2026-10-01,Bouw,Zip,60,
+2026-10-01,Corne,Zip,12,
+2026-10-01,Jari,Zip,39,
+2026-10-01,Giyo,Zip,34,
+2026-10-01,Matta,Patches,17,
+2026-10-01,Bouw,Patches,8,
+2026-10-01,Corne,Patches,15,
+2026-10-01,Jari,Patches,10,
+2026-10-01,Giyo,Patches,17,
+2026-10-01,Matta,Tango,40,
+2026-10-01,Bouw,Tango,38,
+2026-10-01,Corne,Tango,28,
+2026-10-01,Jari,Tango,54,
+2026-10-01,Giyo,Tango,83,
+2026-10-01,Matta,Queens,83,
+2026-10-01,Bouw,Queens,45,
+2026-10-01,Corne,Queens,42,
+2026-10-01,Jari,Queens,62,
+2026-10-01,Giyo,Queens,89,
+2026-10-02,Matta,Wend,18,
+2026-10-02,Bouw,Wend,21,
+2026-10-02,Corne,Wend,16,
+2026-10-02,Jari,Wend,62,
+2026-10-02,Giyo,Wend,32,
+2026-10-02,Matta,Zip,36,
+2026-10-02,Bouw,Zip,13,
+2026-10-02,Corne,Zip,8,
+2026-10-02,Jari,Zip,57,
+2026-10-02,Giyo,Zip,31,
+2026-10-02,Matta,Patches,30,
+2026-10-02,Bouw,Patches,35,
+2026-10-02,Corne,Patches,14,
+2026-10-02,Jari,Patches,40,
+2026-10-02,Giyo,Patches,64,
+2026-10-02,Matta,Tango,45,
+2026-10-02,Bouw,Tango,46,
+2026-10-02,Corne,Tango,42,
+2026-10-02,Jari,Tango,38,
+2026-10-02,Giyo,Tango,92,
+2026-10-02,Matta,Queens,37,
+2026-10-02,Bouw,Queens,29,
+2026-10-02,Corne,Queens,45,
+2026-10-02,Jari,Queens,27,
+2026-10-02,Giyo,Queens,58,
+2026-10-03,Matta,Wend,35,
+2026-10-03,Bouw,Wend,64,
+2026-10-03,Corne,Wend,64,
+2026-10-03,Jari,Wend,107,
+2026-10-03,Giyo,Wend,76,
+2026-10-03,Matta,Zip,9,
+2026-10-03,Bouw,Zip,20,
+2026-10-03,Corne,Zip,13,
+2026-10-03,Jari,Zip,15,
+2026-10-03,Giyo,Zip,10,
+2026-10-03,Matta,Patches,26,
+2026-10-03,Bouw,Patches,16,
+2026-10-03,Corne,Patches,17,
+2026-10-03,Jari,Patches,94,
+2026-10-03,Giyo,Patches,33,
+2026-10-03,Matta,Tango,27,
+2026-10-03,Bouw,Tango,40,
+2026-10-03,Corne,Tango,21,
+2026-10-03,Jari,Tango,83,
+2026-10-03,Giyo,Tango,94,
+2026-10-03,Matta,Queens,60,
+2026-10-03,Bouw,Queens,32,
+2026-10-03,Corne,Queens,68,
+2026-10-03,Jari,Queens,67,
+2026-10-03,Giyo,Queens,82,
+2026-10-04,Matta,Wend,48,
+2026-10-04,Bouw,Wend,79,
+2026-10-04,Corne,Wend,59,
+2026-10-04,Jari,Wend,44,
+2026-10-04,Giyo,Wend,45,
+2026-10-04,Matta,Zip,42,
+2026-10-04,Bouw,Zip,47,
+2026-10-04,Corne,Zip,26,
+2026-10-04,Jari,Zip,81,
+2026-10-04,Giyo,Zip,41,
+2026-10-04,Matta,Patches,43,
+2026-10-04,Bouw,Patches,95,
+2026-10-04,Corne,Patches,59,
+2026-10-04,Jari,Patches,33,
+2026-10-04,Giyo,Patches,26,
+2026-10-04,Matta,Tango,61,
+2026-10-04,Bouw,Tango,36,
+2026-10-04,Corne,Tango,36,
+2026-10-04,Jari,Tango,75,
+2026-10-04,Giyo,Tango,110,
+2026-10-04,Matta,Queens,99,
+2026-10-04,Bouw,Queens,253,
+2026-10-04,Corne,Queens,100,
+2026-10-04,Jari,Queens,153,
+2026-10-04,Giyo,Queens,103,
+2026-10-05,Matta,Wend,13,
+2026-10-05,Bouw,Wend,9,
+2026-10-05,Corne,Wend,18,
+2026-10-05,Jari,Wend,22,
+2026-10-05,Giyo,Wend,26,
+2026-10-05,Matta,Zip,10,
+2026-10-05,Bouw,Zip,6,
+2026-10-05,Corne,Zip,8,
+2026-10-05,Jari,Zip,8,
+2026-10-05,Giyo,Zip,7,
+2026-10-05,Matta,Patches,5,
+2026-10-05,Bouw,Patches,9,
+2026-10-05,Corne,Patches,4,
+2026-10-05,Jari,Patches,5,
+2026-10-05,Giyo,Patches,5,
+2026-10-05,Matta,Tango,27,
+2026-10-05,Bouw,Tango,39,
+2026-10-05,Corne,Tango,23,
+2026-10-05,Jari,Tango,39,
+2026-10-05,Giyo,Tango,40,
+2026-10-05,Matta,Queens,11,
+2026-10-05,Bouw,Queens,7,
+2026-10-05,Corne,Queens,7,
+2026-10-05,Jari,Queens,9,
+2026-10-05,Giyo,Queens,10,
+2026-10-06,Matta,Wend,14,
+2026-10-06,Bouw,Wend,15,
+2026-10-06,Corne,Wend,13,
+2026-10-06,Giyo,Wend,13,
+2026-10-06,Matta,Zip,4,
+2026-10-06,Bouw,Zip,3,
+2026-10-06,Corne,Zip,4,
+2026-10-06,Giyo,Zip,4,
+2026-10-06,Matta,Patches,5,
+2026-10-06,Bouw,Patches,18,
+2026-10-06,Corne,Patches,6,
+2026-10-06,Giyo,Patches,7,
+2026-10-06,Matta,Tango,35,
+2026-10-06,Bouw,Tango,22,
+2026-10-06,Corne,Tango,19,
+2026-10-06,Giyo,Tango,41,
+2026-10-06,Matta,Queens,5,
+2026-10-06,Bouw,Queens,10,
+2026-10-06,Corne,Queens,12,
+2026-10-06,Giyo,Queens,12,
+2026-10-07,Matta,Wend,45,
+2026-10-07,Bouw,Wend,24,
+2026-10-07,Corne,Wend,32,
+2026-10-07,Giyo,Wend,39,
+2026-10-07,Matta,Zip,10,
+2026-10-07,Bouw,Zip,14,
+2026-10-07,Corne,Zip,11,
+2026-10-07,Giyo,Zip,7,
+2026-10-07,Matta,Patches,15,
+2026-10-07,Bouw,Patches,8,
+2026-10-07,Corne,Patches,11,
+2026-10-07,Giyo,Patches,11,
+2026-10-07,Matta,Tango,29,
+2026-10-07,Bouw,Tango,22,
+2026-10-07,Corne,Tango,25,
+2026-10-07,Giyo,Tango,42,
+2026-10-07,Matta,Queens,42,
+2026-10-07,Bouw,Queens,19,
+2026-10-07,Corne,Queens,36,
+2026-10-07,Giyo,Queens,39,
+2026-10-08,Matta,Wend,16,
+2026-10-08,Bouw,Wend,31,
+2026-10-08,Corne,Wend,35,
+2026-10-08,Giyo,Wend,22,
+2026-10-08,Matta,Zip,5,
+2026-10-08,Bouw,Zip,8,
+2026-10-08,Corne,Zip,5,
+2026-10-08,Giyo,Zip,9,
+2026-10-08,Matta,Patches,21,
+2026-10-08,Bouw,Patches,11,
+2026-10-08,Corne,Patches,14,
+2026-10-08,Giyo,Patches,22,
+2026-10-08,Matta,Tango,27,
+2026-10-08,Bouw,Tango,29,
+2026-10-08,Corne,Tango,21,
+2026-10-08,Giyo,Tango,47,
+2026-10-08,Matta,Queens,53,
+2026-10-08,Bouw,Queens,10,
+2026-10-08,Corne,Queens,23,
+2026-10-08,Giyo,Queens,16,
+2026-10-09,Matta,Wend,29,
+2026-10-09,Bouw,Wend,23,
+2026-10-09,Corne,Wend,63,
+2026-10-09,Giyo,Wend,57,
+2026-10-09,Matta,Zip,13,
+2026-10-09,Bouw,Zip,46,
+2026-10-09,Corne,Zip,39,
+2026-10-09,Giyo,Zip,37,
+2026-10-09,Matta,Patches,10,
+2026-10-09,Bouw,Patches,19,
+2026-10-09,Corne,Patches,12,
+2026-10-09,Giyo,Patches,13,
+2026-10-09,Matta,Tango,49,
+2026-10-09,Bouw,Tango,24,
+2026-10-09,Corne,Tango,27,
+2026-10-09,Giyo,Tango,51,
+2026-10-09,Matta,Queens,21,
+2026-10-09,Bouw,Queens,26,
+2026-10-09,Corne,Queens,24,
+2026-10-09,Giyo,Queens,18,
+2026-10-10,Matta,Wend,38,
+2026-10-10,Bouw,Wend,61,
+2026-10-10,Corne,Wend,42,
+2026-10-10,Giyo,Wend,82,
+2026-10-10,Matta,Zip,8,
+2026-10-10,Bouw,Zip,10,
+2026-10-10,Corne,Zip,8,
+2026-10-10,Giyo,Zip,12,
+2026-10-10,Matta,Patches,20,
+2026-10-10,Bouw,Patches,24,
+2026-10-10,Corne,Patches,14,
+2026-10-10,Giyo,Patches,20,
+2026-10-10,Matta,Tango,38,
+2026-10-10,Bouw,Tango,34,
+2026-10-10,Corne,Tango,26,
+2026-10-10,Giyo,Tango,62,
+2026-10-10,Matta,Queens,25,
+2026-10-10,Bouw,Queens,134,
+2026-10-10,Corne,Queens,44,
+2026-10-10,Giyo,Queens,27,
+2026-10-11,Matta,Wend,47,
+2026-10-11,Bouw,Wend,56,
+2026-10-11,Corne,Wend,58,
+2026-10-11,Giyo,Wend,122,
+2026-10-11,Matta,Zip,11,
+2026-10-11,Bouw,Zip,22,
+2026-10-11,Corne,Zip,15,
+2026-10-11,Giyo,Zip,15,
+2026-10-11,Matta,Patches,19,
+2026-10-11,Bouw,Patches,167,
+2026-10-11,Corne,Patches,85,
+2026-10-11,Giyo,Patches,54,
+2026-10-11,Matta,Tango,38,
+2026-10-11,Bouw,Tango,35,
+2026-10-11,Corne,Tango,36,
+2026-10-11,Giyo,Tango,71,
+2026-10-11,Matta,Queens,62,
+2026-10-11,Bouw,Queens,176,
+2026-10-11,Corne,Queens,95,
+2026-10-11,Giyo,Queens,120,
+2026-10-12,Matta,Wend,14,
+2026-10-12,Bouw,Wend,27,
+2026-10-12,Corne,Wend,23,
+2026-10-12,Giyo,Wend,15,
+2026-10-12,Matta,Zip,13,
+2026-10-12,Bouw,Zip,4,
+2026-10-12,Corne,Zip,5,
+2026-10-12,Giyo,Zip,8,
+2026-10-12,Matta,Patches,5,
+2026-10-12,Bouw,Patches,4,
+2026-10-12,Corne,Patches,6,
+2026-10-12,Giyo,Patches,9,
+2026-10-12,Matta,Tango,35,
+2026-10-12,Bouw,Tango,23,
+2026-10-12,Corne,Tango,23,
+2026-10-12,Giyo,Tango,43,
+2026-10-12,Matta,Queens,11,
+2026-10-12,Bouw,Queens,6,
+2026-10-12,Corne,Queens,10,
+2026-10-12,Giyo,Queens,28,
+2026-10-13,Matta,Wend,17,
+2026-10-13,Bouw,Wend,16,
+2026-10-13,Corne,Wend,19,
+2026-10-13,Giyo,Wend,11,
+2026-10-13,Matta,Zip,6,
+2026-10-13,Bouw,Zip,3,
+2026-10-13,Corne,Zip,4,
+2026-10-13,Giyo,Zip,7,
+2026-10-13,Matta,Patches,8,
+2026-10-13,Bouw,Patches,18,
+2026-10-13,Corne,Patches,8,
+2026-10-13,Giyo,Patches,20,
+2026-10-13,Matta,Tango,49,
+2026-10-13,Bouw,Tango,43,
+2026-10-13,Corne,Tango,27,
+2026-10-13,Giyo,Tango,59,
+2026-10-13,Matta,Queens,22,
+2026-10-13,Bouw,Queens,15,
+2026-10-13,Corne,Queens,13,
+2026-10-13,Giyo,Queens,14,
+2026-10-14,Matta,Wend,17,
+2026-10-14,Bouw,Wend,22,
+2026-10-14,Corne,Wend,23,
+2026-10-14,Giyo,Wend,13,
+2026-10-14,Matta,Zip,4,
+2026-10-14,Bouw,Zip,4,
+2026-10-14,Corne,Zip,4,
+2026-10-14,Giyo,Zip,6,
+2026-10-14,Matta,Patches,8,
+2026-10-14,Bouw,Patches,6,
+2026-10-14,Corne,Patches,6,
+2026-10-14,Giyo,Patches,25,
+2026-10-14,Matta,Tango,29,
+2026-10-14,Bouw,Tango,23,
+2026-10-14,Corne,Tango,18,
+2026-10-14,Giyo,Tango,37,
+2026-10-14,Matta,Queens,16,
+2026-10-14,Bouw,Queens,13,
+2026-10-14,Corne,Queens,25,
+2026-10-14,Giyo,Queens,47,
+2026-10-15,Matta,Wend,17,
+2026-10-15,Bouw,Wend,14,
+2026-10-15,Corne,Wend,18,
+2026-10-15,Giyo,Wend,29,
+2026-10-15,Matta,Zip,40,
+2026-10-15,Bouw,Zip,59,
+2026-10-15,Corne,Zip,73,
+2026-10-15,Giyo,Zip,106,
+2026-10-15,Matta,Patches,8,
+2026-10-15,Bouw,Patches,7,
+2026-10-15,Corne,Patches,7,
+2026-10-15,Giyo,Patches,8,
+2026-10-15,Matta,Tango,42,
+2026-10-15,Bouw,Tango,30,
+2026-10-15,Corne,Tango,23,
+2026-10-15,Giyo,Tango,58,
+2026-10-15,Matta,Queens,29,
+2026-10-15,Bouw,Queens,13,
+2026-10-15,Corne,Queens,16,
+2026-10-15,Giyo,Queens,10,
+2026-10-16,Matta,Wend,37,
+2026-10-16,Bouw,Wend,31,
+2026-10-16,Corne,Wend,39,
+2026-10-16,Giyo,Wend,38,
+2026-10-16,Matta,Zip,10,
+2026-10-16,Bouw,Zip,33,
+2026-10-16,Corne,Zip,13,
+2026-10-16,Giyo,Zip,19,
+2026-10-16,Matta,Patches,11,
+2026-10-16,Bouw,Patches,11,
+2026-10-16,Corne,Patches,17,
+2026-10-16,Giyo,Patches,15,
+2026-10-16,Matta,Tango,33,
+2026-10-16,Bouw,Tango,48,
+2026-10-16,Corne,Tango,30,
+2026-10-16,Giyo,Tango,62,
+2026-10-16,Matta,Queens,72,
+2026-10-16,Bouw,Queens,70,
+2026-10-16,Corne,Queens,29,
+2026-10-16,Giyo,Queens,52,
+2026-10-17,Matta,Wend,62,
+2026-10-17,Bouw,Wend,71,
+2026-10-17,Corne,Wend,40,
+2026-10-17,Giyo,Wend,73,
+2026-10-17,Matta,Zip,13,
+2026-10-17,Bouw,Zip,12,
+2026-10-17,Corne,Zip,19,
+2026-10-17,Giyo,Zip,21,
+2026-10-17,Matta,Patches,6,
+2026-10-17,Bouw,Patches,17,
+2026-10-17,Corne,Patches,28,
+2026-10-17,Giyo,Patches,11,
+2026-10-17,Matta,Tango,36,
+2026-10-17,Bouw,Tango,45,
+2026-10-17,Corne,Tango,55,
+2026-10-17,Giyo,Tango,53,
+2026-10-17,Matta,Queens,28,
+2026-10-17,Bouw,Queens,28,
+2026-10-17,Corne,Queens,42,
+2026-10-17,Giyo,Queens,58,
+2026-10-18,Matta,Wend,52,
+2026-10-18,Bouw,Wend,35,
+2026-10-18,Corne,Wend,36,
+2026-10-18,Giyo,Wend,51,
+2026-10-18,Matta,Zip,13,
+2026-10-18,Bouw,Zip,11,
+2026-10-18,Corne,Zip,14,
+2026-10-18,Giyo,Zip,45,
+2026-10-18,Matta,Patches,25,
+2026-10-18,Bouw,Patches,18,
+2026-10-18,Corne,Patches,25,
+2026-10-18,Giyo,Patches,50,
+2026-10-18,Matta,Tango,39,
+2026-10-18,Bouw,Tango,35,
+2026-10-18,Corne,Tango,39,
+2026-10-18,Giyo,Tango,64,
+2026-10-18,Matta,Queens,73,
+2026-10-18,Bouw,Queens,40,
+2026-10-18,Corne,Queens,61,
+2026-10-18,Giyo,Queens,97,
+2026-10-19,Matta,Wend,23,
+2026-10-19,Bouw,Wend,10,
+2026-10-19,Corne,Wend,10,
+2026-10-19,Jari,Wend,14,
+2026-10-19,Giyo,Wend,10,
+2026-10-19,Matta,Zip,3,
+2026-10-19,Bouw,Zip,3,
+2026-10-19,Corne,Zip,3,
+2026-10-19,Jari,Zip,4,
+2026-10-19,Giyo,Zip,4,
+2026-10-19,Matta,Patches,8,
+2026-10-19,Bouw,Patches,6,
+2026-10-19,Corne,Patches,7,
+2026-10-19,Jari,Patches,12,
+2026-10-19,Giyo,Patches,17,
+2026-10-19,Matta,Tango,28,
+2026-10-19,Bouw,Tango,19,
+2026-10-19,Corne,Tango,16,
+2026-10-19,Jari,Tango,21,
+2026-10-19,Giyo,Tango,30,
+2026-10-19,Matta,Queens,21,
+2026-10-19,Bouw,Queens,9,
+2026-10-19,Corne,Queens,10,
+2026-10-19,Jari,Queens,12,
+2026-10-19,Giyo,Queens,19,
+2026-10-20,Matta,Wend,17,
+2026-10-20,Bouw,Wend,23,
+2026-10-20,Corne,Wend,16,
+2026-10-20,Jari,Wend,12,
+2026-10-20,Giyo,Wend,20,
+2026-10-20,Matta,Zip,9,
+2026-10-20,Bouw,Zip,5,
+2026-10-20,Corne,Zip,8,
+2026-10-20,Jari,Zip,12,
+2026-10-20,Giyo,Zip,9,
+2026-10-20,Matta,Patches,13,
+2026-10-20,Bouw,Patches,24,
+2026-10-20,Corne,Patches,29,
+2026-10-20,Jari,Patches,10,
+2026-10-20,Giyo,Patches,15,
+2026-10-20,Matta,Tango,21,
+2026-10-20,Bouw,Tango,44,
+2026-10-20,Corne,Tango,21,
+2026-10-20,Jari,Tango,29,
+2026-10-20,Giyo,Tango,29,
+2026-10-20,Matta,Queens,21,
+2026-10-20,Bouw,Queens,13,
+2026-10-20,Corne,Queens,9,
+2026-10-20,Jari,Queens,13,
+2026-10-20,Giyo,Queens,19,
+2026-10-21,Matta,Wend,31,
+2026-10-21,Bouw,Wend,67,
+2026-10-21,Corne,Wend,42,
+2026-10-21,Jari,Wend,48,
+2026-10-21,Giyo,Wend,36,
+2026-10-21,Matta,Zip,11,
+2026-10-21,Bouw,Zip,5,
+2026-10-21,Corne,Zip,18,
+2026-10-21,Jari,Zip,7,
+2026-10-21,Giyo,Zip,4,
+2026-10-21,Matta,Patches,14,
+2026-10-21,Bouw,Patches,42,
+2026-10-21,Corne,Patches,14,
+2026-10-21,Jari,Patches,16,
+2026-10-21,Giyo,Patches,13,
+2026-10-21,Matta,Tango,19,
+2026-10-21,Bouw,Tango,22,
+2026-10-21,Corne,Tango,26,
+2026-10-21,Jari,Tango,18,
+2026-10-21,Giyo,Tango,28,
+2026-10-21,Matta,Queens,10,
+2026-10-21,Bouw,Queens,12,
+2026-10-21,Corne,Queens,12,
+2026-10-21,Jari,Queens,39,
+2026-10-21,Giyo,Queens,75,
+2026-10-22,Matta,Wend,45,
+2026-10-22,Bouw,Wend,52,
+2026-10-22,Corne,Wend,21,
+2026-10-22,Jari,Wend,25,
+2026-10-22,Giyo,Wend,20,
+2026-10-22,Matta,Zip,7,
+2026-10-22,Bouw,Zip,6,
+2026-10-22,Corne,Zip,6,
+2026-10-22,Jari,Zip,7,
+2026-10-22,Giyo,Zip,14,
+2026-10-22,Matta,Patches,15,
+2026-10-22,Bouw,Patches,48,
+2026-10-22,Corne,Patches,11,
+2026-10-22,Jari,Patches,10,
+2026-10-22,Giyo,Patches,17,
+2026-10-22,Matta,Tango,27,
+2026-10-22,Bouw,Tango,44,
+2026-10-22,Corne,Tango,21,
+2026-10-22,Jari,Tango,84,
+2026-10-22,Giyo,Tango,52,
+2026-10-22,Matta,Queens,28,
+2026-10-22,Bouw,Queens,26,
+2026-10-22,Corne,Queens,20,
+2026-10-22,Jari,Queens,12,
+2026-10-22,Giyo,Queens,37,
+2026-10-23,Matta,Wend,30,
+2026-10-23,Bouw,Wend,76,
+2026-10-23,Corne,Wend,32,
+2026-10-23,Jari,Wend,47,
+2026-10-23,Giyo,Wend,55,
+2026-10-23,Matta,Zip,14,
+2026-10-23,Bouw,Zip,9,
+2026-10-23,Corne,Zip,12,
+2026-10-23,Jari,Zip,25,
+2026-10-23,Giyo,Zip,10,
+2026-10-23,Matta,Patches,15,
+2026-10-23,Bouw,Patches,14,
+2026-10-23,Corne,Patches,17,
+2026-10-23,Jari,Patches,18,
+2026-10-23,Giyo,Patches,18,
+2026-10-23,Matta,Tango,59,
+2026-10-23,Bouw,Tango,33,
+2026-10-23,Corne,Tango,28,
+2026-10-23,Jari,Tango,43,
+2026-10-23,Giyo,Tango,63,
+2026-10-23,Matta,Queens,67,
+2026-10-23,Bouw,Queens,45,
+2026-10-23,Corne,Queens,57,
+2026-10-23,Jari,Queens,23,
+2026-10-23,Giyo,Queens,80,
+2026-10-24,Matta,Wend,11,
+2026-10-24,Bouw,Wend,7,
+2026-10-24,Corne,Wend,13,
+2026-10-24,Jari,Wend,30,
+2026-10-24,Giyo,Wend,16,
+2026-10-24,Cas,Wend,14,
+2026-10-24,Matta,Zip,40,
+2026-10-24,Bouw,Zip,57,
+2026-10-24,Corne,Zip,50,
+2026-10-24,Jari,Zip,60,
+2026-10-24,Giyo,Zip,52,
+2026-10-24,Cas,Zip,77,
+2026-10-24,Matta,Patches,24,
+2026-10-24,Bouw,Patches,19,
+2026-10-24,Corne,Patches,22,
+2026-10-24,Jari,Patches,32,
+2026-10-24,Giyo,Patches,21,
+2026-10-24,Cas,Patches,17,
+2026-10-24,Matta,Tango,47,
+2026-10-24,Bouw,Tango,45,
+2026-10-24,Corne,Tango,47,
+2026-10-24,Jari,Tango,67,
+2026-10-24,Giyo,Tango,69,
+2026-10-24,Cas,Tango,81,
+2026-10-24,Matta,Queens,39,
+2026-10-24,Bouw,Queens,30,
+2026-10-24,Corne,Queens,32,
+2026-10-24,Jari,Queens,20,
+2026-10-24,Giyo,Queens,71,
+2026-10-24,Cas,Queens,72,
+2026-10-25,Matta,Wend,55,
+2026-10-25,Bouw,Wend,54,
+2026-10-25,Corne,Wend,105,
+2026-10-25,Jari,Wend,50,
+2026-10-25,Giyo,Wend,56,
+2026-10-25,Cas,Wend,45,
+2026-10-25,Matta,Zip,25,
+2026-10-25,Bouw,Zip,57,
+2026-10-25,Corne,Zip,17,
+2026-10-25,Jari,Zip,40,
+2026-10-25,Giyo,Zip,20,
+2026-10-25,Cas,Zip,41,
+2026-10-25,Matta,Patches,119,
+2026-10-25,Bouw,Patches,38,
+2026-10-25,Corne,Patches,122,
+2026-10-25,Jari,Patches,37,
+2026-10-25,Giyo,Patches,61,
+2026-10-25,Cas,Patches,38,
+2026-10-25,Matta,Tango,30,
+2026-10-25,Bouw,Tango,27,
+2026-10-25,Corne,Tango,36,
+2026-10-25,Jari,Tango,57,
+2026-10-25,Giyo,Tango,39,
+2026-10-25,Cas,Tango,40,
+2026-10-25,Matta,Queens,105,
+2026-10-25,Bouw,Queens,50,
+2026-10-25,Corne,Queens,67,
+2026-10-25,Jari,Queens,75,
+2026-10-25,Giyo,Queens,81,
+2026-10-25,Cas,Queens,90,
+2026-10-26,Matta,Wend,22,
+2026-10-26,Bouw,Wend,16,
+2026-10-26,Corne,Wend,9,
+2026-10-26,Jari,Wend,31,
+2026-10-26,Giyo,Wend,21,
+2026-10-26,Cas,Wend,21,
+2026-10-26,Matta,Zip,4,
+2026-10-26,Bouw,Zip,4,
+2026-10-26,Corne,Zip,9,
+2026-10-26,Jari,Zip,6,
+2026-10-26,Giyo,Zip,8,
+2026-10-26,Cas,Zip,7,
+2026-10-26,Matta,Patches,9,
+2026-10-26,Bouw,Patches,5,
+2026-10-26,Corne,Patches,6,
+2026-10-26,Jari,Patches,19,
+2026-10-26,Giyo,Patches,13,
+2026-10-26,Cas,Patches,9,
+2026-10-26,Matta,Tango,34,
+2026-10-26,Bouw,Tango,24,
+2026-10-26,Corne,Tango,21,
+2026-10-26,Jari,Tango,25,
+2026-10-26,Giyo,Tango,34,
+2026-10-26,Cas,Tango,26,
+2026-10-26,Matta,Queens,31,
+2026-10-26,Bouw,Queens,8,
+2026-10-26,Corne,Queens,10,
+2026-10-26,Jari,Queens,12,
+2026-10-26,Giyo,Queens,11,
+2026-10-26,Cas,Queens,17,
+2026-10-27,Matta,Wend,26,
+2026-10-27,Bouw,Wend,8,
+2026-10-27,Corne,Wend,24,
+2026-10-27,Jari,Wend,21,
+2026-10-27,Giyo,Wend,36,
+2026-10-27,Cas,Wend,25,
+2026-10-27,Matta,Zip,5,
+2026-10-27,Bouw,Zip,6,
+2026-10-27,Corne,Zip,9,
+2026-10-27,Jari,Zip,9,
+2026-10-27,Giyo,Zip,9,
+2026-10-27,Cas,Zip,6,
+2026-10-27,Matta,Patches,15,
+2026-10-27,Bouw,Patches,7,
+2026-10-27,Corne,Patches,15,
+2026-10-27,Jari,Patches,22,
+2026-10-27,Giyo,Patches,9,
+2026-10-27,Cas,Patches,9,
+2026-10-27,Matta,Tango,30,
+2026-10-27,Bouw,Tango,23,
+2026-10-27,Corne,Tango,22,
+2026-10-27,Jari,Tango,43,
+2026-10-27,Giyo,Tango,53,
+2026-10-27,Cas,Tango,30,
+2026-10-27,Matta,Queens,9,
+2026-10-27,Bouw,Queens,13,
+2026-10-27,Corne,Queens,11,
+2026-10-27,Jari,Queens,19,
+2026-10-27,Giyo,Queens,13,
+2026-10-27,Cas,Queens,26,
+2026-10-28,Matta,Wend,27,
+2026-10-28,Bouw,Wend,48,
+2026-10-28,Corne,Wend,25,
+2026-10-28,Jari,Wend,29,
+2026-10-28,Giyo,Wend,25,
+2026-10-28,Cas,Wend,29,
+2026-10-28,Matta,Zip,8,
+2026-10-28,Bouw,Zip,6,
+2026-10-28,Corne,Zip,7,
+2026-10-28,Jari,Zip,10,
+2026-10-28,Giyo,Zip,10,
+2026-10-28,Cas,Zip,9,
+2026-10-28,Matta,Patches,7,
+2026-10-28,Bouw,Patches,8,
+2026-10-28,Corne,Patches,8,
+2026-10-28,Jari,Patches,13,
+2026-10-28,Giyo,Patches,9,
+2026-10-28,Cas,Patches,9,
+2026-10-28,Matta,Tango,33,
+2026-10-28,Bouw,Tango,22,
+2026-10-28,Corne,Tango,28,
+2026-10-28,Jari,Tango,40,
+2026-10-28,Giyo,Tango,31,
+2026-10-28,Cas,Tango,27,
+2026-10-28,Matta,Queens,13,
+2026-10-28,Bouw,Queens,10,
+2026-10-28,Corne,Queens,16,
+2026-10-28,Jari,Queens,15,
+2026-10-28,Giyo,Queens,30,
+2026-10-28,Cas,Queens,25,
+2026-10-29,Matta,Wend,29,
+2026-10-29,Bouw,Wend,23,
+2026-10-29,Corne,Wend,29,
+2026-10-29,Jari,Wend,43,
+2026-10-29,Giyo,Wend,23,
+2026-10-29,Cas,Wend,35,
+2026-10-29,Matta,Zip,20,
+2026-10-29,Bouw,Zip,11,
+2026-10-29,Corne,Zip,17,
+2026-10-29,Jari,Zip,33,
+2026-10-29,Giyo,Zip,13,
+2026-10-29,Cas,Zip,17,
+2026-10-29,Matta,Patches,31,
+2026-10-29,Bouw,Patches,28,
+2026-10-29,Corne,Patches,10,
+2026-10-29,Jari,Patches,10,
+2026-10-29,Giyo,Patches,46,
+2026-10-29,Cas,Patches,16,
+2026-10-29,Matta,Tango,23,
+2026-10-29,Bouw,Tango,28,
+2026-10-29,Corne,Tango,24,
+2026-10-29,Jari,Tango,58,
+2026-10-29,Giyo,Tango,36,
+2026-10-29,Cas,Tango,28,
+2026-10-29,Matta,Queens,11,
+2026-10-29,Bouw,Queens,11,
+2026-10-29,Corne,Queens,19,
+2026-10-29,Jari,Queens,11,
+2026-10-29,Giyo,Queens,12,
+2026-10-29,Cas,Queens,36,
+2026-10-30,Matta,Wend,35,
+2026-10-30,Bouw,Wend,34,
+2026-10-30,Corne,Wend,36,
+2026-10-30,Jari,Wend,42,
+2026-10-30,Giyo,Wend,55,
+2026-10-30,Cas,Wend,46,
+2026-10-30,Matta,Zip,13,
+2026-10-30,Bouw,Zip,11,
+2026-10-30,Corne,Zip,20,
+2026-10-30,Jari,Zip,11,
+2026-10-30,Giyo,Zip,32,
+2026-10-30,Cas,Zip,40,
+2026-10-30,Matta,Patches,21,
+2026-10-30,Bouw,Patches,26,
+2026-10-30,Corne,Patches,17,
+2026-10-30,Jari,Patches,16,
+2026-10-30,Giyo,Patches,18,
+2026-10-30,Cas,Patches,40,
+2026-10-30,Matta,Tango,42,
+2026-10-30,Bouw,Tango,27,
+2026-10-30,Corne,Tango,25,
+2026-10-30,Jari,Tango,76,
+2026-10-30,Giyo,Tango,42,
+2026-10-30,Cas,Tango,43,
+2026-10-30,Matta,Queens,41,
+2026-10-30,Bouw,Queens,42,
+2026-10-30,Corne,Queens,36,
+2026-10-30,Jari,Queens,34,
+2026-10-30,Giyo,Queens,60,
+2026-10-30,Cas,Queens,80,
+2026-10-31,Matta,Wend,37,
+2026-10-31,Bouw,Wend,49,
+2026-10-31,Corne,Wend,48,
+2026-10-31,Jari,Wend,56,
+2026-10-31,Giyo,Wend,36,
+2026-10-31,Cas,Wend,35,
+2026-10-31,Matta,Zip,24,
+2026-10-31,Bouw,Zip,5,
+2026-10-31,Corne,Zip,15,
+2026-10-31,Jari,Zip,10,
+2026-10-31,Giyo,Zip,20,
+2026-10-31,Cas,Zip,15,
+2026-10-31,Matta,Patches,12,
+2026-10-31,Bouw,Patches,23,
+2026-10-31,Corne,Patches,10,
+2026-10-31,Jari,Patches,60,
+2026-10-31,Giyo,Patches,11,
+2026-10-31,Cas,Patches,14,
+2026-10-31,Matta,Tango,35,
+2026-10-31,Bouw,Tango,74,
+2026-10-31,Corne,Tango,27,
+2026-10-31,Jari,Tango,64,
+2026-10-31,Giyo,Tango,41,
+2026-10-31,Cas,Tango,38,
+2026-10-31,Matta,Queens,61,
+2026-10-31,Bouw,Queens,130,
+2026-10-31,Corne,Queens,49,
+2026-10-31,Jari,Queens,74,
+2026-10-31,Giyo,Queens,90,
+2026-10-31,Cas,Queens,151,
+2026-11-01,Matta,Wend,79,
+2026-11-01,Bouw,Wend,81,
+2026-11-01,Corne,Wend,59,
+2026-11-01,Jari,Wend,53,
+2026-11-01,Giyo,Wend,105,
+2026-11-01,Cas,Wend,56,
+2026-11-01,Matta,Zip,57,
+2026-11-01,Bouw,Zip,32,
+2026-11-01,Corne,Zip,10,
+2026-11-01,Jari,Zip,25,
+2026-11-01,Giyo,Zip,18,
+2026-11-01,Cas,Zip,22,
+2026-11-01,Matta,Patches,30,
+2026-11-01,Bouw,Patches,31,
+2026-11-01,Corne,Patches,34,
+2026-11-01,Jari,Patches,66,
+2026-11-01,Giyo,Patches,73,
+2026-11-01,Cas,Patches,104,
+2026-11-01,Matta,Tango,48,
+2026-11-01,Bouw,Tango,30,
+2026-11-01,Corne,Tango,24,
+2026-11-01,Jari,Tango,56,
+2026-11-01,Giyo,Tango,41,
+2026-11-01,Cas,Tango,55,
+2026-11-01,Matta,Queens,99,
+2026-11-01,Bouw,Queens,114,
+2026-11-01,Corne,Queens,86,
+2026-11-01,Jari,Queens,52,
+2026-11-01,Giyo,Queens,99,
+2026-11-01,Cas,Queens,116,
+2026-11-02,Matta,Wend,8,
+2026-11-02,Bouw,Wend,9,
+2026-11-02,Corne,Wend,18,
+2026-11-02,Jari,Wend,16,
+2026-11-02,Giyo,Wend,11,
+2026-11-02,Cas,Wend,7,
+2026-11-02,Matta,Zip,5,
+2026-11-02,Bouw,Zip,4,
+2026-11-02,Corne,Zip,5,
+2026-11-02,Jari,Zip,10,
+2026-11-02,Giyo,Zip,7,
+2026-11-02,Cas,Zip,9,
+2026-11-02,Matta,Patches,9,
+2026-11-02,Bouw,Patches,5,
+2026-11-02,Corne,Patches,8,
+2026-11-02,Jari,Patches,7,
+2026-11-02,Giyo,Patches,14,
+2026-11-02,Cas,Patches,7,
+2026-11-02,Matta,Tango,25,
+2026-11-02,Bouw,Tango,76,
+2026-11-02,Corne,Tango,20,
+2026-11-02,Jari,Tango,37,
+2026-11-02,Giyo,Tango,53,
+2026-11-02,Cas,Tango,36,
+2026-11-02,Matta,Queens,20,
+2026-11-02,Bouw,Queens,6,
+2026-11-02,Corne,Queens,9,
+2026-11-02,Jari,Queens,6,
+2026-11-02,Giyo,Queens,12,
+2026-11-02,Cas,Queens,17,
+2026-11-03,Matta,Wend,17,
+2026-11-03,Bouw,Wend,11,
+2026-11-03,Corne,Wend,23,
+2026-11-03,Jari,Wend,26,
+2026-11-03,Giyo,Wend,28,
+2026-11-03,Cas,Wend,25,
+2026-11-03,Matta,Zip,7,
+2026-11-03,Bouw,Zip,5,
+2026-11-03,Corne,Zip,6,
+2026-11-03,Jari,Zip,8,
+2026-11-03,Giyo,Zip,11,
+2026-11-03,Cas,Zip,14,
+2026-11-03,Matta,Patches,8,
+2026-11-03,Bouw,Patches,9,
+2026-11-03,Corne,Patches,8,
+2026-11-03,Jari,Patches,10,
+2026-11-03,Giyo,Patches,12,
+2026-11-03,Cas,Patches,8,
+2026-11-03,Matta,Tango,32,
+2026-11-03,Bouw,Tango,33,
+2026-11-03,Corne,Tango,28,
+2026-11-03,Jari,Tango,44,
+2026-11-03,Giyo,Tango,48,
+2026-11-03,Cas,Tango,30,
+2026-11-03,Matta,Queens,14,
+2026-11-03,Bouw,Queens,13,
+2026-11-03,Corne,Queens,11,
+2026-11-03,Jari,Queens,11,
+2026-11-03,Giyo,Queens,8,
+2026-11-03,Cas,Queens,21,
+2026-11-04,Matta,Wend,19,
+2026-11-04,Bouw,Wend,29,
+2026-11-04,Corne,Wend,12,
+2026-11-04,Jari,Wend,13,
+2026-11-04,Giyo,Wend,26,
+2026-11-04,Cas,Wend,27,
+2026-11-04,Matta,Zip,6,
+2026-11-04,Bouw,Zip,4,
+2026-11-04,Corne,Zip,7,
+2026-11-04,Jari,Zip,8,
+2026-11-04,Giyo,Zip,7,
+2026-11-04,Cas,Zip,9,
+2026-11-04,Matta,Patches,10,
+2026-11-04,Bouw,Patches,5,
+2026-11-04,Corne,Patches,6,
+2026-11-04,Jari,Patches,7,
+2026-11-04,Giyo,Patches,7,
+2026-11-04,Cas,Patches,10,
+2026-11-04,Matta,Tango,32,
+2026-11-04,Bouw,Tango,28,
+2026-11-04,Corne,Tango,19,
+2026-11-04,Jari,Tango,29,
+2026-11-04,Giyo,Tango,37,
+2026-11-04,Cas,Tango,34,
+2026-11-04,Matta,Queens,24,
+2026-11-04,Bouw,Queens,21,
+2026-11-04,Corne,Queens,18,
+2026-11-04,Jari,Queens,11,
+2026-11-04,Giyo,Queens,36,
+2026-11-04,Cas,Queens,24,
+2026-11-05,Matta,Wend,25,
+2026-11-05,Bouw,Wend,13,
+2026-11-05,Corne,Wend,28,
+2026-11-05,Jari,Wend,33,
+2026-11-05,Giyo,Wend,27,
+2026-11-05,Cas,Wend,47,
+2026-11-05,Matta,Zip,9,
+2026-11-05,Bouw,Zip,5,
+2026-11-05,Corne,Zip,9,
+2026-11-05,Jari,Zip,9,
+2026-11-05,Giyo,Zip,10,
+2026-11-05,Cas,Zip,11,
+2026-11-05,Matta,Patches,9,
+2026-11-05,Bouw,Patches,16,
+2026-11-05,Corne,Patches,8,
+2026-11-05,Jari,Patches,6,
+2026-11-05,Giyo,Patches,17,
+2026-11-05,Cas,Patches,15,
+2026-11-05,Matta,Tango,38,
+2026-11-05,Bouw,Tango,52,
+2026-11-05,Corne,Tango,65,
+2026-11-05,Jari,Tango,76,
+2026-11-05,Giyo,Tango,52,
+2026-11-05,Cas,Tango,68,
+2026-11-05,Matta,Queens,30,
+2026-11-05,Bouw,Queens,15,
+2026-11-05,Corne,Queens,23,
+2026-11-05,Jari,Queens,47,
+2026-11-05,Giyo,Queens,46,
+2026-11-05,Cas,Queens,31,
+2026-11-06,Matta,Wend,32,
+2026-11-06,Bouw,Wend,16,
+2026-11-06,Corne,Wend,47,
+2026-11-06,Jari,Wend,55,
+2026-11-06,Giyo,Wend,26,
+2026-11-06,Cas,Wend,21,
+2026-11-06,Matta,Zip,10,
+2026-11-06,Bouw,Zip,7,
+2026-11-06,Corne,Zip,8,
+2026-11-06,Jari,Zip,8,
+2026-11-06,Giyo,Zip,11,
+2026-11-06,Cas,Zip,10,
+2026-11-06,Matta,Patches,18,
+2026-11-06,Bouw,Patches,14,
+2026-11-06,Corne,Patches,18,
+2026-11-06,Jari,Patches,13,
+2026-11-06,Giyo,Patches,12,
+2026-11-06,Cas,Patches,13,
+2026-11-06,Matta,Tango,19,
+2026-11-06,Bouw,Tango,33,
+2026-11-06,Corne,Tango,33,
+2026-11-06,Jari,Tango,25,
+2026-11-06,Giyo,Tango,45,
+2026-11-06,Cas,Tango,23,
+2026-11-06,Matta,Queens,26,
+2026-11-06,Bouw,Queens,25,
+2026-11-06,Corne,Queens,36,
+2026-11-06,Jari,Queens,37,
+2026-11-06,Giyo,Queens,70,
+2026-11-06,Cas,Queens,60,`;
+/* Mockup erelijst: winnaar per week per spel. Rekent met dezelfde regels als app.js. */
+const STRAF = 10, SPEL_VANAF = { Sumbreak:"2027-01-01" };
+const SPELERS_CFG = ["Matta","Bouw","Corne","Jari","Giyo","Cas"], SPELLEN_CFG = ["Wend","Patches","Zip","Tango","Queens","Sumbreak"];
+const TRUIEN = { Wend:"blauw", Zip:"groen", Patches:"oranje", Tango:"wit", Queens:"bol", Sumbreak:"paars" };
+const KLEUR = { geel:["#FFD300","#6B5500"], groen:["#1E8A4C","#0E3F22"], blauw:["#2563C9","#0F2E5C"], oranje:["#F07A1A","#6A300A"], wit:["#FFFFFF","#6B7078"], bol:["#FFFFFF","#8E1B28"], paars:["#6D4BC4","#2E1C5E"] };
+const SHIRT = "M10 4 L13 3 Q16 7 19 3 L22 4 L30 10 L26 15 L23 13 L23 29 L9 29 L9 13 L6 15 L2 10 Z";
+function truiSvg(k, s){ const [f, st] = KLEUR[k]; let d = ""; if(k === "bol") [[12,10],[20,10],[16,17],[12,23],[20,23]].forEach(([x,y]) => d += `<circle cx="${x}" cy="${y}" r="2.3" fill="#D7263D"/>`);
+  return `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true"><path d="${SHIRT}" fill="${f}" stroke="${st}" stroke-width="1.3" stroke-linejoin="round"/>${d}</svg>`; }
+function isoWeek(ds){ const d = new Date(ds + "T12:00:00"); const t = new Date(d); t.setDate(d.getDate() - ((d.getDay()+6)%7) + 3);
+  const j4 = new Date(t.getFullYear(), 0, 4, 12); const w = 1 + Math.round(((t - j4)/86400000 - 3 + ((j4.getDay()+6)%7)) / 7);
+  return { key:`${t.getFullYear()}-${String(w).padStart(2,"0")}`, nr:w }; }
+const datumKort = ds => new Date(ds + "T12:00:00").toLocaleDateString("nl-NL", { day:"numeric", month:"short" });
+const fmt = s => { s = Math.round(s); const m = Math.floor(s/60); return `${m}:${String(s%60).padStart(2,"0")}`; };
+const namen = a => a.length === 1 ? a[0] : a.slice(0,-1).join(", ") + " en " + a[a.length-1];
+
+const rijen = CSV.trim().split("\n").slice(1).map(l => l.split(",")).map(([datum, speler, spel, tijd]) => ({ datum, speler, spel, tijd:Number(tijd) }))
+  .filter(r => r.tijd > 0 && !(r.spel in SPEL_VANAF && r.datum < SPEL_VANAF[r.spel]));
+const spelers = [...SPELERS_CFG, ...new Set(rijen.map(r => r.speler).filter(p => !SPELERS_CFG.includes(p)))];
+const spellen = SPELLEN_CFG.filter(s => rijen.some(r => r.spel === s));
+const perDag = new Map();
+rijen.forEach(r => { if(!perDag.has(r.datum)) perDag.set(r.datum, new Map()); const d = perDag.get(r.datum); if(!d.has(r.spel)) d.set(r.spel, {}); d.get(r.spel)[r.speler] = r.tijd; });
+let etappes = [...perDag.keys()].sort().map(datum => ({ datum, spellen: spellen.filter(s => perDag.get(datum).has(s)).map(spel => { const raw = {}; spelers.forEach(p => raw[p] = perDag.get(datum).get(spel)[p] ?? null); return { spel, raw }; }) }));
+const eerste = {}; etappes.forEach(e => e.spellen.forEach(g => spelers.forEach(p => { if(g.raw[p] !== null && !eerste[p]) eerste[p] = e.datum; })));
+etappes.forEach(e => e.spellen.forEach(g => { const sl = Math.max(...spelers.map(p => g.raw[p]).filter(v => v !== null)); g.eff = {}; spelers.forEach(p => g.eff[p] = g.raw[p] ?? sl + STRAF); }));
+const deelnemers = l => spelers.filter(p => eerste[p] && eerste[p] <= l[0].datum);
+function winnaar(l, spel){
+  const wie = deelnemers(l), t = {}; wie.forEach(p => t[p] = 0); let n = 0;
+  l.forEach(e => e.spellen.forEach(g => { if(!spel || g.spel === spel){ n++; wie.forEach(p => t[p] += g.eff[p]); } }));
+  if(!n) return null;
+  const a = wie.map(p => ({ p, t:t[p] })).sort((x, y) => x.t - y.t);
+  return { wie:a.filter(r => r.t === a[0].t).map(r => r.p), t:a[0].t, marge: a[1] ? a[1].t - a[0].t : 0 };
+}
+const weken = new Map(); etappes.forEach(e => { const k = isoWeek(e.datum).key; if(!weken.has(k)) weken.set(k, []); weken.get(k).push(e); });
+const lijst = [...weken.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([k, l]) => ({ k, nr:isoWeek(l[0].datum).nr, l, van:l[0].datum, tot:l[l.length-1].datum,
+  ak:winnaar(l), per:Object.fromEntries(spellen.map(s => [s, winnaar(l, s)])) }));
+const huidig = lijst[0].k;
+const kleurVan = p => ["#FFD300","#5AA2F0","#4CC38A","#F08A3C","#C58AF0","#F0525A","#1A9C9C"][spelers.indexOf(p) % 7];
+const kolommen = [{ k:"ak", label:"Algemeen", kleur:"geel" }, ...spellen.map(s => ({ k:s, label:s, kleur:TRUIEN[s] }))];
+const wVan = (w, k) => k === "ak" ? w.ak : w.per[k];
+const N = 8;
+
+/* ===== Variant A: matrix ===== */
+function chip(r){ if(!r) return `<span class="leeg-c">–</span>`;
+  return r.wie.map(p => `<span class="chip" style="--c:${kleurVan(p)}" title="${p}, ${fmt(r.t)}">${p}</span>`).join(""); }
+function variantA(){
+  const tel = {}; kolommen.forEach(c => { tel[c.k] = {}; lijst.filter(w => w.k !== huidig).forEach(w => (wVan(w, c.k)?.wie || []).forEach(p => tel[c.k][p] = (tel[c.k][p] || 0) + 1)); });
+  const koning = k => { const e = Object.entries(tel[k]).sort((a, b) => b[1] - a[1]); return e.length ? e.filter(x => x[1] === e[0][1]) : []; };
+  return `
+  <div class="scroll"><table class="ww">
+    <thead><tr><th scope="col" class="wk">Week</th>${kolommen.map(c => `<th scope="col"><span class="th-in">${truiSvg(c.kleur, 22)}<span>${c.label}</span></span></th>`).join("")}</tr></thead>
+    <tbody>${lijst.slice(0, N).map(w => `<tr${w.k === huidig ? ' class="nu"' : ""}>
+      <th scope="row" class="wk">Wk ${w.nr}<small>${w.k === huidig ? "bezig" : datumKort(w.van)}</small></th>
+      ${kolommen.map(c => `<td${c.k === "ak" ? ' class="ak"' : ""}>${chip(wVan(w, c.k))}</td>`).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row" class="wk">Meeste<small>weekzeges</small></th>${kolommen.map(c => `<td>${koning(c.k).map(([p, n]) => `<b>${p}</b> ${n}×`).join("<br>") || "–"}</td>`).join("")}</tr></tfoot>
+  </table></div>
+  <p class="toel">Lopende week staat bovenaan en telt nog niet mee in "Meeste weekzeges". Tik op een naam voor de tijd.</p>`;
+}
+
+/* ===== Variant B: lijst met uitklapbare weken ===== */
+function variantB(){
+  return `<div class="ere"><div><h3>Weekwinnaars</h3>
+  ${lijst.slice(0, N).map((w, i) => `
+    <details class="wk-d"${i === 0 ? " open" : ""}>
+      <summary><span>Week ${w.nr}${w.k === huidig ? ' <span class="bezig">(bezig)</span>' : ""}</span>${truiSvg("geel", 18)}<b>${namen(w.ak.wie)}</b><i class="pijl" aria-hidden="true"></i></summary>
+      <ul class="per-spel">${spellen.map(s => { const r = w.per[s]; return `<li>${truiSvg(TRUIEN[s], 18)}<span>${s}</span><b>${r ? namen(r.wie) : "–"}</b><small>${r ? fmt(r.t) + (r.marge ? ` · +${Math.round(r.marge)} s` : "") : ""}</small></li>`; }).join("")}</ul>
+    </details>`).join("")}
+  </div></div>`;
+}
+
+/* ===== Variant C: per spel kiezen (truiknoppen zoals het klassement) ===== */
+let cKlas = "ak";
+function variantC(){
+  const rij = lijst.slice(0, N);
+  const zeges = {}; lijst.filter(w => w.k !== huidig).forEach(w => (wVan(w, cKlas)?.wie || []).forEach(p => zeges[p] = (zeges[p] || 0) + 1));
+  const top = Object.entries(zeges).sort((a, b) => b[1] - a[1]);
+  const max = top.length ? top[0][1] : 1;
+  return `
+  <div class="tabs truikeuze" role="group" aria-label="Kies trui">${kolommen.map(c => `<button data-c="${c.k}" aria-pressed="${c.k === cKlas}">${truiSvg(c.kleur, 18)} ${c.label}</button>`).join("")}</div>
+  <div class="ere">
+    <div><h3>Weekwinnaars</h3><ol>${rij.map(w => { const r = wVan(w, cKlas); return `<li><span>Week ${w.nr}${w.k === huidig ? ' <span class="bezig">(bezig)</span>' : ""}</span><b>${r ? namen(r.wie) : "–"}</b></li>`; }).join("")}</ol></div>
+    <div><h3>Meeste weekzeges</h3>${top.map(([p, n]) => `<div class="balk"><span>${p}</span><i style="--w:${n / max * 100}%;--c:${kleurVan(p)}"></i><b>${n}</b></div>`).join("")}</div>
+  </div>`;
+}
+
+let variant = "A";
+function render(){
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === variant));
+  document.getElementById("uitleg").innerHTML = {
+    A:"<b>A. Weekoverzicht als tabel.</b> Eén rij per week, één kolom per trui. In één oogopslag zie je wie welke week welk spel won. Onderaan per spel wie de meeste weekzeges heeft.",
+    B:"<b>B. Huidige lijst, uitklapbaar.</b> De erelijst blijft zoals hij is; tik op een week om de winnaar per spel te zien, met tijd en voorsprong.",
+    C:"<b>C. Kiezen per trui.</b> Zelfde truiknoppen als bij het klassement. Per trui de weekwinnaars plus een telling van weekzeges."
+  }[variant];
+  document.getElementById("ereBody").innerHTML = variant === "A" ? variantA() : variant === "B" ? variantB() : variantC();
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cKlas = b.dataset.c; render(); });
+}
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { variant = b.dataset.v; render(); });
+render();
+</script></body></html>
