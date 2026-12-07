@@ -1,4 +1,4 @@
-/* Trainen: kiest tussen de trainingsspellen (Queens, Tango en Sumbreak). Alleen het gekozen spel is in beeld
+/* Trainen: kiest tussen de trainingsspellen (Queens, Tango, Sumbreak, Zip, …). Alleen het gekozen spel is in beeld
    en alleen daarvan loopt de klok. app.js roept toon() en verberg() aan bij het wisselen van weergave. */
 (function(){
 "use strict";
@@ -6,7 +6,8 @@ const SLEUTEL = "tdl-train-spel";
 const SPELLEN = {
   queens: { vak:"speelQueens", api:() => window.Kronen },
   tango:  { vak:"speelTango",  api:() => window.Tango },
-  sumbreak: { vak:"speelSumbreak", api:() => window.Sumbreak }
+  sumbreak: { vak:"speelSumbreak", api:() => window.Sumbreak },
+  zip:      { vak:"speelZip",      api:() => window.Zip }
 };
 const knoppen = document.querySelectorAll("#speelKies [data-spel]");
 if(!knoppen.length) return;

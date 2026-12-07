@@ -1,6 +1,6 @@
 # Tour de LinkedIn
 
-Dashboard dat onze dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens, en vanaf januari 2027 Sumbreak) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Onder Trainen staan oefenversies van Queens, Tango en Sumbreak. Scores worden ingevoerd via het dashboard en opgeslagen in een Google Sheet.
+Dashboard dat onze dagelijkse LinkedIn-spellen (Wend, Zip, Patches, Tango, Queens, en vanaf januari 2027 Sumbreak) bijhoudt als een wielerronde: etappes, truien, klassementen en statistieken. Onder Trainen staan oefenversies van Queens, Tango, Sumbreak en Zip. Scores worden ingevoerd via het dashboard en opgeslagen in een Google Sheet.
 
 Zie [docs/PLAN.md](docs/PLAN.md) voor de opzet en de planning.
 
@@ -10,7 +10,7 @@ Zie [docs/PLAN.md](docs/PLAN.md) voor de opzet en de planning.
 |-----|--------|
 | `site/` | Statisch dashboard, wordt gepubliceerd op GitHub Pages |
 | `apps-script/` | Google Apps Script dat de Sheet leest en beschrijft |
-| `scripts/` | Hulpscripts, zoals de eenmalige Excel-migratie en de tests van de trainingspuzzels (`node scripts/test_kronen.js`, `node scripts/test_tango.js`, `node scripts/test_sumbreak.js`) |
+| `scripts/` | Hulpscripts, zoals de eenmalige Excel-migratie en de tests van de trainingspuzzels (`node scripts/test_kronen.js`, `node scripts/test_tango.js`, `node scripts/test_sumbreak.js`, `node scripts/test_zip.js`) |
 | `data/` | `scores.csv` met alle scores; de Pages-workflow zet een kopie in de site |
 | `docs/` | Plan, setup-handleiding en het oorspronkelijke ontwerp |
 
