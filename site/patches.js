@@ -86,8 +86,9 @@ doel.innerHTML = `
   <details class="kr-uitleg">
     <summary>Zo speel je</summary>
     <ul>
-      <li>Sleep van het ene hoekvakje naar het andere: de rechthoek ertussen wordt een stuk. Er moet precies één aanwijzing in staan.</li>
-      <li>Tik op een stuk om het te wissen. Teken je over een ander stuk heen, dan verdwijnt dat stuk.</li>
+      <li>Sleep vanuit een leeg vakje: de rechthoek groeit mee met waar je heen sleept. Er moet precies één aanwijzing in staan.</li>
+      <li>Begin je in een stuk dat er al ligt, dan pas je dat stuk aan: sleep naar buiten om het groter te maken (een half stuk maak je zo af), sleep naar binnen om het kleiner te maken.</li>
+      <li>Een stuk kan niet over een ander stuk heen en niet om twee aanwijzingen heen. Tik op een stuk om het te wissen.</li>
       <li>Klopt een stuk niet met zijn aanwijzing (verkeerde vorm of grootte), dan zegt het spel dat.</li>
       <li>De hint werkt als op LinkedIn: een kaartje met de redenering en de omlijnde vakjes, en “Laat zien” tekent het voor je. Stond er een fout op het bord, dan zet de hint eerst terug naar de laatste correcte stand. Na een hint moet je 10 seconden wachten.</li>
       <li>Met het toetsenbord: pijltjes om te bewegen, spatie om te beginnen en te eindigen met tekenen, Delete om een stuk te wissen.</li>
@@ -139,7 +140,8 @@ function teken(){
   bord.style.setProperty("--c", p.C);
   const focus = document.activeElement && bord.contains(document.activeElement) ? +document.activeElement.dataset.cel : -1;
   const mark = hintKaart && hintKaart.type !== "fout" ? { licht:hintKaart.licht, rand:hintKaart.rand } : null;
-  bord.innerHTML = bordHtml(stukken, mark, false, sleep && sleep.voorbeeld);
+  const zichtbaar = sleep && sleep.idx >= 0 && sleep.voorbeeld ? stukken.filter((x, i) => i !== sleep.idx) : stukken;
+  bord.innerHTML = bordHtml(zichtbaar, mark, false, sleep && sleep.voorbeeld);
   const doelCel = focus >= 0 ? focus : (sleep && sleep.cursor >= 0 ? sleep.cursor : 0);
   bord.querySelectorAll("[data-cel]").forEach(b => b.tabIndex = +b.dataset.cel === doelCel ? 0 : -1);
   if(focus >= 0){ const el = bord.querySelector(`[data-cel="${focus}"]`); if(el) el.focus({ preventScroll:true }); }
@@ -192,48 +194,67 @@ function naZet(){
   bewaarStand();
   teken();
 }
-function plaats(cellen){
-  if(L.aantalAanw(p, cellen) !== 1 || cellen.length < 2) return false;
-  const k = L.aanwIn(p, cellen);
-  const nieuw = stukken.filter(s => !s.cellen.some(x => cellen.includes(x)) && L.aanwIn(p, s.cellen) !== k).concat({ cellen });
-  zetStukken(nieuw);
-  return true;
-}
 function wis(cel){
   const s = stukken.find(x => x.cellen.includes(cel));
   if(s) zetStukken(stukken.filter(x => x !== s));
 }
 
-/* slepen van hoek tot hoek; een tik op een stuk wist het */
+/* ---- tekenen zoals LinkedIn ----
+   Begin je in een leeg vakje, dan groeit er een nieuw stuk mee naar elk vakje waar je heen sleept.
+   Begin je in een bestaand stuk, dan pas je dat stuk aan: sleep je erbuiten, dan groeit het tot daar
+   (een half stuk kun je zo afmaken); sleep je erbinnen, dan krimpt het aan de kant waar je vandaan beweegt.
+   Een rechthoek met twee aanwijzingen of over een ander stuk heen kan niet: dan blijft het stuk zoals het was.
+   Een tik op een stuk wist het. */
 function celOp(x, y){
   const r = bord.getBoundingClientRect();
   const c = Math.floor((x - r.left) / r.width * p.C), rij = Math.floor((y - r.top) / r.height * p.R);
   return c < 0 || rij < 0 || c >= p.C || rij >= p.R ? -1 : rij * p.C + c;
 }
-const rechthoekTussen = (a, b) => L.vakjes(p.R, p.C, L.rechthoekVan(p.C, [a, b]));
+function begin(c, id){
+  const idx = stukken.findIndex(s => s.cellen.includes(c));
+  sleep = { idx, van:c, vorige:c, cellen:idx >= 0 ? stukken[idx].cellen.slice() : [c], bewogen:false, id, voorbeeld:null, cursor:c };
+}
+function sleepNaar(l){
+  const s = sleep;
+  if(l < 0 || l === s.vorige) return;
+  const C = p.C, u = L.rechthoekVan(C, s.cellen), rl = (l / C) | 0, cl = l % C;
+  let nieuw;
+  if(s.idx >= 0 && rl >= u.r && rl < u.r + u.h && cl >= u.c && cl < u.c + u.w){
+    /* binnen het stuk: krimpen aan de kant waar je vandaan beweegt */
+    const rv = (s.vorige / C) | 0, cv = s.vorige % C;
+    const boven = rl > rv ? rl : u.r, onder = rl < rv ? rl : u.r + u.h - 1;
+    const links = cl > cv ? cl : u.c, rechts = cl < cv ? cl : u.c + u.w - 1;
+    nieuw = L.vakjes(p.R, C, { r:boven, c:links, h:onder - boven + 1, w:rechts - links + 1 });
+  } else nieuw = L.vakjes(p.R, C, L.rechthoekVan(C, [...s.cellen, l]));
+  s.vorige = l; s.cursor = l;
+  const anderen = stukken.filter((x, i) => i !== s.idx);
+  if(L.aantalAanw(p, nieuw) > 1 || anderen.some(x => x.cellen.some(y => nieuw.includes(y)))) return;
+  s.cellen = nieuw; s.bewogen = true; s.voorbeeld = { cellen:nieuw };
+  /* klopt daarmee de hele puzzel, dan meteen afronden (zoals LinkedIn) */
+  if(L.aantalAanw(p, nieuw) === 1 && L.opgelost(p, [...anderen, { cellen:nieuw }])){ sleep = null; zetStukken(s.idx >= 0 ? stukken.map((x, i) => i === s.idx ? { cellen:nieuw } : x) : [...stukken, { cellen:nieuw }]); return; }
+  teken();
+}
+function eindig(){
+  const s = sleep; sleep = null;
+  if(!s) return;
+  if(!s.bewogen){ wis(s.van); return; }
+  const geldig = L.aantalAanw(p, s.cellen) === 1 && s.cellen.length > 1;
+  if(s.idx >= 0){
+    if(geldig) zetStukken(stukken.map((x, i) => i === s.idx ? { cellen:s.cellen } : x));
+    else zetStukken(stukken.filter((x, i) => i !== s.idx));   // aanwijzing eruit gekrompen: stuk weg
+  } else if(geldig) zetStukken([...stukken, { cellen:s.cellen }]);
+  else teken();
+}
 bord.addEventListener("pointerdown", e => {
   if(klaar || !gestart || !p || e.button > 0) return;
   const c = celOp(e.clientX, e.clientY);
   if(c < 0) return;
-  sleep = { van:c, tot:c, id:e.pointerId, voorbeeld:null, cursor:c };
+  begin(c, e.pointerId);
   try{ bord.setPointerCapture(e.pointerId); }catch(err){}
   e.preventDefault();
 });
-bord.addEventListener("pointermove", e => {
-  if(!sleep || e.pointerId !== sleep.id) return;
-  const c = celOp(e.clientX, e.clientY);
-  if(c < 0 || c === sleep.tot) return;
-  sleep.tot = c;
-  sleep.voorbeeld = { cellen:rechthoekTussen(sleep.van, c) };
-  teken();
-});
-function stopSlepen(e){
-  if(!sleep || (e && e.pointerId !== sleep.id)) return;
-  const s = sleep; sleep = null;
-  if(s.van === s.tot) wis(s.van);
-  else if(!plaats(rechthoekTussen(s.van, s.tot))) teken();
-}
-bord.addEventListener("pointerup", stopSlepen);
+bord.addEventListener("pointermove", e => { if(sleep && e.pointerId === sleep.id) sleepNaar(celOp(e.clientX, e.clientY)); });
+bord.addEventListener("pointerup", e => { if(sleep && e.pointerId === sleep.id) eindig(); });
 bord.addEventListener("pointercancel", () => { sleep = null; teken(); });
 bord.addEventListener("keydown", e => {
   const el = e.target.closest("[data-cel]");
@@ -243,12 +264,13 @@ bord.addEventListener("keydown", e => {
     e.preventDefault();
     const d = c + st;
     if(d < 0 || d >= p.R * p.C || (Math.abs(st) === 1 && ((d / p.C) | 0) !== ((c / p.C) | 0))) return;
-    if(sleep){ sleep.tot = d; sleep.cursor = d; sleep.voorbeeld = { cellen:rechthoekTussen(sleep.van, d) }; teken(); }
-    el.tabIndex = -1; const nu = bord.querySelector(`[data-cel="${d}"]`); nu.tabIndex = 0; nu.focus();
+    if(sleep) sleepNaar(d);
+    el.tabIndex = -1; const nu = bord.querySelector(`[data-cel="${d}"]`); if(nu){ nu.tabIndex = 0; nu.focus(); }
   } else if(e.key === " " || e.key === "Enter"){
     e.preventDefault();
-    if(!sleep){ sleep = { van:c, tot:c, id:"toets", voorbeeld:{ cellen:[c] }, cursor:c }; teken(); }
-    else { const s = sleep; sleep = null; if(s.van === s.tot) teken(); else if(!plaats(rechthoekTussen(s.van, s.tot))) teken(); }
+    if(!sleep){ begin(c, "toets"); sleep.voorbeeld = { cellen:sleep.cellen }; teken(); }
+    else if(!sleep.bewogen){ sleep = null; teken(); }
+    else eindig();
   } else if(e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); wis(c); }
   else if(e.key === "Escape" && sleep){ sleep = null; teken(); }
 });
