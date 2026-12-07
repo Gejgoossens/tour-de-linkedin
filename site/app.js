@@ -877,27 +877,71 @@ function render(){
     document.getElementById("klassement").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 
-  // erelijst
+  // erelijst: trui kiezen bovenaan, per week/Tour uitklappen voor de details
   const groepeer = fn => {
     const m = new Map();
     tot.forEach(x => { const k = fn(x); if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
     return [...m.entries()].sort((a,b) => b[0].localeCompare(a[0]));
   };
-  const winnaarVan = l => namen(rangschik(som(l), deelnemers(l)).filter(r => r.pos === 1).map(r => r.p));
-  const lijst = (items, label, huidig) => `<ol>${items.slice(0, 8).map(([k, l]) => `
-      <li><span>${label(k, l)}${k === huidig ? ' <span class="bezig">(bezig)</span>' : ""}</span><b>${esc(winnaarVan(l))}</b></li>`).join("")}</ol>`;
+  if(ereKlas !== "ak" && !spellenTot.includes(ereKlas)) ereKlas = "ak";
+  const ereSpel = ereKlas === "ak" ? undefined : ereKlas;
+  /* stand over een periode, voor het algemeen klassement of één spel; null als dat spel er niet in zat */
+  const standVan = (l, spel) => spel && !l.some(x => x.spellen.some(g => g.spel === spel)) ? null : rangschik(som(l, spel), deelnemers(l));
+  const winnaarsVan = st => st ? st.filter(r => r.pos === 1).map(r => r.p) : [];
+  const weken = groepeer(x => isoWeek(x.datum).key), tours = groepeer(x => maandKey(x.datum));
+  const ereDetail = l => {
+    if(ereSpel){
+      const st = standVan(l, ereSpel);
+      return `<ol class="ere-stand">${st.map(r => `<li><span class="pos${r.pos === 1 ? " een" : ""}">${r.pos}</span><span>${esc(r.p)}</span><span class="tijd">${fmt(r.t)}<small>${r.pos === 1 ? "" : "+" + fmt(r.t - st[0].t)}</small></span></li>`).join("")}</ol>`;
+    }
+    return `<ul class="ere-spellen">${spellenTot.map(sp => {
+      const st = standVan(l, sp);
+      if(!st) return "";
+      const w = winnaarsVan(st), tweede = st.find(r => r.pos > 1);
+      return `<li>${truiSvg(truiVoor(sp).kleur, 18)}<span>${esc(sp)}</span><b>${esc(namen(w))}</b><small>${fmt(st[0].t)}${tweede ? ` · +${fmt(tweede.t - st[0].t)}` : ""}</small></li>`;
+    }).join("")}</ul>`;
+  };
+  const ereLijst = (soort, items, label, huidig) => items.slice(0, 8).map(([k, l]) => {
+    const id = `${soort}|${k}|${ereKlas}`;
+    const w = winnaarsVan(standVan(l, ereSpel));
+    return `<details class="ere-d" data-id="${esc(id)}"${ereOpen.has(id) ? " open" : ""}>
+      <summary><span>${label(k, l)}${k === huidig ? ' <span class="bezig">(bezig)</span>' : ""}</span><b>${w.length ? esc(namen(w)) : "–"}</b><i class="ere-pijl" aria-hidden="true"></i></summary>
+      ${ereDetail(l)}
+    </details>`;
+  }).join("");
+  /* telling over afgeronde weken; een week die nog loopt (etappe is geen zondag) telt nog niet mee */
+  const weekLoopt = new Date(e.datum + "T12:00:00").getDay() !== 0;
+  const weekZeges = {};
+  weken.filter(([k]) => !(weekLoopt && k === wk))
+    .forEach(([, l]) => winnaarsVan(standVan(l, ereSpel)).forEach(p => weekZeges[p] = (weekZeges[p] || 0) + 1));
+  const zegeRang = Object.entries(weekZeges).sort((a, b) => b[1] - a[1] || spelers.indexOf(a[0]) - spelers.indexOf(b[0]));
+  const ereKnop = (k, label, kleur) => `<button data-ere="${esc(k)}" aria-pressed="${k === ereKlas}">${truiSvg(kleur, 18)} ${esc(label)}</button>`;
   document.getElementById("erelijst").innerHTML = `
     <h2>Erelijst</h2>
+    <div class="tabs truikeuze" role="group" aria-label="Kies trui voor de erelijst">
+      ${ereKnop("ak", "Algemeen", "geel")}
+      ${spellenTot.map(sp => ereKnop(sp, sp, truiVoor(sp).kleur)).join("")}
+    </div>
+    <p class="toel">${ereSpel ? `Winnaars van de ${truiVoor(ereSpel).naam.toLowerCase()} (${esc(ereSpel)}).` : "Winnaars van het algemeen klassement."} Tik op een week of Tour voor ${ereSpel ? "de hele uitslag" : "de winnaar per spel"}.</p>
     <div class="ere">
-      <div><h3>Weekwinnaars</h3>${lijst(groepeer(x => isoWeek(x.datum).key), (k, l) => `Week ${isoWeek(l[0].datum).nr}`, wk)}</div>
-      <div><h3>Tourwinnaars</h3>${lijst(groepeer(x => maandKey(x.datum)), k => { const t = maandJaar(k); return t[0].toUpperCase() + t.slice(1); }, mk)}</div>
-    </div>`;
+      <div><h3>Weekwinnaars</h3>${ereLijst("w", weken, (k, l) => `Week ${isoWeek(l[0].datum).nr}`, wk)}</div>
+      <div><h3>Tourwinnaars</h3>${ereLijst("t", tours, k => { const t = maandJaar(k); return t[0].toUpperCase() + t.slice(1); }, mk)}</div>
+    </div>
+    ${zegeRang.length ? `<h3 class="ere-kop">Meeste weekzeges</h3>
+    <div class="ere-zeges">${zegeRang.map(([p, n]) => `<div class="ere-balk"><span>${esc(p)}</span><i style="--w:${n / zegeRang[0][1] * 100}%;--c:${kleurVan(p)}"></i><b>${n}</b></div>`).join("")}</div>` : ""}`;
+  document.querySelectorAll("#erelijst [data-ere]").forEach(b => b.onclick = () => {
+    ereKlas = b.dataset.ere; render();
+    document.querySelector(`#erelijst [data-ere="${CSS.escape(ereKlas)}"]`).focus();
+  });
+  document.querySelectorAll("#erelijst details").forEach(d => d.ontoggle = () => { d.open ? ereOpen.add(d.dataset.id) : ereOpen.delete(d.dataset.id); });
 }
 
 /* ===== opstarten ===== */
 let sel = 0;
 let tab = "tour";
 let klas = "ak";
+let ereKlas = "ak";
+const ereOpen = new Set();
 let view = "tour";
 const kies = document.getElementById("kies");
 kies.onchange = () => { sel = Number(kies.value); render(); };
