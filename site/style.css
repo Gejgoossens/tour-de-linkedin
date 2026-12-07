@@ -766,3 +766,26 @@ body.huld-open{overflow:hidden}
 .wd-bord.wd-mini{--b:200px;touch-action:auto;border-width:2px;border-radius:6px}
 .wd-bord.wd-mini .wd-cel{cursor:default}
 @media (max-width:520px){.kr-kaart .wd-bord{max-width:260px;margin:0}.wd-bord.wd-mini{--b:260px}}
+
+/* erelijst: uitklapbare weken en Tours */
+.ere-d{border-top:1px solid var(--lijn)}
+.ere-d:first-of-type{border-top:0}
+.ere-d summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:15px}
+.ere-d summary::-webkit-details-marker{display:none}
+.ere-d summary:hover b{color:var(--geel)}
+.ere-pijl{width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-2px) rotate(45deg);justify-self:center}
+.ere-d[open] .ere-pijl{transform:translateY(2px) rotate(225deg)}
+@media (prefers-reduced-motion:no-preference){.ere-pijl{transition:transform .2s}}
+.ere-spellen,.ere-stand{list-style:none;margin:0 0 10px;padding:2px 0 2px 12px;border-left:3px solid var(--geel)}
+.ere-spellen li{display:grid;grid-template-columns:20px 64px minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+.ere-spellen li span,.ere-spellen li small{color:var(--sub)}
+.ere-spellen li small,.ere-stand .tijd{font-variant-numeric:tabular-nums}
+.ere-stand li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+.ere-stand .pos{font-size:16px}
+.ere-stand .tijd{font-size:16px}
+.ere-stand .tijd small{display:inline;margin-left:6px;font-size:13px}
+.ere-kop{font:700 18px/1.2 var(--cond);margin:4px 0 6px}
+.ere-zeges{margin-bottom:10px}
+.ere-balk{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.ere-balk i{display:block;height:10px;border-radius:5px;width:var(--w);background:var(--c)}
+.ere-balk b{text-align:right;font-variant-numeric:tabular-nums}
