@@ -7,7 +7,8 @@ const SPELLEN = {
   queens: { vak:"speelQueens", api:() => window.Kronen },
   tango:  { vak:"speelTango",  api:() => window.Tango },
   sumbreak: { vak:"speelSumbreak", api:() => window.Sumbreak },
-  zip:      { vak:"speelZip",      api:() => window.Zip }
+  zip:      { vak:"speelZip",      api:() => window.Zip },
+  patches:  { vak:"speelPatches",  api:() => window.Patches }
 };
 const knoppen = document.querySelectorAll("#speelKies [data-spel]");
 if(!knoppen.length) return;
