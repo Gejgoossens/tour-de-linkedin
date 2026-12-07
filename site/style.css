@@ -670,6 +670,103 @@ body.huld-open{overflow:hidden}
 .sb-extra{margin-top:0}
 .sb-voorlees{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 
+/* ---- Zip-training: bord zoals LinkedIn (wit, grijze lijnen, zwarte nummers en muren, gekleurd pad) ---- */
+.zp-veld{width:min(100%,480px)}
+.zp-bord{--b:min(100vw - 40px,480px);position:relative;width:100%;aspect-ratio:1;margin:0 auto;background:#fff;border:1.5px solid #A3A19C;border-radius:calc(50% / var(--n));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.zp-raster{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+.zp-cel{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;margin:0;border:0;border-right:1px solid #A3A19C;border-bottom:1px solid #A3A19C;border-radius:0;background:#fff;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zp-cel.rr{border-right:0}
+.zp-cel.ro{border-bottom:0}
+.zp-cel.vol{background:var(--bg)}
+.zp-cel:focus-visible{outline:3px solid #0A66C2;outline-offset:-3px;z-index:4}
+.zp-nr{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:69%;aspect-ratio:1;border-radius:50%;background:#070707;color:#fff;font-weight:600;font-size:calc(var(--b) / var(--n) * .38);line-height:1;font-variant-numeric:tabular-nums}
+.zp-nr.volgende{box-shadow:0 0 0 3px var(--ring)}
+.zp-pad{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.zp-pijl{fill:none;stroke:rgba(0,0,0,.6);stroke-width:.06;stroke-linecap:round;stroke-linejoin:round}
+.zp-muren{position:absolute;inset:0;z-index:3;pointer-events:none}
+.zp-muur{position:absolute;background:#070707;border-radius:1px}
+.zp-muur.v{width:calc(14% / var(--n));transform:translateX(-50%)}
+.zp-muur.h{height:calc(14% / var(--n));transform:translateY(-50%)}
+.zp-bord.wacht{visibility:hidden}
+.zp-bord.klaar .zp-cel{cursor:default}
+.zp-cel.doel{box-shadow:inset 0 0 0 2px #1B1F23,inset 0 0 0 5px var(--geel)}
+.zp-cel.fout{background-image:repeating-linear-gradient(135deg,rgba(214,40,57,.55) 0 3px,transparent 3px 8px)}
+.zp-bord.zp-mini{--b:200px;touch-action:auto;border-width:1px}
+.zp-bord.zp-mini .zp-cel{cursor:default}
+.zp-bord.zp-mini .zp-nr.volgende{box-shadow:none}
+@media (max-width:520px){.kr-kaart .zp-bord{max-width:260px;margin:0}.zp-bord.zp-mini{--b:260px}}
+
+/* ---- Patches-training: bord zoals LinkedIn (wit, gestippeld raster, gekleurde vormpjes en stukken) ---- */
+.pc-veld{width:min(100%,480px)}
+.pc-bord{--b:min(100vw - 40px,480px);position:relative;width:100%;aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid #E0DFDC;border-radius:8px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.pc-raster{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr)}
+.pc-cel{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;margin:0;border:0;border-right:1px dashed #BEBDBA;border-bottom:1px dashed #BEBDBA;border-radius:0;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-cel.rr{border-right:0}
+.pc-cel.ro{border-bottom:0}
+.pc-cel:focus-visible{outline:3px solid #0A66C2;outline-offset:-3px;z-index:5}
+.pc-cel.licht{background:rgba(255,211,0,.35)}
+.pc-vorm{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;border-radius:calc(var(--b) / var(--c) * .07);background:var(--k);color:#fff;font-weight:600;font-size:calc(var(--b) / var(--c) * .36);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.pc-vorm.square{width:58%;height:58%}
+.pc-vorm.wide{width:74%;height:48%}
+.pc-vorm.tall{width:50%;height:74%}
+.pc-vorm.any{width:74%;height:74%;background:none;box-shadow:none}
+.pc-vorm.any i{position:absolute;background:var(--kz);border:1px dashed var(--k);border-radius:calc(var(--b) / var(--c) * .07)}
+.pc-vorm.any i.w{left:0;right:0;top:18%;bottom:18%}
+.pc-vorm.any i.t{top:0;bottom:0;left:18%;right:18%}
+.pc-vorm b{position:relative;font-weight:600}
+.pc-vorm.any b{color:#fff;text-shadow:0 0 2px var(--k),0 0 4px var(--k)}
+.pc-lagen{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pc-stuk{position:absolute;box-sizing:border-box;border:3px solid var(--k);background:var(--kz);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.pc-stuk .pc-maat{min-width:calc(var(--b) / var(--c) * .2);padding:1px 3px;border:1.5px solid var(--k);border-radius:4px;background:rgba(255,255,255,.55);color:var(--k);font-size:calc(var(--b) / var(--c) * .17);font-weight:600;text-align:center;line-height:1.1}
+.pc-stuk.voorbeeld{border-style:dashed;opacity:.85}
+.pc-stuk.voorbeeld.ongeldig{--k:#8C8C8C;--kz:rgba(140,140,140,.18)}
+.pc-stuk.fout{background-image:repeating-linear-gradient(135deg,rgba(214,40,57,.55) 0 3px,transparent 3px 8px)}
+.pc-hintrand{position:absolute;box-sizing:border-box;border:3px solid #1B1F23;border-radius:7px;box-shadow:0 0 0 2px #fff inset}
+.pc-hintrand.goed{border-color:#fff;box-shadow:0 0 0 2px #1B1F23}
+.pc-bord.wacht{visibility:hidden}
+.pc-bord.klaar .pc-cel{cursor:default}
+.pc-bord.pc-mini{--b:200px;touch-action:auto;border-width:1px}
+.pc-bord.pc-mini .pc-stuk{border-width:2px;border-radius:4px}
+.pc-bord.pc-mini .pc-hintrand{border-width:2px;border-radius:4px}
+.pc-bord.pc-mini .pc-cel{cursor:default}
+.pc-hint .kr-toon{margin-top:4px}
+@media (max-width:520px){.kr-kaart .pc-bord{max-width:260px;margin:0}.pc-bord.pc-mini{--b:260px}}
+
+/* ---- Wend-training: bord zoals LinkedIn (wit, donkere rand, grijze gaten, gekleurde woordpaden) ---- */
+.wd-veld{width:min(100%,480px)}
+.wd-bord{--b:min(100vw - 40px,480px);position:relative;width:100%;aspect-ratio:1;margin:0 auto;background:#fff;border:4px solid #424242;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wd-raster{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr)}
+.wd-cel{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;margin:0;border:0;box-shadow:inset -1px -1px 0 #DAD9D6;border-radius:0;background:#fff;color:#151414;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wd-cel b{font-weight:600;font-size:calc(var(--b) / var(--c) * .42);line-height:1}
+.wd-cel.vol{background:var(--kz)}
+.wd-cel.vol b{visibility:hidden}
+.wd-cel:focus-visible{outline:3px solid #0A66C2;outline-offset:-3px;z-index:5}
+.wd-gat{background:#B2B2B2;box-shadow:inset 0 0 0 calc(var(--b) / var(--c) * .05) #424242}
+.wd-bord.hint .wd-cel.dof{background:#5E5F61}
+.wd-bord.hint .wd-cel.dof.vol{background:color-mix(in srgb,var(--kz) 40%,#5E5F61)}
+.wd-bord.hint .wd-gat{background:#3E3F41}
+.wd-cel.licht{background:#fff}
+.wd-paden,.wd-letters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wd-paden{z-index:1}
+.wd-letters{z-index:2}
+.wd-l{font-size:.42px;font-weight:600;fill:#151414;text-anchor:middle;dominant-baseline:central;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wd-pijl{fill:none;stroke:rgba(0,0,0,.55);stroke-width:.035;stroke-linecap:round;stroke-linejoin:round}
+.wd-woord.fout polyline{stroke-dasharray:.12 .1}
+.wd-woord.fout{opacity:.75}
+.wd-goedlijn{fill:none;stroke:#fff;stroke-width:.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.08 .08}
+.wd-bord.wacht{visibility:hidden}
+.wd-bord.klaar .wd-cel{cursor:default}
+.wd-nu{display:flex;justify-content:center;gap:3px;min-height:30px;margin:8px 0 0}
+.wd-nu span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:4px;background:var(--k);color:#151414;font:600 15px/1 system-ui,sans-serif}
+.wd-lijst{max-width:480px;margin:4px auto 0}
+.wd-rij{display:flex;align-items:center;gap:4px;margin:4px 0}
+.wd-vak{display:inline-flex;align-items:center;justify-content:center;width:clamp(20px,7.4vw,30px);aspect-ratio:1;border-radius:4px;background:#E6E5E2;color:#151414;font:600 clamp(12px,3.6vw,16px)/1 system-ui,sans-serif}
+.wd-vak.vol{background:var(--k)}
+.wd-vink{font-style:normal;font-weight:800;color:var(--groen);margin-left:6px}
+.wd-bord.wd-mini{--b:200px;touch-action:auto;border-width:2px;border-radius:6px}
+.wd-bord.wd-mini .wd-cel{cursor:default}
+@media (max-width:520px){.kr-kaart .wd-bord{max-width:260px;margin:0}.wd-bord.wd-mini{--b:260px}}
+
 /* erelijst: uitklapbare weken en Tours */
 .ere-d{border-top:1px solid var(--lijn)}
 .ere-d:first-of-type{border-top:0}
