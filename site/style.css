@@ -173,6 +173,17 @@ dialog#invoer::backdrop{background:rgba(8,9,11,.7)}
 .in-modus{margin:0 0 12px}
 #invoerForm .in-tijd .bib{width:30px;height:24px;font-size:15px}
 #invoerForm .in-tijd{grid-template-columns:30px 1fr 110px}
+/* screenshots uitlezen */
+.in-foto{align-items:end}
+#invoerForm .in-foto-knop{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid var(--geel);border-radius:4px;color:var(--geel);font:800 17px/1 var(--cond);text-transform:uppercase;cursor:pointer;text-align:center;padding:0 8px}
+#invoerForm .in-foto-knop:hover,#invoerForm .in-foto-knop:focus-within{background:var(--geel-zacht)}
+#invoerForm .in-foto-knop.bezig{opacity:.5;pointer-events:none}
+.in-nacht{font-size:14px;margin:0 0 10px;padding:8px 10px;border-radius:4px;background:var(--geel-zacht)}
+.in-nacht button{margin-left:6px;border:0;background:none;color:var(--geel);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+.in-groep h3{display:flex;align-items:center;gap:8px;font:800 20px/1 var(--cond);text-transform:uppercase;margin:6px 0 2px}
+.in-groep .toel{margin:0 0 4px}
+.in-groep .let-op{color:var(--geel)}
+#invoerForm .in-tijd small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 
 /* uitslag als tabel, zoals de foto's in de groepsapp */
 .uitslag-tbl{width:100%;min-width:330px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}

@@ -1,11 +1,12 @@
 /* Invoerscherm: tijden opslaan in de Google Sheet via Apps Script.
-   Per spel (alle spelers tegelijk, zoals LinkedIn de uitslag per spel toont) of per speler (alle spellen). */
+   Per spel (alle spelers tegelijk, zoals LinkedIn de uitslag per spel toont) of per speler (alle spellen),
+   of vooraf ingevuld uit screenshots van de LinkedIn-leaderboards (uitgelezen door Gemini via Apps Script). */
 (() => {
   const knop = document.getElementById("invoerKnop");
   if(!CFG.APPS_SCRIPT_URL) return; // zonder koppeling geen invoer; knop blijft verborgen
   knop.hidden = false;
 
-  const CODE_SLEUTEL = "tdl-groepscode", MODUS_SLEUTEL = "tdl-invoer-modus";
+  const CODE_SLEUTEL = "tdl-groepscode", MODUS_SLEUTEL = "tdl-invoer-modus", SPELER_SLEUTEL = "tdl-stat-speler";
   const dlg = document.getElementById("invoer");
   const form = document.getElementById("invoerForm");
   const kies = document.getElementById("inKies");
@@ -16,7 +17,11 @@
   const codeVeld = document.getElementById("inCode");
   const melding = document.getElementById("inMelding");
   const opslaan = document.getElementById("inOpslaan");
+  const foto = document.getElementById("inFoto"), fotoKnop = document.getElementById("inFotoKnop");
+  const ikKies = document.getElementById("inIk"), kiesVak = document.getElementById("inKiesVak");
+  const nacht = document.getElementById("inNacht");
   let origineel = {};
+  let gelezen = null; // uit screenshots: [{ spel, tabblad, regels:[{ naam, speler, tijd }] }]; null = gewone invoer
 
   const lees = k => { try{ return localStorage.getItem(k) || ""; }catch(err){ return ""; } };
   const bewaar = (k, v) => { try{ v ? localStorage.setItem(k, v) : localStorage.removeItem(k); }catch(err){} };
@@ -77,6 +82,8 @@
   }
 
   function vulKeuze(voorkeur){
+    gelezen = null;
+    kiesVak.hidden = false;
     const lijst = modus === "spel" ? spellenLijst() : actieveSpelers();
     kiesLabel.textContent = modus === "spel" ? "Spel" : "Speler";
     kies.innerHTML = lijst.map(k => `<option>${esc(k)}</option>`).join("");
@@ -87,6 +94,115 @@
       : "Tijden als 32 of 0:32. Niet gespeeld? Laat het veld leeg.";
   }
 
+  /* ===== screenshots ===== */
+
+  function vulIk(){
+    const lijst = actieveSpelers(), nu = ikKies.value || lees(SPELER_SLEUTEL);
+    ikKies.innerHTML = `<option value="">kies…</option>` + lijst.map(p => `<option>${esc(p)}</option>`).join("");
+    ikKies.value = lijst.includes(nu) ? nu : "";
+  }
+  ikKies.onchange = () => { if(ikKies.value) bewaar(SPELER_SLEUTEL, ikKies.value); };
+
+  /* verkleinen tot hoogstens 1600 px: tekst blijft leesbaar en het versturen gaat snel */
+  function verklein(bestand){
+    return new Promise((ok, mis) => {
+      const url = URL.createObjectURL(bestand), img = new Image();
+      img.onload = () => {
+        const f = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok({ mime:"image/jpeg", data:c.toDataURL("image/jpeg", 0.85).split(",")[1] });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mis(new Error(`${bestand.name} is geen afbeelding`)); };
+      img.src = url;
+    });
+  }
+
+  /* de gelezen tijden als formulier, per spel alle actieve spelers; wat niet op de screenshot staat, blijft zoals het was */
+  function toonGelezen(){
+    origineel = {};
+    const volgorde = [...new Set([...(CFG.SPELLEN || []), ...alleSpellen])];
+    const perSpel = new Map();
+    for(const u of gelezen) if(u.spel) perSpel.set(u.spel, u); // een latere screenshot van hetzelfde spel wint
+    const spellen = [...perSpel.keys()].sort((a, b) => volgorde.indexOf(a) - volgorde.indexOf(b));
+    let i = 0;
+    velden.innerHTML = spellen.map(spel => {
+      const u = perSpel.get(spel), vanScreenshot = new Map(u.regels.filter(r => r.speler).map(r => [r.speler, r]));
+      const onbekend = u.regels.filter(r => !r.speler);
+      const telt = spelTeltOp(spel, kiesDatum.value);
+      const rijen = actieveSpelers().map(p => {
+        const oud = tijdVan.get(sleutel(p, spel)), r = vanScreenshot.get(p);
+        if(oud !== undefined) origineel[p + "|" + spel] = oud;
+        const t = r ? r.tijd : oud;
+        const extra = r ? (r.naam !== p && !/^(you|jij)$/i.test(r.naam) ? esc(r.naam) : "") + (oud !== undefined && oud !== r.tijd ? ` · stond op ${fmt(oud)}` : "")
+                        : (oud !== undefined ? "niet op screenshot, staat al" : "niet op screenshot");
+        return `<label class="in-tijd" for="in-${i}"><span class="bib">${spelers.indexOf(p) + 1 || "–"}</span><span>${esc(p)}${extra ? `<small>${extra}</small>` : ""}</span>
+          <input id="in-${i++}" data-speler="${esc(p)}" data-spel="${esc(spel)}" inputmode="numeric" autocomplete="off" placeholder="–" value="${t !== undefined ? fmt(t) : ""}"></label>`;
+      }).join("");
+      const waarschuw = [
+        u.tabblad === "Yesterday" ? "Deze screenshot staat op <b>Yesterday</b>. Klopt de datum?" : "",
+        !telt ? `${esc(spel)} telt op deze datum nog niet mee.` : "",
+        onbekend.length ? "Niet herkend: " + onbekend.map(r => `${esc(r.naam)} ${fmt(r.tijd)}`).join(", ") + ". Vul zelf in bij de goede speler." : ""
+      ].filter(Boolean).map(t => `<p class="toel let-op">${t}</p>`).join("");
+      return `<div class="in-groep"><h3>${truiSvg(truiVoor(spel).kleur, 20)}${esc(spel)}</h3>${waarschuw}<div class="in-tijden">${rijen}</div></div>`;
+    }).join("");
+    const n = spellen.reduce((som, sp) => som + perSpel.get(sp).regels.filter(r => r.speler).length, 0);
+    const mislukt = gelezen.filter(u => !u.spel).length;
+    toon(spellen.length
+      ? `${n} ${n === 1 ? "tijd" : "tijden"} gelezen uit ${spellen.length} ${spellen.length === 1 ? "spel" : "spellen"}.${mislukt ? ` ${mislukt} screenshot${mislukt === 1 ? "" : "s"} niet herkend.` : ""} Kijk ze na en druk op Opslaan.`
+      : "Op deze screenshots herkende Gemini geen leaderboard.", spellen.length ? "goed" : "fout");
+  }
+
+  function zetGelezen(uitslagen){
+    gelezen = uitslagen;
+    kiesVak.hidden = true;
+    document.querySelectorAll("#inModus button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    document.getElementById("inUitleg").textContent = "Gelezen uit je screenshots. Gemini kan zich vergissen: kijk de tijden na voor je opslaat.";
+    toonGelezen();
+  }
+
+  foto.onchange = async () => {
+    const bestanden = [...foto.files];
+    foto.value = "";
+    if(!bestanden.length) return;
+    if(bestanden.length > 8) return toon("Maximaal 8 screenshots tegelijk.", "fout");
+    if(!ikKies.value){ ikKies.focus(); return toon("Kies eerst wie jij bent: zo weet Gemini wie \u201cYou\u201d is.", "fout"); }
+    const code = codeRij.hidden ? lees(CODE_SLEUTEL) : codeVeld.value.trim();
+    if(!code){ codeRij.hidden = false; codeVeld.focus(); return toon("Vul eerst de groepscode in.", "fout"); }
+
+    fotoKnop.classList.add("bezig");
+    toon(`${bestanden.length === 1 ? "Screenshot" : bestanden.length + " screenshots"} uitlezen…`);
+    let antwoord;
+    try{
+      const afbeeldingen = await Promise.all(bestanden.map(verklein));
+      const r = await fetch(CFG.APPS_SCRIPT_URL, {
+        method:"POST",
+        headers:{ "Content-Type":"text/plain;charset=utf-8" },
+        body:JSON.stringify({ code, soort:"screenshots", ik:ikKies.value, afbeeldingen })
+      });
+      antwoord = await r.json();
+    }catch(err){
+      console.error(err);
+      antwoord = { ok:false, fout:err.message && /afbeelding/.test(err.message) ? err.message : "Geen verbinding met de Google Sheet. Probeer het opnieuw." };
+    }
+    fotoKnop.classList.remove("bezig");
+    if(!antwoord.ok){
+      if(antwoord.code === "groepscode"){ bewaar(CODE_SLEUTEL, ""); codeVeld.value = ""; codeRij.hidden = false; codeVeld.focus(); }
+      return toon(antwoord.fout || "Uitlezen is mislukt.", "fout");
+    }
+    bewaar(CODE_SLEUTEL, code);
+    codeRij.hidden = true;
+    zetGelezen(antwoord.uitslagen || []);
+    (velden.querySelector("input") || opslaan).focus();
+  };
+
+  /* na middernacht is "vandaag" op LinkedIn vaak nog de dag ervoor */
+  const gisteren = () => { const d = new Date(); d.setDate(d.getDate() - 1); return isoDatum(d); };
+  const checkNacht = () => { nacht.hidden = !(new Date().getHours() < 6 && kiesDatum.value === vandaag()); };
+  document.getElementById("inGisteren").onclick = () => { kiesDatum.value = gisteren(); kiesDatum.onchange(); };
+
   document.querySelectorAll("#inModus button").forEach(b => b.onclick = () => {
     modus = b.dataset.modus; bewaar(MODUS_SLEUTEL, modus);
     vulKeuze(); vulVelden();
@@ -96,6 +212,9 @@
     kiesDatum.max = vandaag();
     if(!kiesDatum.value || kiesDatum.value > kiesDatum.max) kiesDatum.value = vandaag();
     codeRij.hidden = !!lees(CODE_SLEUTEL);
+    vulIk();
+    checkNacht();
+    if(gelezen){ toonGelezen(); dlg.showModal(); return; }
     vulKeuze(kies.value);
     vulVelden();
     dlg.showModal();
@@ -104,11 +223,11 @@
   document.getElementById("inSluit").onclick = () => dlg.close();
   dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
   kies.onchange = vulVelden;
-  kiesDatum.onchange = () => { vulKeuze(kies.value); vulVelden(); };
+  kiesDatum.onchange = () => { checkNacht(); if(gelezen) return toonGelezen(); vulKeuze(kies.value); vulVelden(); };
 
   form.onsubmit = async e => {
     e.preventDefault();
-    const datum = kiesDatum.value, keuze = kies.value;
+    const datum = kiesDatum.value, keuze = gelezen ? "Screenshots" : kies.value;
     if(!datum || datum > vandaag()) return toon("Kies een datum van vandaag of eerder.", "fout");
 
     const scores = [];
@@ -118,7 +237,7 @@
       if(Number.isNaN(t) || (t !== null && (t < 1 || t > 3600))){
         inp.setAttribute("aria-invalid", "true");
         inp.focus();
-        return toon(`${modus === "spel" ? speler : spel}: vul een tijd in als 32 of 0:32 (maximaal 60:00).`, "fout");
+        return toon(`${gelezen ? `${spel}, ${speler}` : modus === "spel" ? speler : spel}: vul een tijd in als 32 of 0:32 (maximaal 60:00).`, "fout");
       }
       if(t === null && oud !== undefined) scores.push({ speler, spel, tijd:null });
       else if(t !== null && t !== oud) scores.push({ speler, spel, tijd:t });
@@ -157,6 +276,11 @@
 
     toon(klaar + " Dashboard bijwerken…", "goed");
     await laad();
+    if(gelezen){
+      vulKeuze();
+      vulVelden();
+      return toon(`${klaar} Alles staat erin.`, "goed");
+    }
     const nu = volgende(keuze);
     vulKeuze(nu || keuze);
     vulVelden();

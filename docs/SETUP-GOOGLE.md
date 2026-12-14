@@ -71,9 +71,28 @@ Het tabblad **Training** maakt het script zelf aan bij het eerste resultaat. Tij
 
 De Tango-training deelt haar uitslag via hetzelfde tabblad **Training**, met een extra kolom `Spel`. Daarvoor moet het script nog één keer worden bijgewerkt, met dezelfde drie stappen als hierboven. Tot die tijd werkt de Tango-training gewoon, maar blijven de tijden op het eigen apparaat; daarna worden ze alsnog gedeeld (tot twee dagen terug). De Queens-training merkt niets van de overgang: rijen zonder `Spel` tellen als Queens.
 
+### Bijwerken voor screenshots uitlezen (eenmalig, december 2026)
+
+Met **Screenshots uitlezen** in het invoerscherm zet je de LinkedIn-leaderboards in het dashboard. Gemini leest de namen en tijden uit en vult ze vooraf in; jij kijkt ze na en drukt op **Opslaan**. Gemini is gratis tot een ruime daglimiet. Let op: in de gratis versie mag Google de screenshots gebruiken om zijn modellen te verbeteren.
+
+1. Ga naar <https://aistudio.google.com/apikey>, log in met een Google-account en klik op **Create API key**. Kopieer de sleutel. Je hoeft geen betaalgegevens in te vullen.
+2. Open de Sheet en kies **Extensies → Apps Script**.
+3. **Projectinstellingen** (tandwiel) → **Scripteigenschappen** → **Scripteigenschap toevoegen**: eigenschap `GEMINI_KEY`, waarde: de sleutel. Klik op **Scripteigenschappen opslaan**.
+4. Verwijder alles in `Code.gs` en plak de inhoud van [`apps-script/Code.gs`](../apps-script/Code.gs).
+5. Kies **Implementeren → Implementaties beheren → potloodje → Versie: Nieuwe versie → Implementeren**.
+
+De sleutel staat alleen in het script, niet in de repo. Alleen wie de groepscode heeft, kan screenshots laten uitlezen.
+
+Goed om te weten:
+
+- **"You"** op de screenshot is degene die invoert. Kies jezelf bij **"You" is**; het dashboard onthoudt dat.
+- Herkent Gemini een naam niet goed, zet dan in tab **Spelers** in kolom D (kop `LinkedIn`) de naam zoals LinkedIn hem toont, bijvoorbeeld `Thomas Bouwkamp` naast `Bouw`. Die namen blijven in de Sheet en komen niet op het dashboard.
+- Werkt het model ooit niet meer, voeg dan scripteigenschap `GEMINI_MODEL` toe met een model uit AI Studio, bijvoorbeeld `gemini-2.5-flash`. Standaard gebruikt het script `gemini-flash-latest`.
+- Voer je na middernacht in, dan vraagt het dashboard of de scores bij gisteren horen. LinkedIn toont onder **Today** soms nog de uitslag van de dag ervoor.
+
 ## Goed om te weten
 
-- **Invoeren** gaat het snelst **per spel**: open op LinkedIn de uitslag van één spel en neem de tijden van iedereen in één keer over. Met **per speler** vul je juist al je eigen spellen in.
+- **Invoeren** gaat het snelst met **Screenshots uitlezen** (zie hierboven). Zonder screenshots gaat het het snelst **per spel**: open op LinkedIn de uitslag van één spel en neem de tijden van iedereen in één keer over. Met **per speler** vul je juist al je eigen spellen in.
 - **Corrigeren** kan op twee manieren: in het invoerscherm (dezelfde datum en hetzelfde spel of dezelfde speler kiezen, de tijd aanpassen of het veld leegmaken) of direct in de Sheet.
 - **Datums** staan in de Sheet als tekst `2026-11-07`. Typ je ze zelf in, gebruik dan ook dat formaat.
 - De CSV in de repo (`data/scores.csv`) is vanaf nu alleen nog een **reservekopie**. Het dashboard valt daarop terug als Google even niet bereikbaar is, en zegt dat er dan bij.

@@ -99,10 +99,15 @@
       <button type="button" data-modus="spel" aria-pressed="true">Per spel</button>
       <button type="button" data-modus="speler" aria-pressed="false">Per speler</button>
     </div>
+    <div class="in-rij in-foto">
+      <label class="in-foto-knop" id="inFotoKnop">Screenshots uitlezen<input type="file" id="inFoto" accept="image/*" multiple hidden></label>
+      <label>&ldquo;You&rdquo; is<select id="inIk"></select></label>
+    </div>
     <div class="in-rij">
-      <label><span id="inKiesLabel">Spel</span><select id="inKies"></select></label>
+      <label id="inKiesVak"><span id="inKiesLabel">Spel</span><select id="inKies"></select></label>
       <label>Datum<input type="date" id="inDatum" required></label>
     </div>
+    <p class="in-nacht" id="inNacht" hidden>Het is na middernacht. Zijn dit de scores van gisteren? <button type="button" id="inGisteren">Zet op gisteren</button></p>
     <p class="toel" id="inUitleg"></p>
     <div id="inTijden" class="in-tijden"></div>
     <label id="inCodeRij" class="in-code" hidden>Groepscode<input id="inCode" type="password" autocomplete="off"><small>Eenmalig; deze browser onthoudt hem daarna.</small></label>

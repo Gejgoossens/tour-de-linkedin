@@ -11,8 +11,14 @@
  *   POST { code, soort:"training", spel:"Queens"|"Tango"|"Sumbreak"|"Zip"|"Patches"|"Wend", datum, speler, dag:0-6, tijd, hints, fouten }
  *        Resultaat van een vaste trainingspuzzel. Eén per speler per spel per dagpuzzel per datum: het eerste blijft staan.
  *        Zonder spel is het Queens, zodat een dashboard dat nog in de cache van een browser zit blijft werken.
+ *   POST { code, soort:"screenshots", ik:"Giyo", afbeeldingen:[{ mime:"image/jpeg", data:"<base64>" }, ...] }
+ *        → { ok, uitslagen:[{ spel, tabblad:"Today"|"Yesterday"|"", regels:[{ naam, speler|null, tijd }] }] }
+ *        Leest LinkedIn-leaderboards uit met Gemini (gratis sleutel uit Google AI Studio). Slaat niets op:
+ *        het dashboard vult de tijden alleen vooraf in. "You" op de screenshot is de speler uit `ik`.
  *
  * De groepscode staat in Projectinstellingen → Scripteigenschappen als GROEPSCODE, nooit in de code.
+ * Daar staat ook GEMINI_KEY voor het uitlezen van screenshots (en optioneel GEMINI_MODEL).
+ * Optioneel in tab Spelers, kolom D "LinkedIn": de naam zoals LinkedIn hem toont. Die blijft in de Sheet.
  * Eenmalig: voer `installeer` uit vanuit de editor (maakt de tabs en haalt de scores van GitHub).
  */
 
@@ -24,6 +30,8 @@ var KOP_SPELERS = ['Naam', 'Startnummer', 'Actief'];
 var KOP_TRAINING = ['Datum', 'Speler', 'Dag', 'Tijd', 'Hints', 'Fouten', 'IngevoerdOp', 'Spel'];
 var TRAIN_SPELLEN = ['Queens', 'Tango', 'Sumbreak', 'Zip', 'Patches', 'Wend'];
 var MAX_TIJD = 3600;
+var GEMINI_MODEL = 'gemini-flash-latest';   // overschrijfbaar met scripteigenschap GEMINI_MODEL
+var MAX_SCREENSHOTS = 8;
 
 /* ===== web-app ===== */
 
@@ -47,6 +55,7 @@ function doPost(e) {
   if (String(invoer.code || '').trim() !== code) return json_({ ok: false, fout: 'Verkeerde groepscode', code: 'groepscode' });
 
   if (invoer.soort === 'training') return postTraining_(invoer);
+  if (invoer.soort === 'screenshots') return leesScreenshots_(invoer);
 
   var datum = String(invoer.datum || '');
   if (!/^\d{4}-\d\d-\d\d$/.test(datum) || isNaN(new Date(datum + 'T12:00:00').getTime())) {
@@ -135,6 +144,139 @@ function leesTraining_(datum, spel) {
     .map(function (r) {
       return { Datum: datumTekst_(r[0]), Speler: String(r[1]).trim(), Dag: Number(r[2]), Tijd: Number(r[3]), Hints: Number(r[4]) || 0, Fouten: Number(r[5]) || 0, Spel: trainSpel_(r[7]) || 'Queens' };
     });
+}
+
+/* ===== Screenshots uitlezen met Gemini ===== */
+
+function leesScreenshots_(invoer) {
+  var props = PropertiesService.getScriptProperties();
+  var sleutel = props.getProperty('GEMINI_KEY');
+  if (!sleutel) return json_({ ok: false, fout: 'Er is nog geen Gemini-sleutel ingesteld in het script (GEMINI_KEY)' });
+
+  var beelden = invoer.afbeeldingen;
+  if (!Array.isArray(beelden) || !beelden.length) return json_({ ok: false, fout: 'Geen screenshots meegestuurd' });
+  if (beelden.length > MAX_SCREENSHOTS) return json_({ ok: false, fout: 'Maximaal ' + MAX_SCREENSHOTS + ' screenshots tegelijk' });
+  for (var i = 0; i < beelden.length; i++) {
+    var b = beelden[i] || {};
+    if (!/^image\/(jpeg|png|webp)$/.test(String(b.mime)) || typeof b.data !== 'string' || !b.data || b.data.length > 5000000) {
+      return json_({ ok: false, fout: 'Screenshot ' + (i + 1) + ' is geen bruikbare afbeelding' });
+    }
+  }
+
+  var spelers = leesSpelersMetLinkedIn_().filter(function (s) { return s.Actief; });
+  var namen = spelers.map(function (s) { return s.Naam; });
+  var ik = namen.indexOf(String(invoer.ik || '').trim()) >= 0 ? String(invoer.ik).trim() : '';
+  var spellen = SPELLEN;
+
+  var prompt = [
+    'Dit zijn screenshots van leaderboards van de dagelijkse LinkedIn-spellen. Lees elke screenshot uit.',
+    'Per screenshot: het spel uit de titel ("Tango Leaderboard" → Tango; kies uit: ' + spellen.join(', ') + '),',
+    'welk tabblad gekozen is ("Today" of "Yesterday"; anders "onbekend"), en per regel de naam en de tijd precies zoals ze er staan (bijvoorbeeld "0:32" of "1:05").',
+    'Koppel elke naam aan een speler uit deze groep: ' + spelers.map(function (s) {
+      return s.LinkedIn ? s.Naam + ' (' + s.LinkedIn + ')' : s.Naam;
+    }).join(', ') + '.',
+    'De groepsnamen zijn bijnamen, meestal afgeleid van voor- of achternaam. Elke speler staat hoogstens één keer op een screenshot; gebruik uitsluiting.',
+    'De regel "You" krijgt speler "' + (ik || 'onbekend') + '". Lukt koppelen niet, gebruik dan "onbekend".',
+    'Sla teksten als "No mistakes!", "No hints!" of "Top 5% today!" over. Verzin niets: staat er geen tijd, laat de regel weg.'
+  ].join('\n');
+
+  var schema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        spel: { type: 'STRING', format: 'enum', enum: spellen.concat(['onbekend']) },
+        tabblad: { type: 'STRING', format: 'enum', enum: ['Today', 'Yesterday', 'onbekend'] },
+        regels: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              naam: { type: 'STRING' },
+              speler: { type: 'STRING', format: 'enum', enum: namen.concat(['onbekend']) },
+              tijd: { type: 'STRING' }
+            },
+            required: ['naam', 'speler', 'tijd']
+          }
+        }
+      },
+      required: ['spel', 'tabblad', 'regels']
+    }
+  };
+
+  var delen = [{ text: prompt }];
+  beelden.forEach(function (b) { delen.push({ inline_data: { mime_type: b.mime, data: b.data } }); });
+  var model = props.getProperty('GEMINI_MODEL') || GEMINI_MODEL;
+  var antwoord;
+  try {
+    antwoord = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-goog-api-key': sleutel },
+      payload: JSON.stringify({
+        contents: [{ role: 'user', parts: delen }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema }
+      }),
+      muteHttpExceptions: true
+    });
+  } catch (err) {
+    return json_({ ok: false, fout: 'Gemini is niet bereikbaar, probeer het opnieuw' });
+  }
+
+  var status = antwoord.getResponseCode();
+  if (status === 429) return json_({ ok: false, fout: 'De gratis limiet van Gemini is even bereikt. Probeer het over een minuut opnieuw.' });
+  if (status === 400 || status === 403) {
+    console.error(antwoord.getContentText());
+    return json_({ ok: false, fout: 'Gemini weigert de aanvraag (' + status + '). Klopt de GEMINI_KEY?' });
+  }
+  if (status !== 200) {
+    console.error(antwoord.getContentText());
+    return json_({ ok: false, fout: 'Gemini gaf een fout (' + status + '), probeer het opnieuw' });
+  }
+
+  var gelezen;
+  try {
+    var body = JSON.parse(antwoord.getContentText());
+    var tekst = ((((body.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
+    gelezen = JSON.parse(tekst);
+  } catch (err) {
+    return json_({ ok: false, fout: 'Gemini gaf een onleesbaar antwoord, probeer het opnieuw' });
+  }
+  if (!Array.isArray(gelezen)) return json_({ ok: false, fout: 'Gemini gaf een onleesbaar antwoord, probeer het opnieuw' });
+
+  var uitslagen = gelezen.map(function (u) {
+    u = u || {};
+    var spel = spellen.indexOf(u.spel) >= 0 ? u.spel : null;
+    var regels = (Array.isArray(u.regels) ? u.regels : []).map(function (r) {
+      r = r || {};
+      var naam = String(r.naam || '').trim().slice(0, 80);
+      var speler = namen.indexOf(r.speler) >= 0 ? r.speler : null;
+      if (/^(you|jij)$/i.test(naam)) speler = ik || null;   // niet aan het model overlaten
+      return { naam: naam, speler: speler, tijd: tijdUitTekst_(r.tijd) };
+    }).filter(function (r) { return r.naam && r.tijd; });
+    return { spel: spel, tabblad: u.tabblad === 'Today' || u.tabblad === 'Yesterday' ? u.tabblad : '', regels: regels };
+  });
+  return json_({ ok: true, uitslagen: uitslagen });
+}
+
+/* "0:32" → 32, "1:05" → 65, "1:02:03" → 3723; onzin → null */
+function tijdUitTekst_(v) {
+  var m = String(v || '').trim().match(/^(?:(\d+):)?(\d{1,2}):(\d\d)$/);
+  var t = m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : (/^\d+$/.test(String(v || '').trim()) ? Number(v) : NaN);
+  return t >= 1 && t <= MAX_TIJD ? t : null;
+}
+
+/* Spelers plus de optionele kolom D "LinkedIn". Niet via doGet: de volledige namen blijven in de Sheet. */
+function leesSpelersMetLinkedIn_() {
+  var blad = blad_('Spelers', KOP_SPELERS);
+  var laatste = blad.getLastRow();
+  var linkedIn = {};
+  if (laatste > 1 && blad.getLastColumn() >= 4) {
+    blad.getRange(2, 1, laatste - 1, 4).getValues().forEach(function (r) {
+      if (String(r[0]).trim() && String(r[3]).trim()) linkedIn[String(r[0]).trim()] = String(r[3]).trim();
+    });
+  }
+  return leesSpelers_().map(function (s) { s.LinkedIn = linkedIn[s.Naam] || ''; return s; });
 }
 
 /* ===== Sheet lezen en schrijven ===== */
