@@ -65,7 +65,7 @@ footer{padding:22px max(5vw,16px) 40px;color:var(--sub);font-size:14px}
 <div class="b g hero"><h1>Nog twee etappes.<br>23 seconden.</h1>
 <p><strong>Corne wint de Tour van december. Waarschijnlijk.</strong> Na 29 etappes en 54 minuten puzzelen is de voorsprong op Matta kleiner dan één slechte Queens. Woensdag 30 en donderdag 31 december valt de beslissing.</p>
 <div class="kans" id="kans"></div></div></header>
-<nav aria-label="Onderdelen"><a href="#voorspelling">Voorspelling</a><a href="#verloop">Verloop</a><a href="#renners">Renners</a><a href="#duels">Duels</a><a href="#truien">Zip en Queens</a><a href="#parcours">Parcours</a><a href="#zelf">Rijd de finale</a><a href="#model">Modeltest</a></nav>
+<nav aria-label="Onderdelen"><a href="#voorspelling">Voorspelling</a><a href="#verloop">Verloop</a><a href="#vorm">Vorm</a><a href="#renners">Renners</a><a href="#duels">Duels</a><a href="#truien">Zip en Queens</a><a href="#parcours">Parcours</a><a href="#zelf">Rijd de finale</a><a href="#model">Modeltest</a></nav>
 
 <section class="b" id="voorspelling"><h2>Corne favoriet, Matta in betere vorm</h2>
 <p class="in">We hebben de laatste twee etappes 200.000 keer laten rijden. In ongeveer drie van de vier gevallen staat Corne op oudejaarsavond in het geel. Bouw won er niet één.</p>
@@ -80,22 +80,29 @@ footer{padding:22px max(5vw,16px) 40px;color:var(--sub);font-size:14px}
 <div class="tabs" id="vt"></div><p class="k" id="vk"></p><svg id="vl"></svg>
 <details><summary>Toon het klassement als tabel</summary><div class="scr" id="tab"></div></details></section>
 
-<section class="b" id="renners"><h2>De zes renners</h2><p class="k">De balken tonen hoeveel sneller of trager een renner in december is dan het groepsgemiddelde op dezelfde puzzels. Gekleurd is sneller, grijs is trager.</p><div id="ren"></div></section>
+<section class="b" id="vorm"><h2>Woensdag is het probleem van Matta</h2>
+<p class="in">De slotetappes vallen op woensdag en donderdag. In december waren er vier van elk. Matta won geen enkele woensdag en was gemiddeld 16 seconden trager dan Corne. Op donderdag scheelt het nauwelijks iets en won Matta er twee.</p>
+<div id="wdt"></div>
+<div class="r2"><div><h3>Woensdag en donderdag samen</h3><p class="k">Gemiddelde tijd over twee dagen, vier keer gereden.</p><div id="wdb"></div><p style="margin-top:14px">Matta moet nu 23 seconden goedmaken in zo'n tweedaagse. De beste poging van december leverde er vijf op.</p></div>
+<div><h3>De vorm per week</h3><p class="k">Tijd tegenover het groepsgemiddelde. Min is sneller. De beste van elke week is geel.</p><table id="wkt"></table></div></div>
+<div class="r2" id="wdr"></div><p class="k" style="margin-top:22px">Let op: vier woensdagen en vier donderdagen is weinig. Eén slechte dag, zoals de 2:05 van Matta op 23 december, weegt zwaar in deze gemiddelden.</p></section>
 
-<section class="b v" id="duels"><h2>Eén tegen één</h2><p class="in">Zonder Tango reed Matta nu met 2:41 voorsprong in het geel. Corne was daar in 26 van de 29 etappes de snelste van de twee. Op Wend, Patches en Queens is Matta juist beter. Kies zelf een ander duel.</p>
+<section class="b v" id="renners"><h2>De zes renners</h2><p class="k">De balken tonen hoeveel sneller of trager een renner in december is dan het groepsgemiddelde op dezelfde puzzels. Gekleurd is sneller, grijs is trager.</p><div id="ren"></div></section>
+
+<section class="b" id="duels"><h2>Eén tegen één</h2><p class="in">Zonder Tango reed Matta nu met 2:41 voorsprong in het geel. Corne was daar in 26 van de 29 etappes de snelste van de twee. Op Wend, Patches en Queens is Matta juist beter. Kies zelf een ander duel.</p>
 <div class="tabs"><select id="da" aria-label="Eerste renner"></select><span style="align-self:center">tegen</span><select id="db" aria-label="Tweede renner"></select></div><div id="duel"></div></section>
 
-<section class="b" id="truien"><h2>Zip en Queens zijn nog niet verdeeld</h2><p class="in">Drie truien zijn vergeven: blauw (Wend) voor Matta, oranje (Patches) voor Bouw en wit (Tango) voor Corne. In de andere twee is het verschil met één misgelopen puzzel weg.</p>
+<section class="b v" id="truien"><h2>Zip en Queens zijn nog niet verdeeld</h2><p class="in">Drie truien zijn vergeven: blauw (Wend) voor Matta, oranje (Patches) voor Bouw en wit (Tango) voor Corne. In de andere twee is het verschil met één misgelopen puzzel weg.</p>
 <div class="r2"><div><div class="trui" id="tz"></div><p>Bouw won 18 van de 29 Zip-etappes, Corne vier. Toch heeft Corne de trui. Bouw verloor de groene trui op vier slechte dagen, samen goed voor 59 seconden. Nu zijn er 10 nodig, en op 26 en 27 december kwamen er nog 22 terug.</p><div id="kz"></div><svg id="lz"></svg></div>
 <div><div class="trui" id="tq"></div><p>Jari miste op 15 december een hele etappe, kreeg straftijd, en leidt tóch. Giyo droeg de trui tot en met die dag en bracht het gat van 56 terug naar 31 seconden. Er is een ontspoorde Queens van Jari nodig, en die komt voor.</p><div id="kq"></div><svg id="lq"></svg></div></div>
 <h3 style="margin-top:36px">En dan plek vier</h3><p>Jari heeft 9 seconden voorsprong op Cas. Op eerste kerstdag stond Cas nog 1:53 vóór, tot een zaterdag van 5:02. Het model weet het ook niet: 52 tegen 48. Dit is op papier het spannendste duel van de slotdagen.</p></section>
 
-<section class="b v" id="parcours"><h2>Het parcours</h2><p class="in">De Tour eindigt niet met de zwaarste ritten. Zondag kost gemiddeld ruim twee keer zoveel tijd als woensdag. Dat is in het voordeel van Corne: minder tijd om iets te laten liggen.</p><div class="r2" id="parc"></div></section>
+<section class="b" id="parcours"><h2>Het parcours</h2><p class="in">De Tour eindigt niet met de zwaarste ritten. Zondag kost gemiddeld ruim twee keer zoveel tijd als woensdag. Dat is in het voordeel van Corne: minder tijd om iets te laten liggen.</p><div class="r2" id="parc"></div></section>
 
-<section class="b" id="zelf"><h2>Rijd zelf de finale</h2><p class="in">Vul tijden in seconden in en zie wie de Tour wint. Is woensdag gereden? Zet de echte uitslag erin, dan rekent de pagina de winkans voor donderdag opnieuw uit. Leeg vak: gemist, dus de langzaamste tijd plus 10.</p>
+<section class="b v" id="zelf"><h2>Rijd zelf de finale</h2><p class="in">Vul tijden in seconden in en zie wie de Tour wint. Is woensdag gereden? Zet de echte uitslag erin, dan rekent de pagina de winkans voor donderdag opnieuw uit. Leeg vak: gemist, dus de langzaamste tijd plus 10.</p>
 <div class="tabs" id="kn"></div><div class="r2"><div><div class="tabs" id="dg" style="margin-top:0"></div><table id="inv"></table></div><div aria-live="polite" id="res"></div></div></section>
 
-<section class="b v" id="model"><h2>Hoe goed is deze glazen bol?</h2><p class="in">Redelijk, niet geweldig. We lieten elk model vanaf 31 oktober elke dag voorspellen met alleen de uitslagen van daarvóór. Machine learning verslaat het simpele gemiddelde ruim, maar een rekensom met weekdag en vorm is bijna net zo goed.</p>
+<section class="b" id="model"><h2>Hoe goed is deze glazen bol?</h2><p class="in">Redelijk, niet geweldig. We lieten elk model vanaf 31 oktober elke dag voorspellen met alleen de uitslagen van daarvóór. Machine learning verslaat het simpele gemiddelde ruim, maar een rekensom met weekdag en vorm is bijna net zo goed.</p>
 <div id="mt"></div><div class="r2"><div><h3>Als wij 70% zeggen, is het dan 70%?</h3><p class="k">Kans dat renner A over twee dagen sneller is dan B. Op de stippellijn is de voorspelling precies eerlijk. Grotere stip: meer voorspellingen.</p><svg id="kal"></svg></div>
 <div><h3>Waar het random forest op let</h3><p class="k">Aandeel in de voorspelling van een speltijd.</p><div id="imp"></div></div></div>
 <div class="r2"><div><h3>Zo werkt het</h3><p>Zes modellen voorspellen elke tijd per renner, spel en dag; vijf daarvan vormen samen de eindvoorspelling. Daarbovenop komt toeval: per spel loten we de afwijkingen van een echte dag uit het verleden. Een kleine kans op een gemiste dag telt mee.</p></div>
@@ -244,6 +251,15 @@ const V={'Top drie':['Achterstand op de gele trui, per etappe.',{x:O.dec,s:gat(O
 const vt=()=>{$('vt').innerHTML=Object.keys(V).map(k=>`<button aria-pressed="${k==vk}">${k}</button>`).join('');$('vt').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.textContent;vt();$('vt').querySelector('[aria-pressed=true]').focus({preventScroll:true})});$('vk').textContent=V[vk][0];lijn($('vl'),$('vl').clientWidth,V[vk][1])};vt();teken.push(vt);
 const orde=[0,1,2,3,4,5].sort((a,b)=>basis[a]-basis[b]);
 $('tab').innerHTML=`<table><tr><th>Etappe</th>${orde.map(p=>`<th>${P[p]}</th>`).join('')}</tr>${O.dec.map((d,i)=>`<tr><td>${MND(d)}</td>${orde.map(p=>`<td>${mm(O.cum[i][p])}</td>`).join('')}</tr>`).join('')}</table>`;
+/* vorm */
+{const dt=O.dag.map(d=>P.map((_,p)=>sum(d.map(g=>g[p])))),wo=[1,8,15,22],do_=[2,9,16,23],gm=(is,p)=>sum(is.map(i=>dt[i][p]))/is.length;
+const ry=(l,v)=>{const m=Math.min(...orde.map(p=>v[p]));return `<tr><td>${l}</td>${orde.map(p=>`<td${v[p]==m?' style="color:var(--geel);font-weight:600"':''}>${mm(v[p])}</td>`).join('')}</tr>`},gem=(l,is)=>ry(`<strong>${l}</strong>`,P.map((_,p)=>gm(is,p)));
+$('wdt').innerHTML=`<table><tr><th>Etappe</th>${orde.map(p=>`<th>${P[p]}</th>`).join('')}</tr>${wo.map(i=>ry('wo '+ +O.dec[i].slice(8),dt[i])).join('')}${gem('Gem. wo',wo)}${do_.map(i=>ry('do '+ +O.dec[i].slice(8),dt[i])).join('')}${gem('Gem. do',do_)}</table>`;
+const du=P.map((_,p)=>gm(wo,p)+gm(do_,p));$('wdb').innerHTML=[0,1,2,3,4,5].sort((a,b)=>du[a]-du[b]).map(p=>bar(P[p],du[p],K[p],mm(du[p]),250)).join('');
+const wk=[[0,7],[7,14],[14,21],[21,29]].map(([a,b])=>P.map((_,p)=>sum(dt.slice(a,b).map(d=>d[p]/(sum(d)/6)-1))/(b-a)));
+$('wkt').innerHTML=`<tr><th>Renner</th><th>1-7</th><th>8-14</th><th>15-21</th><th>22-29</th></tr>`+orde.map(p=>`<tr><td>${P[p]}</td>${wk.map(w=>`<td${w[p]==Math.min(...w)?' style="color:var(--geel);font-weight:600"':''}>${w[p]>0?'+':''}${Math.round(w[p]*100)}%</td>`).join('')}</tr>`).join('');
+const X={2:'Op zeven van de acht dagen bij de beste drie. De tweedaagse van 9 en 10 december ging in 2:57; alleen Bouw was deze maand sneller.',0:'Buiten woensdag en donderdag 13% sneller dan de groep, op deze twee dagen maar 3%. Donderdag is wel goed.',1:'De beste woensdagrenner van december, met 1:18 gemiddeld en twee zeges. Reed op 2 en 3 december de snelste tweedaagse van de maand: 2:54. Op 24 december ging het mis: 2:21.',3:'Eén keer bij de beste drie op deze dagen, op 17 december. Verloor er per tweedaagse gemiddeld 27 seconden op Cas.',5:'Komt hier tot leven: 3% sneller dan de groep, tegen 8% trager op andere dagen. Won op 16 december. Goed nieuws voor plek vier.',4:'Vooral Tango kost tijd: 47 seconden gemiddeld. Maar 23 en 24 december ging in 3:29, de eigen beste tweedaagse van de maand.'};
+$('wdr').innerHTML=orde.map(p=>`<div><h3 class="nm">${bib(p)}${P[p]}</h3><p>${X[p]}</p></div>`).join('')}
 /* renners */
 const TX={2:['De metronoom','Drievoudig winnaar, en de regelmatigste renner van het stel: 26 van de 29 keer bij de beste drie van de dag. Won 18 keer de Tango. Woensdag is al twee maanden de sterkste dag. Maar de motor hapert: van een voorsprong van 2:21 waren na de kerst nog 23 seconden over.','Hoeft alleen niets geks te doen. Laat dat nou net de specialiteit zijn.'],
 0:['De jager','De meeste ritzeges van december (10) en de blauwe trui vrijwel binnen, met 1:47 voorsprong op Wend. Kwam in kerstweek van ver terug. De zwakke plek is Tango: maar één dagzege en ruim drie minuten verlies op Corne. Nog nooit een volle Tour gewonnen.','Moet per dag 12 seconden pakken. Doe dat vooral vóór de Tango.'],
