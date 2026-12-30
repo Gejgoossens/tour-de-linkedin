@@ -148,8 +148,11 @@ for n in (M, C):
     for i in range(1, 16):
         z(f"moet_{n}_{i}", "G", 2, f"{{{n}}} has to win this one by {sec(i)}!")
     z(f"moet_{n}_veel", "G", 2, f"{{{n}}} needs a miracle now!")
-    z(f"beslist_{n}", "G", 3, f"That's it! {{{n}}} cannot be caught!")
+z("rit1", "G", 2, "The last puzzle of the year! And first, the riders who are fighting for fourth!")
+z("rit2", "G", 1, "And now. Silence, please.")
+z("vierrit", "G", 2, "And watch {Jari} and {Cas}! Fourth place is on a knife edge!")
 for n in KLANK:
+    z(f"beslist_{n}", "G", 3, f"That's it! It is over for {{{n}}}!")
     z(f"jacht_{n}", "G", 2, f"{{{n}}} must finish inside")
     z(f"optijd_{n}", "G", 3, f"Yes! {{{n}}} has done it! In time! In time!")
     z(f"telaat_{n}", "G", 3, f"Too late! It's too late for {{{n}}}!")

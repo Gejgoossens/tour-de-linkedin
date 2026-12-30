@@ -13,7 +13,7 @@
   const mm = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`, sec = n => `${n} seconde${n === 1 ? "" : "n"}`, namen = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " en " + a.at(-1);
   const klem = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), zacht = x => { x = klem(x); return x * x * (3 - 2 * x); };
   let P = CFG.SPELERS.slice(), rijen = [], D = null, scenes = [], nr = -1, t0 = 0, W = 0, H = 0, vonk = [], rook = [], keer = 0, ooit = {}, vorige = 0;
-  let paar4 = null;
+  let paar4 = null; const P0 = () => P;
   const kl = p => KL[P.indexOf(p) % KL.length], bib = p => P.indexOf(p) + 1;
 
   /* ===== foto's: op dit apparaat gekozen, of voor iedereen via EINDSHOW.fotos in config.js ===== */
@@ -51,7 +51,9 @@
     const trui = {}; L.SPELLEN.forEach(g => { const t = L.optellen(dagen, P, g); trui[g] = P.map(p => ({ p, t:t[p] })).sort((a, b) => a.t - b.t); });
     const strijd = Object.fromEntries(orde.map(g => [g.spel, L.truiStrijd(voor, P, g.spel)]));
     const truiVoor = {}; L.SPELLEN.forEach(g => { const t = L.optellen(voor, P, g), m = Math.min(...Object.values(t)); truiVoor[g] = P.filter(p => t[p] === m); });
-    return { vier, truiVoor, strijd, dagen, laatste, voor, zeges, zegesVoor:L.ritzeges(voor, P), basis, eind, orde, na, trui, rang:L.rang(eind, zeges, P), dag:P.map(p => ({ p, t:laatste.totaal[p] })).sort((a, b) => a.t - b.t) };
+    /* half: na rit 1 van het laatste spel, Matta en Corne moeten dan nog */
+    const half = { ...na.at(-2) }; P.forEach(p => { if(p !== M && p !== C) half[p] += orde.at(-1).eff[p]; });
+    return { half, vier, truiVoor, strijd, dagen, laatste, voor, zeges, zegesVoor:L.ritzeges(voor, P), basis, eind, orde, na, trui, rang:L.rang(eind, zeges, P), dag:P.map(p => ({ p, t:laatste.totaal[p] })).sort((a, b) => a.t - b.t) };
   }
   const best = l => l.filter(x => x.t === l[0].t).map(x => x.p);
   const kop = tot => L.leider(tot, D.zeges, M, C);
@@ -110,12 +112,13 @@
   const tijd = s => s < 60 ? `${s}''` : `${Math.floor(s / 60)}'${String(s % 60).padStart(2, "0")}''`;
   const VLAG = `<svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h13v10H6" fill="none" stroke="#0B0C10" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${6 + (i % 3) * 4.4 + (i > 2 ? 2.2 : 0)}" y="${i > 2 ? 9 : 4}" width="2.2" height="5" fill="#0B0C10"/>`).join("")}</svg>`, PIJL = `<svg viewBox="0 0 24 24"><path d="M3 12h18M7 7.5 2.6 12 7 16.5M17 7.5l4.4 4.5-4.4 4.5" fill="none" stroke="#0B0C10" stroke-width="2.4"/></svg>`;
   let tvOud = "";
-  /* gespeeld: hoeveel spellen van vandaag al beslist zijn. Een trui wisselt in de balk dus nooit te vroeg.
+  /* half: het laatste spel is nog niet door iedereen gereden, dus het verschil met de kop zegt dan niets.
+     gespeeld: hoeveel spellen van vandaag al beslist zijn. Een trui wisselt in de balk dus nooit te vroeg.
      binnen(p): is die renner al over de streep? Tikt een verschil op dit moment, dan licht het op. Vanaf plek vier telt het verschil met plek vier. */
-  function tv(tot, zeges, waarde, { gespeeld = -1, binnen = null, max = 99 } = {}){
+  function tv(tot, zeges, waarde, { gespeeld = -1, binnen = null, half = false } = {}){
     const r = L.rang(tot, zeges, P), van = {}; if(D && gespeeld >= 0) D.orde.forEach((g, i) => (i < gespeeld ? best(D.trui[g.spel]) : D.truiVoor[g.spel]).forEach(p => (van[p] ||= []).push(g.spel)));
     const tikt = i => { const q = binnen && [r[i < 3 ? 0 : 3], r[i < 3 ? 1 : 4]]; return q && q[1] && (i < 2 || i === 3 || i === 4) && binnen(q[0].p) !== binnen(q[1].p); };
-    const s = r.slice(0, max).map((x, i) => `<div class="tvb ${tikt(i) ? "loopt" : ""} ${i === 3 ? "eerste4" : ""}"><i>${i ? i === 3 ? "<b>4</b>" : PIJL : VLAG}</i><p><small>${x.pos} ${esc(x.p)}</small><b>${i > 3 ? `${tijd(x.t - r[3].t)}<em>${i === 4 ? " op plek 4" : " op 4"}</em>` : i ? tijd(x.t - r[0].t) : esc(waarde)}</b></p><span>${[...(x.pos === 1 ? ["Geel"] : []), ...(van[x.p] || [])].slice(0, 3).map(shirt).join("")}</span></div>`).join("");
+    const s = r.map((x, i) => `<div class="tvb ${tikt(i) ? "loopt" : ""} ${i === 3 ? "eerste4" : ""}"><i>${i ? i === 3 ? "<b>4</b>" : PIJL : VLAG}</i><p><small>${x.pos} ${esc(x.p)}</small><b>${i > 3 ? `${tijd(x.t - r[3].t)}<em>${i === 4 ? " op plek 4" : " op 4"}</em>` : half && i > 1 ? i === 2 ? "derde" : "vierde" : i ? tijd(x.t - r[0].t) : esc(waarde)}</b></p><span>${[...(x.pos === 1 ? ["Geel"] : []), ...(van[x.p] || [])].slice(0, 3).map(shirt).join("")}</span></div>`).join("");
     if(s !== tvOud){ tvOud = s; $("#tv").hidden = false; $("#tv").innerHTML = `<div class="tvl"><span>Tour<br><em>de</em><br>LinkedIn</span></div>${s}`; }
   }
   const ronden = n => n ? `Nog ${n} ${n === 1 ? "ronde" : "ronden"}` : "Finish";
@@ -148,9 +151,9 @@
       <p class="zin op geel" style="animation-delay:2.6s">${gatZin(D.basis)}. Bij gelijke tijd tellen de ritzeges.</p></div>`; A.zaal(.25); A.helikopter(0); },
       teken(t){ donker(); stralen(t); if(t > .5) eens("a", () => { A.boem(); schud(); }); if(t > 1.05) eens("b", () => { A.boem(); schud(); }); if(t > 1.5) eens("c", () => { flits(); A.juich(); vuurwerk(W * .25); vuurwerk(W * .75); A.zeg(["vs1", "dg1", Math.abs(gat0) === 2 ? "vs2" : "vs2x", Math.abs(gat0) === 2 ? "vs3" : "strijd2"], 2); }); } });
     if(paar4) s.push(affiche4()); s.push(parijs()); const speelt = [];
-    D.orde.forEach((g, k) => { s.push(race(g, k)); speelt[s.length - 1] = k; const st = D.strijd[g.spel]; if(st && k < D.orde.length - 1) s.push(trui(g, st, k)); if(k < D.orde.length - 1) s.push(weg(g, k)); });
+    D.orde.forEach((g, k) => { if(k === D.orde.length - 1 && paar4) s.push(race(g, k, 1), vier()); s.push(race(g, k, k === D.orde.length - 1 ? 2 : 0)); speelt[s.length - 1] = k; const st = D.strijd[g.spel]; if(st && k < D.orde.length - 1) s.push(trui(g, st, k)); if(k < D.orde.length - 1) s.push(weg(g, k)); });
     const lg = D.orde.at(-1), ls = D.strijd[lg.spel];
-    const eersteRace = s.findIndex((_, i) => speelt[i] === 0); s.push(...(paar4 ? [vier()] : []), winnaar(), weg(lg, D.orde.length - 1, true), ...(ls ? [trui(lg, ls, D.orde.length - 1)] : []), truien(), podium(), slot());
+    const eersteRace = s.findIndex((_, i) => speelt[i] === 0); s.push(winnaar(), weg(lg, D.orde.length - 1, true), ...(ls ? [trui(lg, ls, D.orde.length - 1)] : []), truien(), podium(), slot());
     let n = 0; s.forEach((x, i) => { if(speelt[i] != null) n = speelt[i] + 1; x.balk ||= (() => { const k = i < eersteRace ? 0 : n; return () => tv(D.na[k], D.zeges, ronden(D.orde.length - k), { gespeeld:k }); })(); });
     return s;
   }
@@ -161,10 +164,10 @@
     return { duur:11.5, zet(){ laag.innerHTML = `<div class="mid"><p class="zin op" style="margin:0">En dan die andere oorlog</p><h2 class="kop in">De strijd om plek 4</h2><div class="drie">${r.map((x, i) => `<div class="op" style="animation-delay:${.7 + i * .55}s">${portret(x.p)}<p class="kop" style="color:${kl(x.p)}">${esc(x.p)}</p><strong>${i ? "+" + (x.t - r[0].t < 100 ? sec(x.t - r[0].t) : mm(x.t - r[0].t)) : "nu vierde"}</strong><small>${D.zegesVoor[x.p]} ${D.zegesVoor[x.p] === 1 ? "ritzege" : "ritzeges"}</small></div>`).join("")}</div></div>`; A.zaal(.3); A.feest(.5); A.helikopter(0); A.zeg("vier1", 2); },
       teken(t){ donker(); stralen(t, "90,162,240"); r.forEach((x, i) => { if(t > .75 + i * .55) eens("v" + i, () => { A.boem(); schud(); A.juich(.6); }); }); if(t > 6.6) eens("z", () => A.zeg(d === 5 ? "vier5" : "vier2", 2)); } };
   }
-  /* plek vier wordt als eerste vergeven */
+  /* plek vier wordt als eerste vergeven, meteen na de eerste rit van het laatste spel */
   function vier(){
     const r = L.rang(D.eind, D.zeges, P).slice(3), w = r[0], n = r[1], d = n.t - w.t, WACHT = Math.max(4, A.len("vierwin") + .3);
-    return { duur:WACHT + 4.5, balk(t){ tv(D.eind, D.zeges, "Finish", { gespeeld:D.orde.length, max:t < WACHT ? 3 : 99 }); }, zet(){ laag.innerHTML = `<div class="mid"><p class="zin op">Eerst nog dit</p><h2 class="kop in">Plek 4 is voor</h2></div>`; A.zaal(.2); A.roffel(WACHT - .2); A.zeg(["vierwin", "naam_" + w.p], 3); },
+    return { duur:WACHT + 4.5, balk(){ tv(D.half, D.zeges, ronden(1), { gespeeld:D.orde.length - 1, half:true }); }, zet(){ laag.innerHTML = `<div class="mid"><p class="zin op">De eerste beslissing van vanavond</p><h2 class="kop in">Plek 4 is voor</h2></div>`; A.zaal(.2); A.roffel(WACHT - .2); A.zeg(["vierwin", "naam_" + w.p], 3); },
       teken(t){ PR.decor(c, W, H, 0, H * .84, t, .75, .5); c.fillStyle = "rgba(7,8,14,.6)"; c.fillRect(0, 0, W, H); stralen(t, "90,162,240"); if(t < WACHT) return;
         eens("w", () => { laag.innerHTML = `<div class="mid"><div class="in">${portret(w.p)}</div><p class="reus in" style="color:${kl(w.p)};font-size:clamp(50px,11vw,170px)">${esc(w.p)}</p><p class="zin op" style="animation-delay:.6s">${d ? `${sec(d)} voor op ${esc(n.p)}` : `Precies gelijk met ${esc(n.p)}, maar meer ritzeges`}${r[2] ? `. ${esc(r[2].p)} volgt op ${mm(r[2].t - w.t)}` : ""}.</p></div>`; flits(); schud(); A.boem(); A.juich(); A.feest(1, .2); A.koor(w.p); confetti(180); vuurwerk(W * .25); vuurwerk(W * .75); }); } };
   }
@@ -186,38 +189,40 @@
 
   /* één spel: de stopwatch loopt, iedereen finisht op zijn eigen tijd (het verloop komt uit FinaleLogica.verloop).
      In het laatste spel loopt er na de eerste finish een deadline voor de tweede van het duel. */
-  function race(g, k){
-    const N = D.orde.length, slotspel = k === N - 1, voor = D.na[k], T = g.eff, st = D.strijd[g.spel], geel = kop(voor), INTRO = slotspel ? 11 : st ? 7.5 : 5, [tk] = TR[g.spel], nabij = .3 + .6 * k / Math.max(1, N - 1);
-    /* het duel van deze race: Matta en Corne, of in het laatste spel plek vier als het geel dan al vaststaat */
-    const om4 = slotspel && paar4 && !L.staatOpen(voor, D.zeges, g, ...SHOW.duel) && !!L.staatOpen(voor, D.zeges, g, ...paar4), [M, C] = om4 ? paar4 : SHOW.duel, inzet = om4 ? "plek 4" : "het geel";
-    const lijn = L.deadline(voor, D.zeges, T[M] <= T[C] ? C : M, T[M] <= T[C] ? M : C, Math.min(T[M], T[C])), R = L.verloop(T, P, [M, C], { zaad:SLOT + g.spel + (PROEF ? D.dag.map(x => x.t).join() : ""), aanloop:slotspel ? 16 : 13, grens:slotspel ? lijn : null });
-    const { eerst, tweede, open, apart, winst, winnaars } = R, dl = lijn, gelijk = T[M] === T[C], l = L.leider(voor, D.zeges, M, C) || M, jager = l === M ? C : M, nodig = L.deadline(voor, D.zeges, l, jager, 1000) - 1000 + 1, UIT = Math.max(...Object.values(R.S)) + 1.6, foto2 = !open && Math.abs(T[M] - T[C]) <= 2, STOP = foto2 ? 2.7 : 0, knip = R.S[eerst] - R.samen, KAART = open ? 4.2 : 0, duur = INTRO + UIT + STOP + KAART + 4;
+  function race(g, k, rit = 0){
+    /* Het laatste spel gaat in twee ritten: 1 = iedereen behalve Matta en Corne, om plek vier. 2 = Matta en Corne, om het geel. */
+    const iedereen = P0(), slotspel = rit === 2, om4 = rit === 1, N = D.orde.length, voor = slotspel && paar4 ? D.half : D.na[k];
+    const P = om4 ? iedereen.filter(p => !SHOW.duel.includes(p)) : slotspel && paar4 ? iedereen.filter(p => SHOW.duel.includes(p)) : iedereen, T = g.eff, st = D.strijd[g.spel], geel = kop(voor), INTRO = slotspel ? 13 : om4 ? 8 : st ? 7.5 : 5, [tk] = TR[g.spel], nabij = .3 + .6 * k / Math.max(1, N - 1);
+    const nu4 = paar4 && L.rang(voor, D.zeges, iedereen).filter(x => D.vier.includes(x.p)).slice(0, 2).map(x => x.p), [M, C] = om4 ? nu4 : SHOW.duel, inzet = om4 ? "plek 4" : "het geel";
+    const lijn = L.deadline(voor, D.zeges, T[M] <= T[C] ? C : M, T[M] <= T[C] ? M : C, Math.min(T[M], T[C])), R = L.verloop(T, P, [M, C], { zaad:SLOT + g.spel + (PROEF ? D.dag.map(x => x.t).join() : ""), aanloop:slotspel ? 16 : 13, grens:rit ? lijn : null });
+    const { eerst, tweede, open, apart, winst, winnaars } = R, dl = lijn, gelijk = T[M] === T[C], l = L.leider(voor, D.zeges, M, C) || M, jager = l === M ? C : M, nodig = L.deadline(voor, D.zeges, l, jager, 1000) - 1000 + 1, UIT = Math.max(...Object.values(R.S)) + 1.6, foto2 = !open && (slotspel || Math.abs(T[M] - T[C]) <= 2), STOP = foto2 ? 2.7 : 0, knip = R.S[eerst] - R.samen, KAART = open ? om4 ? 2.6 : 4.2 : 0, duur = INTRO + UIT + STOP + KAART + 4;
     /* zit het duel vlak bij elkaar, dan staat het beeld stil voor de finishfoto, net voordat te zien is wie wint.
        Loopt er een deadline, dan staat de klok even stil: eerst groot in beeld wat er moet gebeuren, dan pas begint het tikken. */
     const pauzes = [...(foto2 ? [[knip, STOP]] : []), ...(open ? [[R.S[eerst] + .8, KAART]] : [])], kaartOp = R.S[eerst] + .8;
     const tijdR = t => { let r = t - INTRO; for(const [o, d] of pauzes){ if(r <= o) return r; if(r < o + d) return o; r -= d; } return r; };
-    const lanen = [...P.filter(p => p !== M && p !== C), C, M], laan = (p, hz) => hz + (H - 74 - hz) * [.16, .32, .48, .65, .82, 1][lanen.indexOf(p) + 6 - lanen.length], gem = l => l.reduce((a, x) => a + x, 0) / l.length;
-    const vroegst = Math.min(...P.map(p => T[p])), allen = Math.max(...P.map(p => R.S[p])); let koploper = null, sinds = 0, vtel = 0, vers = -9, stilte = 0, weg0 = 0, zoom = 0, live = "", genoemd = null, slag = 0, oogY = 0, rt = 0, tak = false, pols = 0, dgOp = false;
+    const lanen = [...P.filter(p => p !== M && p !== C), C, M], laan = (p, hz) => { const n = lanen.length, i = lanen.indexOf(p); return hz + (H - 74 - hz) * (n === 2 ? [.52, 1][i] : .16 + .84 * i / Math.max(1, n - 1)); }, gem = l => l.reduce((a, x) => a + x, 0) / l.length;
+    const vroegst = Math.min(...P.map(p => T[p])), allen = Math.max(...P.map(p => R.S[p])); let koploper = null, sinds = 0, vtel = 0, vers = -9, stilte = 0, weg0 = 0, zoom = 0, live = "", genoemd = null, slag = 0, oogY = 0, rt = 0, tak = false, pols = 0, dgOp = false, v4Op = false;
     const chips = st ? [{ p:st.leider, gat:0 }, ...st.jagers] : [];
     /* klein naambordje bij wie er na de winnaar binnenkomt */
-    let plaatN = 0; function plaat(p){ if($("#held .moet, #held .ff")) return; const n = ++plaatN, pos = P.filter(q => T[q] < T[p]).length + 1; $("#held").innerHTML = `<div class="klein in"><small>${pos}e in ${esc(g.spel)}</small><b style="color:${kl(p)}">${esc(p)}</b><strong>${T[p]} s</strong></div>`; setTimeout(() => { if(n === plaatN && $("#held .klein")) $("#held").innerHTML = ""; }, 1900); }
+    let plaatN = 0; function plaat(p){ if($("#held .moet, #held .ff")) return; const n = ++plaatN, pos = P.filter(q => T[q] < T[p]).length + 1; $("#held").innerHTML = `<div class="klein in"><small>${pos}e in ${rit ? "deze rit" : esc(g.spel)}</small><b style="color:${kl(p)}">${esc(p)}</b><strong>${T[p]} s</strong></div>`; setTimeout(() => { if(n === plaatN && $("#held .klein")) $("#held").innerHTML = ""; }, 1900); }
     /* plek vier per seconde: wie nog rijdt, verliest elke seconde tijd op wie binnen is */
-    let vierde = null; function regel4(nu, s){ if(!paar4) return; const e = $("#r4 span"), r = L.rang(nu, D.zeges, P).filter(x => D.vier.includes(x.p)), [x, y] = r; if(!e) return;
+    let vierde = null; function regel4(nu, s){ if(!paar4) return; const e = $("#r4 span"), r = L.rang(nu, D.zeges, iedereen).filter(x => D.vier.includes(x.p)), [x, y] = r; if(!e) return;
       const xb = s >= T[x.p], yb = s >= T[y.p], loopt = xb !== yb; $("#r4").classList.toggle("loopt", loopt); let extra = "";
-      if(slotspel && loopt){ const [bi, bu] = xb ? [x.p, y.p] : [y.p, x.p], d4 = L.deadline(voor, D.zeges, bu, bi, T[bi]); extra = s <= d4 ? `, ${esc(bu)} moet uiterlijk op ${d4} binnen zijn` : ""; }
+      if(om4 && loopt){ const [bi, bu] = xb ? [x.p, y.p] : [y.p, x.p], d4 = L.deadline(voor, D.zeges, bu, bi, T[bi]); extra = s <= d4 ? `, ${esc(bu)} moet uiterlijk op ${d4} binnen zijn` : ""; }
       e.innerHTML = `Plek 4: ${vierZin(nu)}${extra}${xb && yb && r[2] && s < T[r[2].p] ? `, ${esc(r[2].p)} rijdt nog` : ""}`;
       if(vierde && x.p !== vierde && s >= vroegst) { klas($("#r4"), "in"); if(xb && yb || loopt) A.oh(); } vierde = x.p; }
-    return { duur, balk(t){ const r = tijdR(t); if(r < 0) return tv(voor, D.zeges, ronden(N - k), { gespeeld:k }); const s = Math.floor(R.klok(r) + 1e-6), nu = {}; P.forEach(p => nu[p] = voor[p] + Math.min(s, T[p]));
-        const meter = Math.round((1 - Math.max(...P.map(p => R.plek(p, r)))) * 100) * 10; tv(nu, D.zeges, r >= allen ? ronden(N - k - 1) : meter > 0 ? meter + " m" : "Finish", { gespeeld:r >= allen ? k + 1 : k, binnen:s >= vroegst ? p => s >= T[p] : null }); },
-      zet(){ vierde = null; plaatN++; koploper = null; sinds = 0; vtel = 0; vers = -9; stilte = 0; weg0 = 0; zoom = 0; live = ""; genoemd = null; slag = 0; oogY = 0; tak = false; pols = 0; dgOp = false;
-        laag.innerHTML = `<div class="mid" id="intro"><p class="zin op">${slotspel ? "De laatste ronde. De laatste puzzel van het jaar." : `Nog ${N - k} ronden · spel ${k + 1} van ${N}`}</p><h2 class="reus in" style="color:${tk}">${esc(g.spel)}</h2><p class="${slotspel ? "kop geel" : "zin"} op" style="animation-delay:${slotspel ? 6.4 : .8}s">${slotspel ? esc(`${jager} moet ${sec(nodig)} sneller zijn dan ${l}${om4 ? " voor plek 4" : ""}`) : esc(gatZin(voor)) + (paar4 ? `<br>Plek 4: ${vierZin(voor)}` : "")}</p>
-          ${st ? `<div class="inzet op" style="animation-delay:${slotspel ? 8 : 2.6}s">${shirt(g.spel)}<div><b>Ook op het spel: de ${truiNaam(g.spel)}</b><p>${chips.map(x => `<span style="--q:${kl(x.p)}">${esc(x.p)} ${x.gat ? "+" + x.gat : st.stand[x.p] + " s"}</span>`).join("")}</p><small>${esc(truiEis(g.spel, st))}</small></div></div>` : ""}</div>
-          <div id="kopje" hidden class="renk"><div><h2 class="kop" style="color:${tk}">${esc(g.spel)}</h2><p class="zin" id="rz" style="margin-top:4px">&nbsp;</p><div class="regels">${paar4 ? `<p class="tz" id="r4"><i>4</i><span>${vierZin(voor)}</span></p>` : ""}${st ? `<p class="tz" id="tz">${shirt(g.spel)}<span>${esc(truiEis(g.spel, st))}</span></p>` : ""}</div></div><div class="klokvak"><p class="klok" id="kl">0</p><small>seconden</small></div></div>
-          <div id="vak" class="vakken" hidden>${P.map(p => `<div id="v-${bib(p)}" class="${p === M || p === C ? "duo" : ""}" style="--q:${kl(p)}">${foto[p] ? portret(p, "mini") : ""}<span>${esc(p)}</span><b>0</b></div>`).join("")}</div><div id="held"></div><div id="uitslag"></div>`;
+    return { duur, balk(t){ const r = tijdR(t); if(r < 0) return tv(voor, D.zeges, ronden(N - k), { gespeeld:k, half:slotspel && !!paar4 }); const s = Math.floor(R.klok(r) + 1e-6), nu = { ...voor }; P.forEach(p => nu[p] = voor[p] + Math.min(s, T[p]));
+        const meter = Math.round((1 - Math.max(...P.map(p => R.plek(p, r)))) * 100) * 10; tv(nu, D.zeges, r >= allen ? ronden(N - k - (om4 ? 0 : 1)) : meter > 0 ? meter + " m" : "Finish", { gespeeld:r >= allen && !om4 ? k + 1 : k, half:om4 || (slotspel && !!paar4 && r < allen), binnen:s >= vroegst ? p => P.includes(p) ? s >= T[p] : slotspel : null }); },
+      zet(){ vierde = null; plaatN++; koploper = null; sinds = 0; vtel = 0; vers = -9; stilte = 0; weg0 = 0; zoom = 0; live = ""; genoemd = null; slag = 0; oogY = 0; tak = false; pols = 0; dgOp = false; v4Op = false;
+        laag.innerHTML = `<div class="mid" id="intro">${slotspel ? `<p class="zin op">De laatste rit van het jaar · ${esc(g.spel)}</p><h2 class="kop in geel" style="animation-delay:.9s">${esc(BIJ[M] || M)} tegen ${esc(BIJ[C] || C)}</h2><div class="tegen">${[M, C].map((p, i) => `<div class="op" style="animation-delay:${2.2 + i * .9}s">${portret(p, "op")}<b style="color:${kl(p)}">${esc(p)}</b></div>`).join("")}</div><p class="kop op" style="animation-delay:7.6s">${esc(`${jager} moet ${sec(nodig)} sneller zijn dan ${l}`)}</p>`
+            : `<p class="zin op">${om4 ? `De laatste puzzel · ${esc(g.spel)} · rit 1 van 2` : `Nog ${N - k} ronden · spel ${k + 1} van ${N}`}</p><h2 class="reus in" style="color:${om4 ? "#8FC1F5" : tk}">${om4 ? "Om plek 4" : esc(g.spel)}</h2><p class="zin op" style="animation-delay:.8s">${om4 ? `${esc(`${jager} moet ${sec(nodig)} sneller zijn dan ${l}`)}.<br>${esc(namen(SHOW.duel))} rijden straks.` : esc(gatZin(voor)) + (paar4 ? `<br>Plek 4: ${vierZin(voor)}` : "")}</p>`}
+          ${st ? `<div class="inzet op" style="animation-delay:${slotspel ? 9 : 2.6}s">${shirt(g.spel)}<div><b>Ook op het spel: de ${truiNaam(g.spel)}</b><p>${chips.map(x => `<span style="--q:${kl(x.p)}">${esc(x.p)} ${x.gat ? "+" + x.gat : st.stand[x.p] + " s"}</span>`).join("")}</p><small>${esc(truiEis(g.spel, st))}</small></div></div>` : ""}</div>
+          <div id="kopje" hidden class="renk"><div><h2 class="kop" style="color:${tk}">${esc(g.spel)}${rit && paar4 ? ` <small>rit ${rit}</small>` : ""}</h2><p class="zin" id="rz" style="margin-top:4px">&nbsp;</p><div class="regels">${paar4 && !slotspel ? `<p class="tz" id="r4"><i>4</i><span>${vierZin(voor)}</span></p>` : ""}${st ? `<p class="tz" id="tz">${shirt(g.spel)}<span>${esc(truiEis(g.spel, st))}</span></p>` : ""}</div></div><div class="klokvak"><p class="klok" id="kl">0</p><small>seconden</small></div></div>
+          <div id="vak" class="vakken" style="--n:${P.length}" hidden>${P.map(p => `<div id="v-${bib(p)}" class="${p === M || p === C ? "duo" : ""}" style="--q:${kl(p)}">${foto[p] ? portret(p, "mini") : ""}<span>${esc(p)}</span><b>0</b></div>`).join("")}</div><div id="held"></div><div id="uitslag"></div>`;
         A.boem(); A.demp(false); A.wild(slotspel ? 0 : .3); A.feest(slotspel ? 0 : .7, 1); A.helikopter(slotspel ? 0 : .1); A.zaal(slotspel ? .04 : .4);
-        if(slotspel){ A.zeg(["slot1", om4 ? "slot2" : "dg5", n0(`moet_${jager}_`, nodig, 15)], 2); } else { A.rondebel(3); A.zeg(["spel_" + g.spel, ...(st ? ["trui_nog"] : [])], 2); } },
+        if(slotspel){ A.zeg([...(paar4 ? ["rit2"] : []), "slot1", "dg5", n0(`moet_${jager}_`, nodig, 15)], 2); } else if(om4){ A.rondebel(3); A.zeg("rit1", 2); } else { A.rondebel(3); A.zeg(["spel_" + g.spel, ...(st ? ["trui_nog"] : [])], 2); } },
       teken(t, dt){ const hz = H * (W < 640 ? .41 : .4);
-        if(t < INTRO){ PR.decor(c, W, H, t * 60, H * .62, t, nabij, .5); c.fillStyle = "rgba(7,8,14,.72)"; c.fillRect(0, 0, W, H); if(slotspel){ const h = Math.floor(t / .95); eens("h" + h, () => A.hart()); if(t > INTRO - 3) eens("rf", () => { A.roffel(3); A.rondebel(7); }); } return; }
+        if(t < INTRO){ PR.decor(c, W, H, t * 60, H * .62, t, nabij, .5); c.fillStyle = `rgba(7,8,14,${slotspel ? .72 + .22 * klem(t / 1.2) : .72})`; c.fillRect(0, 0, W, H); if(slotspel){ const h = Math.floor(t / .95); eens("h" + h, () => A.hart()); if(t > INTRO - 3) eens("rf", () => { A.roffel(3); A.rondebel(7); }); } return; }
         const r = tijdR(t), stilstand = foto2 && t - INTRO > knip && t - INTRO < knip + STOP, T0 = R.klok(r), xF = W * .84;
         eens("start", () => { $("#intro").hidden = true; $("#kopje").hidden = $("#vak").hidden = false; $("#rz").innerHTML = "En ze zijn weg!"; A.toeter(); A.juich(slotspel ? 1 : .55); A.zeg(A.wissel("weg", 3), 2); A.zaal(.6); A.feest(1, .5); A.helikopter(.08); if(slotspel){ schud(); flits(); } });
         /* twee ontknopingen: sprint 1 om de winst (iedereen doet mee), en als het duel daar niet bij zat sprint 2 om het geel.
@@ -231,13 +236,13 @@
         const naar = r < R.start1 ? klem(r / R.start1) : apart && r > winst + 1.7 && r < R.start2 ? .6 + .4 * klem((r - winst - 1.7) / Math.max(.5, R.start2 - winst - 1.7)) : -1;
         if(naar >= 0) eens(`wild${r > winst}${Math.floor(naar * 8)}`, () => A.wild(.4 + .6 * naar, 1));
         if(traag){ eens(s1 ? "dof1" : "dof2", () => { A.demp(true); A.wild(.35, .5); A.feest(.15, .4); }); if((slag -= dt) <= 0){ slag = .55; A.hart(); } }
-        if(r > R.start1 - .1 && r < winst) eens("sprint1", () => { A.zeg(A.wissel("alle", 4), 2); $("#rz").innerHTML = `<b class="geel">Sprint om de winst! Wie pakt ${esc(g.spel)}?</b>`; });
-        if(r >= winst) eens("los1", () => { A.demp(false, .05); A.wild(1.15, .1); A.feest(1, .3); A.juich(1.2); schud(); flits(); $("#rz").innerHTML = `<b>${esc(namen(winnaars))} ${winnaars.length > 1 ? "winnen" : "wint"} ${esc(g.spel)} in ${vroegst}!</b>`;
-          $("#held").innerHTML = `<div class="in"><small>${winnaars.length > 1 ? "Winnaars" : "Winnaar"} ${esc(g.spel)}</small><b>${esc(namen(winnaars))}</b><strong>${vroegst} s</strong></div>`; winnaars.forEach(p => vuurwerk(xF, laan(p, hz) - 60)); });
+        if(r > R.start1 - .1 && r < winst) eens("sprint1", () => { A.zeg(rit ? A.wissel("sprint", 3) : A.wissel("alle", 4), 2); $("#rz").innerHTML = `<b class="geel">${slotspel ? "De allerlaatste sprint!" : om4 ? "De sprint! Wie is er als eerste binnen?" : `Sprint om de winst! Wie pakt ${esc(g.spel)}?`}</b>`; });
+        if(r >= winst) eens("los1", () => { A.demp(false, .05); A.wild(1.15, .1); A.feest(1, .3); A.juich(1.2); schud(); flits(); $("#rz").innerHTML = `<b>${esc(namen(winnaars))} ${rit ? `als eerste binnen in ${vroegst}` : `${winnaars.length > 1 ? "winnen" : "wint"} ${esc(g.spel)} in ${vroegst}`}!</b>`;
+          $("#held").innerHTML = `<div class="in"><small>${rit ? "Als eerste binnen" : `${winnaars.length > 1 ? "Winnaars" : "Winnaar"} ${esc(g.spel)}`}</small><b>${esc(namen(winnaars))}</b><strong>${vroegst} s</strong></div>`; winnaars.forEach(p => vuurwerk(xF, laan(p, hz) - 60)); });
         if(r >= winst + 2.4) eens("heldweg", () => { $("#held").innerHTML = ""; });
-        if(apart && r > winst + 2 && r < R.start2 - .8 && !A.bezig()) eens("nuz", () => A.zeg(A.wissel("nu", 4), 2));
+        if(apart && r > winst + 2 && r < R.start2 - .8 && !A.bezig()) eens("nuz", () => A.zeg(om4 ? A.wissel("sprint", 3) : A.wissel("nu", 4), 2));
         if(apart && r > winst + 2) eens("nu", () => { $("#rz").innerHTML = `Nu nog: <b style="color:${kl(M)}">${esc(M)}</b> tegen <b style="color:${kl(C)}">${esc(C)}</b>, voor ${inzet}!`; });
-        if(apart && r >= R.S[eerst]) eens("los2", () => { A.demp(false, .05); A.wild(open ? .3 : 1.1, .1); A.feest(open ? 0 : 1, .3); A.juich(1.1); });
+        if(apart && r >= R.S[eerst]) eens("los2", () => { A.demp(false, .05); A.wild(open ? om4 ? .6 : .3 : 1.1, .1); A.feest(open ? om4 ? .5 : 0 : 1, .3); A.juich(1.1); });
         if(stilstand) eens("foto", () => { A.stil(.05); A.roffel(STOP); A.zeg("foto" + (k % 2 + 1), 3); A.sluiter(); flits(); $("#held").innerHTML = `<div class="ff"><b>Finishfoto</b></div>`; });
         if(foto2 && t - INTRO >= knip + STOP) eens("fotoweg", () => { if($("#held .ff")) $("#held").innerHTML = ""; });
         c.save(); if(!RUSTIG && zoom > .005){ const z = 1 + zoom; c.translate(klem(xF * (1 - z) - W * .1 * zoom, W * (1 - z), 0), klem(oogY * (1 - z) - (oogY - H * .74) * Math.min(1, zoom * 2.2), H * (1 - z), 0));   // nooit voorbij de rand van het decor
@@ -248,8 +253,8 @@
         if(slotspel){ const u = (r - 4.4) / 3.2; if(u > 0 && u < 1) PR.vod(c, W * (1.1 - 1.7 * u), hz + Math.min(120, hz * .42) + 34, H, W); if(u > .1) eens("vod", () => { A.zeg("vod", 2); A.juich(.6); }); }
         /* de finish komt pas vlak voor de eerste sprint in beeld */
         const fx = xF + 24 + W * .4 * (1 - zacht((r - R.start1 + 1.3) / 1.5)); if(fx < W + 30){ finishlijn(fx, hz + 4, H); c.fillStyle = "#FFD300"; c.fillRect(fx - 4, hz - 46, 38, 50); c.fillStyle = "#0B0C10"; c.font = '900 15px "Barlow Condensed",sans-serif'; c.textAlign = "center"; c.fillText("FINISH", fx + 15, hz - 16); c.textAlign = "start"; }
-        lanen.forEach(p => { const duo = p === M || p === C, s = klem(Math.min(W / 960, (H - 74 - hz) / 250), .6, 1.45) * (duo ? 1.06 : .96), y = laan(p, hz), binnen = r >= R.S[p];
-          const x = W * .06 + (xF - W * .06) * R.plek(p, r) + (binnen ? W * (W < 640 ? .03 : lanen.indexOf(p) % 2 ? .1 : .015) * zacht((r - R.S[p]) / 1.2) : 0);
+        lanen.forEach(p => { const duo = p === M || p === C, s = klem(Math.min(W / 960, (H - 74 - hz) / 250), .6, 1.45) * (P.length === 2 ? 1.35 : duo ? 1.06 : .96), y = laan(p, hz), binnen = r >= R.S[p];
+          const x = W * .06 + (xF - W * .06) * R.plek(p, r) + (binnen ? W * (W < 640 ? .03 : lanen.indexOf(p) % 2 ? P.length === 2 ? .045 : .1 : .015) * zacht((r - R.S[p]) / 1.2) : 0);
           if(binnen) eens("f" + p, () => { klas($("#v-" + bib(p)), "af"); if(r > winst + .1 && T[p] !== vroegst) plaat(p); if(!jacht && !(open && p === eerst)) A.juich(duo ? .9 : .75); if(r > winst + .1) vuurwerk(xF, y - 60); if(duo) schud();
             if(p === eerst) A.zeg(T[p] === vroegst && !slotspel ? "eerste_" + p : "over_" + p, 3); else if(!duo && T[p] === vroegst && T[p] < T[eerst]) A.zeg((p === winnaars[0] ? "eerste_" : "naam_") + p, 3); else if(!duo && !jacht) A.zeg("over_" + p, r < R.S[eerst] ? 1 : 2); });
           fiets(p, x, y, s, binnen ? 0 : rt * 1.15, { geel:p === geel, tekst:binnen ? `${p.toUpperCase()}  ${T[p]}` : p.toUpperCase(), juich:binnen, bel:"achter" }); });
@@ -258,49 +263,49 @@
         if((r > 1.2 && r < R.start1 - .5) || (apart && r > winst + 3.8 && r < R.start2 - .6)){ const [v1, v2] = (r < winst ? P : [M, C]).map(p => ({ p, x:R.plek(p, r) })).sort((x, y) => y.x - x.x);
           if(v1.x - v2.x > .014 && v1.p !== koploper){ koploper = v1.p; if(r - sinds > 1.1){ sinds = r; vtel++; $("#rz").innerHTML = `<span style="color:${kl(koploper)}">${esc(koploper)}</span> ${["op kop!", "gaat erop en erover!", "neemt over!", "valt aan!"][vtel % 4]}`; } }
           stilte = A.bezig() ? 0 : stilte + dt;
-          if(koploper && stilte > .12){ if(koploper !== genoemd){ genoemd = koploper; A.zeg(A.wissel(`aanval_${koploper}_`, SHOW.duel.includes(koploper) ? 8 : 3)); stilte = 0; } else if(stilte > .55){ A.zeg(!dgOp && SHOW.duel.includes(koploper) ? (dgOp = true, koploper === SHOW.duel[0] ? "dg2" : k % 2 ? "dg3" : "dg4") : A.wissel("strijd", 12)); stilte = 0; } } }
+          if(koploper && stilte > .12){ if(koploper !== genoemd){ genoemd = koploper; A.zeg(A.wissel(`aanval_${koploper}_`, SHOW.duel.includes(koploper) ? 8 : 3)); stilte = 0; } else if(stilte > .55){ A.zeg(k % 2 && !rit && r > 5 && !v4Op && paar4 && ["Jari", "Cas"].every(p => paar4.includes(p)) ? (v4Op = true, "vierrit") : !dgOp && SHOW.duel.includes(koploper) ? (dgOp = true, koploper === SHOW.duel[0] ? "dg2" : k % 2 ? "dg3" : "dg4") : A.wissel("strijd", 12)); stilte = 0; } } }
         if(apart && r > R.start2 - .1 && r < R.S[eerst]) eens("spr", () => { A.zeg(A.wissel("sprint", 3), 2); $("#rz").innerHTML = `<b class="geel">De sprint tussen ${esc(M)} en ${esc(C)}!</b>`; });
         const toonT = Math.floor(T0 + 1e-6); $("#kl").textContent = toonT;
         eens("tel" + toonT, () => { P.forEach(p => { $("#v-" + bib(p)).lastElementChild.textContent = Math.min(toonT, T[p]) + (toonT >= T[p] ? " s" : ""); });
           /* de gele trui, per seconde bijgewerkt: wie nog onderweg is, verliest elke seconde tijd */
-          const nu = {}; P.forEach(p => nu[p] = voor[p] + Math.min(toonT, T[p])); regel4(nu, toonT); const v = L.voorsprong(nu, M, C), wie = L.leider(nu, D.zeges, M, C), loopt = toonT >= T[eerst] && toonT < T[tweede];
-          if(loopt){ if(!open) A.tik(); live = wie ? ` <span class="geel">${esc(wie)} nu ${v ? sec(Math.abs(v)) + " voor" : "voor op ritzeges"} in het klassement.</span>` : ` <span class="geel">Nu precies gelijk in het klassement!</span>`; const e = $("#lv"); if(e) e.innerHTML = live; }
-          if(!slotspel && wie !== l && wie && toonT >= T[eerst]) eens("om" + wie, () => { klas($("#tv"), "wip"); flits(); A.oh(); }); });
-        if(st) truiRegel(g, st, T0);
+          const nu = { ...voor }; P.forEach(p => nu[p] = voor[p] + Math.min(toonT, T[p])); regel4(nu, toonT); const v = L.voorsprong(nu, M, C), wie = L.leider(nu, D.zeges, M, C), loopt = toonT >= T[eerst] && toonT < T[tweede];
+          if(loopt){ if(!open) A.tik(); live = wie ? ` <span class="geel">${esc(wie)} nu ${v ? sec(Math.abs(v)) + " voor" : "voor op ritzeges"} ${om4 ? "in de strijd om plek 4" : "in het klassement"}.</span>` : ` <span class="geel">Nu precies gelijk!</span>`; const e = $("#lv"); if(e) e.innerHTML = live; }
+          if(!rit && wie !== l && wie && toonT >= T[eerst]) eens("om" + wie, () => { klas($("#tv"), "wip"); flits(); A.oh(); }); });
+        if(st) truiRegel(g, st, p => P.includes(p) ? T0 >= T[p] : slotspel);
         if(r >= R.S[eerst]){ const zin = $("#rz"), wieT = `<b>${esc(eerst)} is binnen in ${T[eerst]}!</b>`;
-          if(open){ eens("dl", () => { A.zaal(.05, .4); A.helikopter(0); zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} moet uiterlijk op ${dl} binnen zijn.</span>`; });
+          if(open){ eens("dl", () => { A.zaal(om4 ? .3 : .05, .4); A.helikopter(0); zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} moet uiterlijk op ${dl} binnen zijn.</span>`; });
             const over = dl + 1 - T0;
             /* 1. de kaart: wat moet er gebeuren? De klok staat stil. */
-            if(kaart) eens("kaart", () => { const n = dl + 1 - T[eerst]; A.wild(0, .4); A.zaal(.03, .4); A.boem(); schud(); A.stil(.05); A.zeg(["jacht_" + tweede, ...(A.heeft("n" + n) ? ["n" + n] : [])], 3);
-              $("#held").innerHTML = `<div class="moet in"><small>${esc(eerst)} is binnen in ${T[eerst]}</small>${foto[tweede] ? portret(tweede, "op") : ""}<b style="color:${kl(tweede)}">${esc(tweede)}</b><p>moet binnen <strong>${n === 1 ? "1 tel" : n + " tellen"}</strong> finishen</p><small>uiterlijk op ${dl}, anders ${om4 ? `gaat plek 4 naar ${esc(eerst)}` : `wint ${esc(BIJ[eerst])}`}</small></div>`; });
+            if(kaart) eens("kaart", () => { const n = dl + 1 - T[eerst]; A.boem(); A.stil(.05); if(!om4){ A.wild(0, .4); A.zaal(.03, .4); schud(); } A.zeg(["jacht_" + tweede, ...(A.heeft("n" + n) ? ["n" + n] : [])], 3);
+              $("#held").innerHTML = om4 ? `<div class="klein in"><small>Plek 4: ${esc(eerst)} is binnen in ${T[eerst]}</small><b style="color:${kl(tweede)}">${esc(tweede)}</b><strong>nog ${n === 1 ? "1 tel" : n + " tellen"}</strong></div>` : `<div class="moet in"><small>${esc(eerst)} is binnen in ${T[eerst]}</small>${foto[tweede] ? portret(tweede, "op") : ""}<b style="color:${kl(tweede)}">${esc(tweede)}</b><p>moet binnen <strong>${n === 1 ? "1 tel" : n + " tellen"}</strong> finishen</p><small>uiterlijk op ${dl}, anders ${om4 ? `gaat plek 4 naar ${esc(eerst)}` : `wint ${esc(BIJ[eerst])}`}</small></div>`; });
             if(!kaart && t - INTRO >= kaartOp + KAART) eens("kaartweg", () => { $("#held").innerHTML = ""; slag = 0; });
             /* 2. tik, tak: hartslag en getal worden bij elke tel harder en groter */
-            if((jacht || kaart) && (slag -= dt) <= 0){ const rest = kaart ? 99 : Math.ceil(over - 1e-6); slag = kaart ? 1.05 : rest <= 2 ? .5 : rest <= 5 ? .62 : .8; tak = !tak; pols = 1; A.hartslag(kaart ? .55 : .7 + .6 * druk); if(!kaart) A.tiktak(tak, .35 + .4 * druk); if(rest <= 3 && !RUSTIG) schud(); }
+            if((jacht || kaart) && (slag -= dt) <= 0){ const rest = kaart ? 99 : Math.ceil(over - 1e-6); slag = kaart ? 1.05 : rest <= 2 ? .5 : rest <= 5 ? .62 : .8; tak = !tak; pols = 1; if(!om4) A.hartslag(kaart ? .55 : .7 + .6 * druk); if(!kaart) A.tiktak(tak, om4 ? .3 : .35 + .4 * druk); if(rest <= 3 && !om4 && !RUSTIG) schud(); }
             pols *= Math.exp(-dt * 5);
-            if(jacht || kaart){ const pg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * (.42 - .16 * druk), W / 2, H / 2, Math.max(W, H) * .68); pg.addColorStop(0, "rgba(215,38,61,0)"); pg.addColorStop(1, `rgba(225,25,50,${.3 + .25 * druk + .4 * pols})`); c.fillStyle = pg; c.fillRect(0, 0, W, H); }
-            if(jacht && !kaart){ const rest = Math.max(1, Math.ceil(over - 1e-6)), smal = W < 640, gr = Math.min(H * (.34 + .3 * druk), W * (smal ? .62 : .5)) * (1 + .13 * pols), x = W * (smal ? .4 : .32), y = H * (smal ? .72 : .69);
-              c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "#000"; c.shadowBlur = 30; c.fillStyle = rest <= 3 && pols > .55 ? "#FFFFFF" : "#FF3B4E"; c.font = `900 italic ${gr}px "Barlow Condensed",sans-serif`; c.fillText(rest, x, y);
+            if((jacht || kaart) && !om4){ const pg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * (.42 - .16 * druk), W / 2, H / 2, Math.max(W, H) * .68); pg.addColorStop(0, "rgba(215,38,61,0)"); pg.addColorStop(1, `rgba(225,25,50,${.3 + .25 * druk + .4 * pols})`); c.fillStyle = pg; c.fillRect(0, 0, W, H); }
+            if(jacht && !kaart){ const rest = Math.max(1, Math.ceil(over - 1e-6)), smal = W < 640, gr = (om4 ? Math.min(H * .24, W * .4) : Math.min(H * (.34 + .3 * druk), W * (smal ? .62 : .5))) * (1 + .13 * pols), x = W * (smal ? .4 : .32), y = H * (smal ? .72 : .69);
+              c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "#000"; c.shadowBlur = 30; c.fillStyle = om4 ? "#8FC1F5" : rest <= 3 && pols > .55 ? "#FFFFFF" : "#FF3B4E"; c.font = `900 italic ${gr}px "Barlow Condensed",sans-serif`; c.fillText(rest, x, y);
               c.font = `900 italic ${gr * .2}px "Barlow Condensed",sans-serif`; const br = gr * (String(rest).length > 1 ? .56 : .36), dy = smal ? gr * .56 : 0; c.globalAlpha = tak ? .25 : 1; c.textAlign = smal ? "center" : "right"; c.fillText("TIK", smal ? x - gr * .22 : x - br, y - dy); c.globalAlpha = tak ? 1 : .25; c.textAlign = smal ? "center" : "left"; c.fillText("TAK", smal ? x + gr * .22 : x + br, y - dy); c.restore();
-              $("#kl").style.color = "#FF5964"; if(rest === 8 || (rest === 6 && !ooit.kk)) eens("kk", () => A.zeg(A.wissel("klok", 2), 1)); if(rest < 6) eens("af" + rest, () => { A.stil(.04); A.zeg("af" + rest, 3); }); }
-            if(r < R.S[tweede]){ if(T0 > dl + .999) eens("te laat", () => { $("#held").innerHTML = `<div class="ff om"><b>De tijd is om!</b></div>`; zin.innerHTML = `<b class="geel">De tijd is om!</b>`; A.boem(); A.hartslag(1.3); A.oh(); A.stil(.05); A.zeg("om", 3); flits(); schud(); }); }
+              if(!om4) $("#kl").style.color = "#FF5964"; if(rest === 8 || (rest === 6 && !ooit.kk)) eens("kk", () => A.zeg(A.wissel("klok", 2), 1)); if(rest < 6) eens("af" + rest, () => { A.stil(.04); A.zeg("af" + rest, 3); }); }
+            if(r < R.S[tweede]){ if(T0 > dl + .999) eens("te laat", () => { if(!om4) $("#held").innerHTML = `<div class="ff om"><b>De tijd is om!</b></div>`; zin.innerHTML = `<b class="geel">De tijd is om!</b>`; A.boem(); if(!om4) A.hartslag(1.3); A.oh(); A.stil(.05); A.zeg("om", 3); flits(); schud(); }); }
             /* 3. gehaald of niet */
-            else eens("klaar", () => { const ok = T[tweede] <= dl; $("#held").innerHTML = `<div class="moet uit in" style="--q:${ok ? "#FFD300;--wit:#0B0C10" : "#D7263D"}"><small>${esc(tweede)} finisht in ${T[tweede]}</small><b>${ok ? "Op tijd!" : "Te laat!"}</b></div>`; $("#kl").style.color = ""; A.stil(.05); A.zeg((ok ? "optijd_" : "telaat_") + tweede, 3); zin.innerHTML = `<b class="geel">${esc(tweede)}: ${T[tweede]}. ${ok ? "Op tijd!" : "Te laat!"}</b>`; A.boem(); A.juich(1.3); A.zaal(.7); A.wild(1.2, .1); A.feest(1, .2); flits(); schud(); confetti(200); vuurwerk(W * .2); vuurwerk(W * .5); });
+            else eens("klaar", () => { const ok = T[tweede] <= dl; $("#held").innerHTML = `<div class="moet uit in" style="--q:${ok ? "#FFD300;--wit:#0B0C10" : "#D7263D"}"><small>${esc(tweede)} finisht in ${T[tweede]}</small><b>${ok ? "Op tijd!" : "Te laat!"}</b></div>`; $("#kl").style.color = ""; A.stil(.05); A.zeg((ok ? "optijd_" : "telaat_") + tweede, 3); zin.innerHTML = `<b class="geel">${esc(tweede)}: ${T[tweede]}. ${ok ? "Op tijd!" : "Te laat!"}</b>`; A.boem(); A.juich(1.3); A.zaal(.7); A.wild(1.2, .1); A.feest(1, .2); flits(); schud(); confetti(om4 ? 70 : 200); if(!om4){ vuurwerk(W * .2); vuurwerk(W * .5); } });
             if(r > R.S[tweede] + 2.6) eens("klaarweg", () => { $("#held").innerHTML = ""; }); }
-          else if(r >= R.S[tweede]) eens("uit", () => { const d = T[tweede] - T[eerst]; zin.innerHTML = `<b>${gelijk ? `${esc(M)} en ${esc(C)}: allebei ${T[M]}!` : `${esc(eerst)} pakt ${sec(d)} op ${esc(tweede)}`}</b>`; if(gelijk) A.stil(.05); A.zeg(gelijk ? "samen" : n0(`pakt_${eerst}_`, d, 15), 3); });
-          else if(!gelijk) eens("een", () => { if(slotspel){ zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} kan het niet meer halen!</span>`; A.zeg("beslist_" + tweede, 3); A.juich(); flits(); confetti(160); } else zin.innerHTML = `${wieT} Waar blijft ${esc(tweede)}?<span id="lv">${live}</span>`; }); }
+          else if(r >= R.S[tweede]) eens("uit", () => { if(rit && !gelijk) return; const d = T[tweede] - T[eerst]; zin.innerHTML = `<b>${gelijk ? `${esc(M)} en ${esc(C)}: allebei ${T[M]}!` : `${esc(eerst)} pakt ${sec(d)} op ${esc(tweede)}`}</b>`; if(gelijk) A.stil(.05); A.zeg(gelijk ? "samen" : n0(`pakt_${eerst}_`, d, 15), 3); });
+          else if(!gelijk) eens("een", () => { if(rit){ zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} haalt ${om4 ? "plek 4" : "het geel"} niet meer!</span>`; A.zeg("beslist_" + tweede, 3); A.juich(); flits(); confetti(om4 ? 60 : 160); } else zin.innerHTML = `${wieT} Waar blijft ${esc(tweede)}?<span id="lv">${live}</span>`; }); }
         if(r >= allen) eens("rust", () => { A.wild(.45, 3); A.feest(.7, 2); A.zaal(.45); A.helikopter(0); });
-        if(r >= UIT) eens("bord", () => { $("#vak").hidden = true; $("#held").innerHTML = ""; $("#uitslag").innerHTML = bord(g); });
+        if(r >= UIT) eens("bord", () => { $("#vak").hidden = true; $("#held").innerHTML = ""; $("#uitslag").innerHTML = bord(g, om4 ? P : iedereen, om4); });
       } };
   }
   /* de uitslag van één spel: iedereen op volgorde, met tijd, balk en verschil met de snelste */
-  function bord(g){
-    const l = P.map(p => ({ p, t:g.eff[p] })).sort((x, y) => x.t - y.t), max = l.at(-1).t, d = Math.abs(g.eff[M] - g.eff[C]), w = g.eff[M] < g.eff[C] ? M : C, v = w === M ? C : M;
+  function bord(g, wie = P, alleen4 = false){
+    const l = wie.map(p => ({ p, t:g.eff[p] })).sort((x, y) => x.t - y.t), max = l.at(-1).t, d = Math.abs(g.eff[M] - g.eff[C]), w = g.eff[M] < g.eff[C] ? M : C, v = w === M ? C : M;
     return `<div class="bord op"><h3>Uitslag ${esc(g.spel)}</h3>${l.map((x, i) => `<div class="rij ${x.p === M || x.p === C ? "duo" : ""}" style="--q:${kl(x.p)};--d:${i * .12}s"><i>${l.findIndex(y => y.t === x.t) + 1}</i>${portret(x.p, "mini")}<span>${esc(x.p)}</span><div class="bk"><u style="width:${100 * x.t / max}%"></u></div><b>${x.t} s</b><em>${x.t === l[0].t ? "snelst" : "+" + (x.t - l[0].t)}${g.raw[x.p] == null ? " · straf" : ""}</em></div>`).join("")}
-      <p><span>${d ? `<b style="color:${kl(w)}">${esc(w)} ${g.eff[w]} s</b> tegen <b style="color:${kl(v)}">${esc(v)} ${g.eff[v]} s</b>: <strong>${sec(d)} verschil</strong>` : `<b>${esc(M)} en ${esc(C)} allebei ${g.eff[M]} s</b>: <strong>geen verschil</strong>`}</span>${paar4 ? `<br><span>Plek 4: ${D.vier.slice().sort((x, y) => g.eff[x] - g.eff[y]).map(p => `<b style="color:${kl(p)}">${esc(p)} ${g.eff[p]} s</b>`).join(", ")}</span>` : ""}</p></div>`;
+      <p>${alleen4 ? "" : `<span>${d ? `<b style="color:${kl(w)}">${esc(w)} ${g.eff[w]} s</b> tegen <b style="color:${kl(v)}">${esc(v)} ${g.eff[v]} s</b>: <strong>${sec(d)} verschil</strong>` : `<b>${esc(M)} en ${esc(C)} allebei ${g.eff[M]} s</b>: <strong>geen verschil</strong>`}</span>`}${paar4 ? `<br><span>Plek 4: ${D.vier.slice().sort((x, y) => g.eff[x] - g.eff[y]).map(p => `<b style="color:${kl(p)}">${esc(p)} ${g.eff[p]} s</b>`).join(", ")}</span>` : ""}</p></div>`;
   }
   /* de truienstrijd tijdens de race: zodra één van de twee binnen is, weet je waar de ander op moet mikken */
-  function truiRegel(g, st, T0){
-    const T = g.eff, l = st.leider, j = st.jagers[0].p, gat = st.jagers[0].gat, li = T0 >= T[l], ji = T0 >= T[j]; if(!li && !ji) return;
+  function truiRegel(g, st, binnen){
+    const T = g.eff, l = st.leider, j = st.jagers[0].p, gat = st.jagers[0].gat, li = binnen(l), ji = binnen(j); if(!li && !ji) return;
     const fase = li && ji ? "z" : li ? "l" : "j"; eens("tr" + fase, () => { const v = gat + T[j] - T[l]; let s;
       if(fase === "z") s = v > 0 ? `${l} blijft ${sec(v)} voor op ${j}!` : v < 0 ? `${j} gaat er met ${sec(-v)} overheen!` : `${l} en ${j} staan precies gelijk!`;
       else if(fase === "j") s = `${j} op ${T[j]}. ${l} houdt de trui met ${T[j] + gat - 1} of sneller.`;
@@ -383,14 +388,15 @@
   setInterval(ververs, 20000);
   async function begin(){
     A.start(); const go = $("#go"); go.disabled = true; go.textContent = "Even laden…";
-    try{ await Promise.race([A.laden, new Promise(k => setTimeout(k, 15000))]); if(!PROEF){ if(Date.now() < START) return; await haal(); } D = bereken(PROEF ? proefRijen() : rijen); scenes = maakScenes(); $("#balk").innerHTML = scenes.map(() => "<i></i>").join(""); ga(0); }
+    try{ await Promise.race([A.laden, new Promise(k => setTimeout(k, 15000))]); if(!PROEF){ if(Date.now() < START) return; await haal(); } D = bereken(PROEF ? proefRijen() : rijen); scenes = maakScenes(); $("#balk").innerHTML = scenes.map(() => "<i></i>").join(""); if(PROEF) document.querySelectorAll("#balk i").forEach((b, i) => { b.title = `Scène ${i + 1}`; b.onclick = () => ga(i); }); ga(0); }
     catch(e){ console.error(e); nr = -1; wacht(`Starten lukt niet: ${e.message}.`); }
   }
 
   /* ===== regie ===== */
   function ga(i){ if(i < 0 || i >= scenes.length) return; nr = i; ooit = {}; t0 = 0; keer = 0; vonk = []; rook = []; $("#verder").hidden = i === scenes.length - 1; $("#terug").hidden = false; document.querySelectorAll("#balk i").forEach((b, k) => b.classList.toggle("af", k <= i)); laag.scrollTop = 0; A.stil(.08); A.demp(false); A.wild(0, 1.5); A.feest(0, 1.5); scenes[i].zet(); }
   const klaar = () => nr >= 0 && keer >= scenes[nr].duur;
-  const verder = () => { if(klaar()) ga(nr + 1); };
+  /* verder kan altijd, ook midden in een scène. Alleen een dubbele tik telt niet als twee keer. */
+  let tikte = 0; const verder = () => { const n = performance.now(); if(nr < 0 || n - tikte < 350) return; tikte = n; ga(nr + 1); };
   $("#verder").onclick = verder; $("#terug").onclick = () => ga(nr - 1);
   $("#geluid").onclick = e => { const b = e.currentTarget, a = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", a); b.textContent = a ? "Geluid aan" : "Geluid uit"; A.zet(a); };
   if(!document.documentElement.requestFullscreen) $("#vol").hidden = true;
@@ -402,7 +408,7 @@
     c.setTransform(r, 0, 0, r, 0, 0); c.textBaseline = "alphabetic";
     if(nr < 0){ const hz = H * .72, t = ms / 1000; F.decor(c, W, H, RUSTIG ? 0 : t * 90, hz, t); P.forEach((p, i) => fiets(p, W * (.08 + .84 * i / Math.max(1, P.length - 1)), H - 84 + (i % 2) * 12, klem(W / 1100, .42, 1.1), RUSTIG ? 0 : t, { bel:false })); c.fillStyle = "rgba(11,12,16,.66)"; c.fillRect(0, 0, W, H); }
     else { t0 += dt; keer = t0; scenes[nr].teken(t0, dt); scenes[nr].balk(t0); }
-    effecten(dt); $("#verder").classList.toggle("klaar", klaar()); $("#verder").hidden = nr < 0 || nr === scenes.length - 1; $("#terug").hidden = nr < 1;
+    effecten(dt); { const v = $("#verder"), k = klaar(); v.classList.toggle("klaar", k); if(v.textContent !== (k ? "Verder" : "Overslaan")) v.textContent = k ? "Verder" : "Overslaan"; } $("#verder").hidden = nr < 0 || nr === scenes.length - 1; $("#terug").hidden = nr < 1;
     requestAnimationFrame(kader);
   }
   if(location.hash === "#test") window.Finale = { ga, get nr(){ return nr; }, get D(){ return D; }, get n(){ return scenes.length; }, spring:t => { t0 = t; }, scenes:() => scenes, duur:() => scenes[nr].duur };

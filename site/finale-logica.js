@@ -44,7 +44,7 @@
   function permutaties(l){ return l.length < 2 ? [l] : l.flatMap((x, i) => permutaties([...l.slice(0, i), ...l.slice(i + 1)]).map(r => [x, ...r])); }
   /* de volgorde die het duel het langst openhoudt: omslag in het laatste spel, veel wissels, kleine gaten */
   /* De finale is het mooist als er in het laatste spel een deadline loopt: de ene is binnen en de ander moet nog op tijd
-     komen. Kan dat voor het geel (a, b), dan gaat dat altijd voor. Anders voor plek vier (paar4). */
+     komen. Kan dat voor het geel (a, b), dan gaat dat altijd voor. Een deadline om plek vier (paar4) is mooi meegenomen. */
   function staatOpen(tot, zeges, g, x, y){
     const Tx = g.eff[x], Ty = g.eff[y]; if(Tx === Ty) return null; const e = Tx < Ty ? x : y, w = e === x ? y : x, dl = deadline(tot, zeges, w, e, g.eff[e]);
     return dl >= g.eff[e] ? { eerst:e, wie:w, dl, venster:dl + 1 - g.eff[e], marge:Math.abs(g.eff[w] - dl - .5) } : null;
@@ -63,7 +63,8 @@
         if(nu !== vorige) score += k === v.length - 1 ? 200 : 25;
         if(k === v.length - 1){ /* staat er na de eerste finish nog een deadline open? dat is het mooiste slot */
           const g = staatOpen(vr, zeges, spellen[i], a, b), h = paar4 && staatOpen(vr, zeges, spellen[i], ...paar4);
-          if(g) score += 20000 + mooi(g) * 4; else if(h) score += 10000 + mooi(h) * 4;
+          if(g) score += 20000 + mooi(g) * 4; else score -= Math.abs(spellen[i].eff[a] - spellen[i].eff[b]) * 2;
+          if(h) score += 150 + mooi(h);   // plek vier rijdt een eigen rit, dus dat kan er mooi bij
         }
         if(k < v.length - 1) score -= Math.abs(tot[b] - tot[a]);
         vorige = nu;

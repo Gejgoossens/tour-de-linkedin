@@ -46,9 +46,9 @@ for(let i = 0; i < 1500; i++){
   const w = (p, j) => 5 + (i * (3 + p * 5 + j) + p * 17 + j * 23 + (i >> 3) * (p + 1)) % 37, dag = S5.map((spel, j) => ({ spel, eff:Object.fromEntries(Q.map((p, q) => [p, w(q, j)])) })), b = { M:3387, C:3389, X:4066, Y:4061 };
   const kan = (x, y) => dag.some(g => { const vr = { ...b }; dag.forEach(h => { if(h !== g) Q.forEach(p => vr[p] += h.eff[p]); }); return F.staatOpen(vr, zg, g, x, y); });
   const o = F.volgorde(b, dag, zg, "M", "C", ["Y", "X"]), l = o.at(-1), vr = { ...b }; o.slice(0, -1).forEach(h => Q.forEach(p => vr[p] += h.eff[p]));
-  const g = F.staatOpen(vr, zg, l, "M", "C"), h = F.staatOpen(vr, zg, l, "X", "Y"); assert.strictEqual(!!g, kan("M", "C"), "finale om het geel als het kan"); if(g) geel++; else { assert.strictEqual(!!h, kan("X", "Y")); h ? vier++ : geen++; }
+  const g = F.staatOpen(vr, zg, l, "M", "C"), h = F.staatOpen(vr, zg, l, "X", "Y"); assert.strictEqual(!!g, kan("M", "C"), "finale om het geel als het kan"); if(g) geel++; else geen++; if(h) vier++;
   if(g){ /* het tempo van de klok verraadt niet of het lukt: op tijd en te laat lopen tot de finish gelijk */
     const T1 = { ...l.eff, X:200, Y:201, [g.wie]:g.dl }, T2 = { ...T1, [g.wie]:g.dl + 9 }, r1 = F.verloop(T1, Q, ["M", "C"], { zaad:i, grens:g.dl }), r2 = F.verloop(T2, Q, ["M", "C"], { zaad:i, grens:g.dl });
     for(let t = 0; t < r1.S[g.wie] - .5; t += .2){ assert(Math.abs(r1.klok(t) - r2.klok(t)) < 1e-9); assert(Math.abs(r1.plek(g.wie, t) - r2.plek(g.wie, t)) < 1e-9, "beeld verraadt niets"); } }
 }
-console.log("ok: aftelfinale om het geel", geel, "keer, om plek vier", vier, "keer, geen van beide", geen, "keer");
+console.log("ok: aftelfinale om het geel", geel, "keer, zonder", geen, "keer; om plek vier", vier, "keer");
