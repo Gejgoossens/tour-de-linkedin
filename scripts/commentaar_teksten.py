@@ -157,6 +157,9 @@ for n in KLANK:
     z(f"jacht_{n}", "G", 2, f"{{{n}}} must finish inside")
     z(f"optijd_{n}", "G", 3, f"Yes! {{{n}}} has done it! In time! In time!")
     z(f"telaat_{n}", "G", 3, f"Too late! It's too late for {{{n}}}!")
+z("anders_geel", "G", 2, "If not, the Tour is lost!")
+z("anders_vier", "G", 2, "If not, fourth place is gone!")
+z("anders_leiding", "G", 2, "If not, the lead is gone!")
 z("vod", "G", 3, "Under the red kite! One kilometre to go!")
 z("om", "G", 3, "The time has gone!")
 for i in range(1, 121):
