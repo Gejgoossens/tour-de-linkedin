@@ -44,6 +44,7 @@
     ks = [].concat(ks).filter(k => { const ok = !reg || reg[k]; if(!ok) console.warn("geen opname:", k); return k && ok; }); if(!a || !ks.length) return;
     const n = a.currentTime; let begin = n + wacht;
     if(nu && n < nu.tot - .15){ if(voorrang < nu.voorrang) return; if(voorrang === nu.voorrang){ if(nu.tot - n > 3.4) return; begin = Math.max(begin, nu.tot + .06); } else stil(.07); }
+    ks = ks.map(andere);   // pas kiezen als de zin echt uitgesproken wordt
     const duur = ks.reduce((t, k) => t + len(k) + .06, 0), groep = nu && nu.tot > n ? nu.groep : { s:[], weg:false };
     const ik = nu = { voorrang, tot:begin + duur, groep }; log.push([ks.join("+"), Math.round(n * 10) / 10]);
     const bs = await Promise.all(ks.map(haal)); if(groep.weg) return;
@@ -54,8 +55,14 @@
   }
   function stil(f = .15){ if(!a || !nu) return; const n = a.currentTime; nu.groep.weg = true; nu.groep.s.forEach(({ s, v }) => { v.gain.setTargetAtTime(0, n, f / 3); try{ s.stop(n + f); }catch(e){} }); nu = null; gat.gain.cancelScheduledValues(n); gat.gain.setTargetAtTime(0, n, .2); sfeer.gain.cancelScheduledValues(n); sfeer.gain.setTargetAtTime(1, n, .2); }
   const bezig = () => !!(a && nu && a.currentTime < nu.tot - .15);
-  /* steeds een andere zin: pas als alle varianten geweest zijn, begint het opnieuw */
-  const wissel = (k, n) => { if(!teller[k]?.length) teller[k] = Array.from({ length:n }, (_, i) => i + 1).sort(() => Math.random() - .5); return k + teller[k].pop(); };
+  /* Steeds een andere zin. Een stapel per soort (over_, kop_, aanval_, ...), gedeeld door alle renners: pas als alle
+     varianten geweest zijn begint het opnieuw, en nooit twee keer dezelfde achter elkaar. */
+  function trek(soort, n){ const s = teller[soort] ||= { over:[], vorig:0 }; let i = s.over.findIndex(x => x <= n && x !== s.vorig);
+    if(i < 0){ s.over = Array.from({ length:n }, (_, q) => q + 1); for(let q = n; --q > 0;){ const r = Math.floor(Math.random() * (q + 1)); [s.over[q], s.over[r]] = [s.over[r], s.over[q]]; } i = n > 1 && s.over[0] === s.vorig ? 1 : 0; }
+    return s.vorig = s.over.splice(i, 1)[0]; }
+  const aantal = f => { let n = 0; while(reg?.[f(n + 1)]) n++; return n; };
+  const wissel = (k, n = 1) => k + trek(k.split("_")[0] + "#", aantal(i => k + i) || n);
+  const andere = k => { const n = aantal(i => i < 2 ? k : k + "~" + i); if(n < 2) return k; const i = trek(k.split("_")[0], n); return i < 2 ? k : k + "~" + i; };
 
   /* ===== bouwstenen ===== */
   function toon(f, t, d, type = "sawtooth", g = .16, f2, doel = sfeer){
@@ -74,7 +81,7 @@
   const pauk = (t, f = 73) => { toon(f, t, .9, "sine", .7, f * .7); sis(t, .12, .25, 400); };
 
   window.Geluid = {
-    start, laden, len, zeg, stil, bezig, wissel, log, heeft:k => !!reg?.[k],
+    start, laden, len:k => { let m = len(k); for(let i = 2; reg?.[k + "~" + i]; i++) m = Math.max(m, len(k + "~" + i)); return m; }, zeg, stil, bezig, wissel, log, heeft:k => !!reg?.[k],
     zet(x){ aan = x; if(uit) uit.gain.setTargetAtTime(x ? .74 : 0, a.currentTime, .02); },
     zaal(g, t = 1){ if(a) zaal.gain.setTargetAtTime(g, a.currentTime, t / 3); },
     /* schreeuwende menigte, los van het rustige publiek */
