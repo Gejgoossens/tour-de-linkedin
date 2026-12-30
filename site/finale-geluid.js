@@ -92,6 +92,8 @@
     motor(){ [92, 138, 185].forEach((f, i) => { if(!a) return; const o = a.createOscillator(), v = a.createGain(), n = a.currentTime; o.type = "sawtooth"; o.frequency.setValueAtTime(f * 1.15, n); o.frequency.linearRampToValueAtTime(f * 1.2, n + 1); o.frequency.exponentialRampToValueAtTime(f * .8, n + 1.7); v.gain.setValueAtTime(.0001, n); v.gain.exponentialRampToValueAtTime(.11 / (i + 1), n + 1.2); v.gain.exponentialRampToValueAtTime(.0001, n + 2.8); o.connect(v); v.connect(sfeer); o.start(n); o.stop(n + 3); }); },
     straaljagers(){ sis(0, 5.5, .75, 300, "bandpass", 1500, 2.2); sis(.3, 5, .6, 900, "lowpass", 160, 2); toon(70, .4, 4.5, "sawtooth", .12, 44); },
     ratel(d = 1.4){ for(let t = 0; t < d; t += .034) sis(t, .012, .13, 5200, "highpass"); },
+    /* camera van de finishfoto */
+    sluiter(){ sis(0, .03, .5, 5200, "highpass"); sis(.09, .04, .4, 3600, "highpass"); toon(2300, .02, .05, "square", .07); },
     hart(){ toon(62, 0, .2, "sine", .6, 40); toon(56, .22, .24, "sine", .45, 36); },
     hoorn(){ [220, 277, 330].forEach(f => toon(f, 0, .9, "sawtooth", .1)); },
     sirene(){ for(let i = 0; i < 4; i++){ toon(600, i * .32, .17, "square", .06); toon(850, i * .32 + .16, .17, "square", .06); } },

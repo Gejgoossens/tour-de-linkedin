@@ -24,13 +24,16 @@ const Q = ["M", "C", "X", "Y"]; let races = 0, gelijkOp = 0, wissels = 0;
 for(let i = 0; i < 400; i++){
   const T = Object.fromEntries(Q.map((p, j) => [p, 5 + (i * (7 + j * 6) + j * 11) % (i % 3 ? 40 : 9)])), grens = i % 2 ? Math.min(T.M, T.C) + i % 9 - 2 : null, r = F.verloop(T, Q, ["M", "C"], { zaad:"r" + i, grens });
   const om = F.verloop({ ...T, M:T.C, C:T.M }, Q, ["M", "C"], { zaad:"r" + i, grens });
+  const ander = F.verloop({ M:T.X, C:T.Y, X:T.C, Y:T.M }, Q, ["M", "C"], { zaad:"r" + i }); if(r.apart) assert(r.start2 > r.winst + 2, "tijd voor een tweede sprint");
   let vk = 0, s = Math.sign(r.duel(1.5));
   for(let t = 0; t <= r.duur + .01; t += .05){ const k = r.klok(t); assert(k >= vk - 1e-9); vk = k;
     Q.forEach(p => { const x = r.plek(p, t); assert(x <= 1 + 1e-9 && x > 0, `${p} ${t} ${x}`); if(t < r.S[p] - 1e-6) assert(x < 1, "niet te vroeg over de streep"); });
-    if(T.M !== T.C && t < r.duelSprint) ["M", "C"].forEach(p => assert(Math.abs(r.plek(p, t) - om.plek(p, t)) < 1e-9, "beeld is hetzelfde als de uitslag omgekeerd is"));
-    if(t > 1.5 && t < r.duelSprint && Math.sign(r.duel(t)) !== s){ s = -s; wissels++; } }
+    if(t < r.S[r.eerst] - r.samen) ["M", "C"].forEach(p => assert(Math.abs(r.plek(p, t) - om.plek(p, t)) < 1e-9, "beeld is hetzelfde als de uitslag omgekeerd is"));
+    if(t < r.winst - r.samen) Q.forEach(p => assert(Math.abs(r.plek(p, t) - ander.plek(p, t)) < 1e-9, "tot vlak voor de streep kan iedereen nog winnen"));
+    if(t) Q.forEach(p => assert(Math.abs(r.plek(p, t) - r.plek(p, t - .05)) < .075, `geen sprongen: ${p} ${t}`));
+    if(t > 1.5 && t < r.start1 && Math.sign(r.duel(t)) !== s){ s = -s; wissels++; } }
   Q.forEach(p => assert(Math.abs(r.klok(r.S[p]) - T[p]) < 1e-6)); races++;
-  if(T.M !== T.C && r.plek(r.eerst, r.duelSprint) > r.plek(r.tweede, r.duelSprint)) gelijkOp++;
+  if(T.M !== T.C && r.plek(r.eerst, r.start1) > r.plek(r.tweede, r.start1)) gelijkOp++;
 }
 assert(gelijkOp / races > .38 && gelijkOp / races < .62, "wie voorligt bij de sprint wint niet vaker: " + gelijkOp / races);
 assert(wissels / races > 4, "genoeg wisselingen aan kop");
