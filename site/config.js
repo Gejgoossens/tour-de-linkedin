@@ -23,5 +23,9 @@ window.TOUR_CONFIG = {
      null: het spel staat (nog) niet in de invoer en telt nergens mee. Weer aanzetten = hier een datum invullen,
      bijvoorbeeld Sumbreak: "2026-12-08". */
   SPEL_VANAF: { Sumbreak: "2027-01-01" },   // uitgesteld tot januari: Sumbreak werkt op LinkedIn nog niet bij iedereen
+  /* De eindshow (finale.html). Tot `start` toont het dashboard de uitslag van `datum` niet, en daarna pas als je de
+     show hebt gezien, op "Toon de uitslag" tikt, of als het `openNa` uur later is. null = geen show, geen slot. */
+  EINDSHOW: { datum: "2026-12-31", start: "2026-12-31T17:00:00+01:00", openNa: 3, duel: ["Matta", "Corne"],
+    fotos: {} },   // foto's voor iedereen, bijv. { Matta: "finale/matta.jpg" }. Let op: die zijn dan openbaar. Leeg = zelf kiezen op het startscherm.
   SPELERS: ["Matta", "Bouw", "Corne", "Jari", "Giyo", "Cas"]
 };

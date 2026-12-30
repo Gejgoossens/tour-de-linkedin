@@ -73,7 +73,9 @@
     [x - w * .75, x - w * .18].forEach(wx => { c.beginPath(); c.arc(wx, grond - 5 * s, 6 * s, 0, 7); c.fill(); });
   }
 
-  function decor(c, W, H, off, horizon, t){
+  /* achter: eigen achtergrond (lucht en skyline) in plaats van de heuvels */
+  function decor(c, W, H, off, horizon, t, achter){
+    if(achter) achter(c, W, horizon, off, t); else {
     const g = c.createLinearGradient(0, 0, 0, horizon);
     g.addColorStop(0, "#0F1217"); g.addColorStop(.7, "#1B2230"); g.addColorStop(1, "#3B3330");
     c.fillStyle = g; c.fillRect(0, 0, W, horizon);
@@ -84,6 +86,7 @@
     };
     heuvel("#232A36", .08, 34, horizon - 40, .006);
     heuvel("#1A2029", .22, 20, horizon - 14, .011);
+    }
     const pubY = horizon - 4;
     for(let i = -2; i < W / 14 + 2; i++){
       const wi = Math.floor(off * .7 / 14) + i, px = i * 14 - (off * .7) % 14;

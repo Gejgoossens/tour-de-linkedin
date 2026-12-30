@@ -112,6 +112,38 @@ async function haalRijen(){
 
 let spelers = [], etappes = [], alleSpellen = [], eerste = {}, laatsteStart = "", laatkomers = [];
 let resultaten = [], ritTijden = [], ritVan = new Map();
+/* ===== eindshow: de uitslag van de laatste etappe blijft geheim tot de show (zie EINDSHOW in config.js) ===== */
+const SHOW = CFG.EINDSHOW, GEZIEN_KEY = "tdl-finale-gezien";
+let geheimVan = new Set();   // "datum|speler|spel" van tijden die al binnen zijn maar nog niet getoond worden
+function opSlot(datum){
+  if(!SHOW || datum !== SHOW.datum) return false;
+  const start = Date.parse(SHOW.start), nu = Date.now();
+  if(nu < start) return true;
+  if(nu > start + SHOW.openNa * 36e5) return false;
+  try{ return localStorage.getItem(GEZIEN_KEY) !== SHOW.datum; }catch(err){ return false; }
+}
+function houdGeheim(rijen){
+  geheimVan = new Set();
+  return rijen.filter(r => {
+    const datum = normDatum(String(r.datum || "").trim().slice(0, 10));
+    if(!opSlot(datum)) return true;
+    if(Number(r.tijd) > 0) geheimVan.add(`${datum}|${String(r.speler).trim()}|${String(r.spel).trim()}`);
+    return false;
+  });
+}
+function toonEindshow(){
+  const el = document.getElementById("eindshow");
+  if(!el || !SHOW) return;
+  const start = Date.parse(SHOW.start), nu = Date.now();
+  el.hidden = nu < start - 48 * 36e5 || nu > start + 7 * 864e5;
+  if(el.hidden) return;
+  const bezig = nu >= start, dicht = opSlot(SHOW.datum);
+  el.innerHTML = `<p><b>${bezig ? "De eindshow staat klaar" : `De eindshow: ${new Date(start).toLocaleString("nl-NL", { weekday:"long", hour:"2-digit", minute:"2-digit" })}`}</b>
+    <span>${dicht ? "De uitslag van de laatste etappe blijft tot die tijd geheim. Invoeren kan gewoon." : "Beleef de laatste etappe opnieuw."}</span></p>
+    <a href="finale.html">${bezig ? "Naar de show" : "Naar de aftelklok"}</a>${bezig && dicht ? `<button type="button">Toon de uitslag zonder show</button>` : ""}`;
+  const knop = el.querySelector("button");
+  if(knop) knop.onclick = () => { try{ localStorage.setItem(GEZIEN_KEY, SHOW.datum); }catch(err){} laad(); };
+}
 /* ingevoerde tijden per "datum|speler|spel", gebruikt door het invoerscherm */
 let tijdVan = new Map();
 
@@ -968,7 +1000,8 @@ async function laad(){
   const status = document.getElementById("status");
   try{
     const opLaatste = !etappes.length || sel === etappes.length - 1;
-    verwerk(await haalRijen());
+    verwerk(houdGeheim(await haalRijen()));
+    toonEindshow();
     if(!etappes.length) throw new Error("nog geen scores");
     sel = opLaatste ? etappes.length - 1 : Math.min(sel, etappes.length - 1);
     const tours = [...new Set(etappes.map(e => maandKey(e.datum)))].reverse();

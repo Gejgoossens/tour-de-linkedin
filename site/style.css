@@ -789,3 +789,9 @@ body.huld-open{overflow:hidden}
 .ere-balk{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;align-items:center;gap:8px;padding:4px 0;font-size:14px}
 .ere-balk i{display:block;height:10px;border-radius:5px;width:var(--w);background:var(--c)}
 .ere-balk b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* aankondiging van de eindshow */
+.eindshow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--geel);color:var(--inkt);padding:14px 16px;margin-bottom:14px;border-radius:2px}
+.eindshow p{margin:0;flex:1 1 240px}.eindshow b{display:block;font:800 24px/1.05 var(--cond)}.eindshow b::first-letter{text-transform:uppercase}
+.eindshow a,.eindshow button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--inkt);border-radius:4px;font:700 18px/1 var(--cond);text-decoration:none;cursor:pointer}
+.eindshow a{background:var(--inkt);color:#F2F3F5}.eindshow button{background:transparent;color:var(--inkt)}
