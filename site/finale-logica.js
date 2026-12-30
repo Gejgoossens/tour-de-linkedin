@@ -53,6 +53,10 @@
         tot[a] += spellen[i].eff[a]; tot[b] += spellen[i].eff[b];
         const nu = leider(tot, zeges, a, b);
         if(nu !== vorige) score += k === v.length - 1 ? 200 : 25;
+        if(k === v.length - 1){ /* staat er na de eerste finish nog een deadline open? dat is het mooiste slot */
+          const Ta = spellen[i].eff[a], Tb = spellen[i].eff[b], e = Ta <= Tb ? a : b, w = e === a ? b : a, vr = { [a]:tot[a] - Ta, [b]:tot[b] - Tb };
+          if(Ta !== Tb && deadline(vr, zeges, w, e, Math.min(Ta, Tb)) >= Math.min(Ta, Tb)) score += 120;
+        }
         if(k < v.length - 1) score -= Math.abs(tot[b] - tot[a]);
         vorige = nu;
       });
@@ -65,6 +69,44 @@
     const gelijk = tot[ander] + tAnder - tot[wie];
     return zeges[wie] > zeges[ander] ? gelijk : gelijk - 1;
   }
-  const api = { SPELLEN, bouw, optellen, ritzeges, rang, voorsprong, leider, volgorde, deadline };
+  /* is de trui van dit spel nog spannend? Een jager telt mee als die het gat deze maand al eens op één dag goedmaakte */
+  function truiStrijd(voor, spelers, spel){
+    const s = optellen(voor, spelers, spel), r = spelers.map(p => ({ p, t:s[p] })).sort((x, y) => x.t - y.t), l = r[0];
+    const jagers = r.slice(1).map(x => ({ p:x.p, gat:x.t - l.t, kan:Math.max(...voor.flatMap(d => d.spellen.filter(g => g.spel === spel).map(g => g.eff[l.p] - g.eff[x.p]))) })).filter(x => x.kan >= x.gat);
+    return jagers.length ? { leider:l.p, jagers:jagers.slice(0, 2), stand:s } : null;
+  }
+
+  /* ===== verloop van één race =====
+     De stopwatch loopt niet even snel: rond een finish vertraagt hij. Tot vlak voor de streep rijdt iedereen in één
+     groep en wisselt de kop; dat gewoel hangt alleen af van `zaad`, niet van de uitslag. */
+  const klem = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), zacht = x => { x = klem(x); return x * x * (3 - 2 * x); };
+  function getal(s){ let h = 2166136261; for(const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+  const SPRINT = 1.7, SAMEN = .4;
+  function verloop(T, spelers, [a, b], { zaad = "", aanloop = 10, grens = null } = {}){
+    const eerst = T[a] <= T[b] ? a : b, tweede = eerst === a ? b : a, open = grens != null && T[a] !== T[b] && grens >= T[eerst], q = open ? Math.min(T[tweede], grens + 1) : null;
+    const punten = [...new Set([...spelers.map(p => T[p]), ...(open ? [q] : [])])].sort((x, y) => x - y), k = [[0, 0], [aanloop, punten[0]]];
+    const jacht = open ? klem((q - T[eerst]) * 1.2, 6.5, 15) : 0;
+    punten.slice(1).forEach((u, i) => { const v = punten[i], d = u - v;
+      const s = open && v >= T[eerst] && u <= q ? jacht * d / (q - T[eerst]) : open && u <= T[tweede] && v >= q ? klem(d * .15, .8, 2.5) : u === T[eerst] ? klem(d * .5, 2.4, 3.6) : klem(d * .4, 1.1, 2);
+      k.push([k.at(-1)[0] + s, u]); });
+    const om = (x, i, j) => { const n = k.findIndex(z => z[i] >= x); if(n < 0) return k.at(-1)[j]; if(!n) return k[0][j]; const [p, r] = [k[n - 1], k[n]]; return p[j] + (r[j] - p[j]) * (x - p[i]) / (r[i] - p[i] || 1); };
+    const klok = t => om(t, 0, 1), S = {}; spelers.forEach(p => S[p] = om(T[p], 1, 0));
+    const f = getal(zaad + "duel") * 6.283, f2 = getal(zaad + "tempo") * 6.283, w = {}; spelers.forEach(p => w[p] = [getal(zaad + p) * 6.283, getal(p + zaad) * 6.283]);
+    /* > 0: a rijdt voor b */
+    const duel = t => .05 * Math.sin(2.05 * t + f) + .022 * Math.sin(5.1 * t + f2);
+    const groep = t => .1 + .58 * zacht(t / aanloop) + .04 * klem((t - aanloop) / 12);
+    const los = (p, t) => groep(t) + zacht(t / 1.5) * (p === a ? duel(t) : p === b ? -duel(t) : .06 * Math.sin(1.1 * t + w[p][0]) + .03 * Math.sin(2.7 * t + w[p][1]) - .035);
+    const sprint = (p, t, e) => { const j = e - SPRINT, u = klem((t - j) / SPRINT); return los(p, Math.min(t, j)) * (1 - u ** 1.6) + u ** 1.6; };
+    function plek(p, t){
+      if(t >= S[p]) return 1;
+      if(p !== tweede || S[tweede] - S[eerst] < .05) return t < S[p] - SPRINT ? los(p, t) : sprint(p, t, S[p]);
+      /* de tweede van het duel sprint mee tot vlak voor de streep, en moet dan nog */
+      const br = S[eerst] - SAMEN; if(t < br) return t < S[eerst] - SPRINT ? los(p, t) : sprint(p, t, S[eerst]);
+      const x0 = sprint(p, br, S[eerst]), kruip = x0 + (Math.max(x0, .955) - x0) * (1 - Math.exp(-(t - br) * .9)), e = klem((t - (S[p] - .45)) / .45);
+      return kruip + (1 - kruip) * e * e;
+    }
+    return { eerst, tweede, open, klok, plek, S, duel, sprintStart:Math.min(...Object.values(S)) - SPRINT, duelSprint:S[eerst] - SPRINT, duur:k.at(-1)[0] };
+  }
+  const api = { truiStrijd, verloop,  SPELLEN, bouw, optellen, ritzeges, rang, voorsprong, leider, volgorde, deadline };
   if(typeof module !== "undefined") module.exports = api; else root.FinaleLogica = api;
 })(this);

@@ -2,7 +2,7 @@
    aftelklok staan en speelt dan scène voor scène de laatste etappe na. ?proef = generale repetitie met een
    verzonnen uitslag. Verder: knop, spatie of pijl rechts. Terug: pijl links. */
 (() => {
-  const CFG = window.TOUR_CONFIG, SHOW = CFG.EINDSHOW, L = window.FinaleLogica, F = window.Fiets, A = window.Geluid;
+  const CFG = window.TOUR_CONFIG, SHOW = CFG.EINDSHOW, L = window.FinaleLogica, F = window.Fiets, A = window.Geluid, PR = window.Parijs;
   const START = Date.parse(SHOW.start), SLOT = SHOW.datum, MAAND = SLOT.slice(0, 7), [M, C] = SHOW.duel;
   const PROEF = new URLSearchParams(location.search).has("proef"), RUSTIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const KL = ["#3987e5","#d95926","#199e70","#c98500","#d55181","#9085e9","#e66767","#4fa83d"];
@@ -15,11 +15,11 @@
   let P = CFG.SPELERS.slice(), rijen = [], D = null, scenes = [], nr = -1, t0 = 0, W = 0, H = 0, vonk = [], rook = [], keer = 0, ooit = {}, vorige = 0;
   const kl = p => KL[P.indexOf(p) % KL.length], bib = p => P.indexOf(p) + 1;
 
-  /* ===== foto's: site/finale/<naam>.jpg, of op dit apparaat gekozen ===== */
+  /* ===== foto's: op dit apparaat gekozen, of voor iedereen via EINDSHOW.fotos in config.js ===== */
   const foto = {};
   function laadFoto(p, src, dan){ const i = new Image(); i.onload = () => { foto[p] = i; if(nr < 0) wacht(); }; i.onerror = () => dan && dan(); i.src = src; }
   const sleutel = p => "tdl-finale-foto-" + p;
-  [M, C].forEach(p => { let s = null; try{ s = localStorage.getItem(sleutel(p)); }catch(e){} laadFoto(p, s || `finale/${p.toLowerCase()}.jpg`); });
+  P.forEach(p => { let s = null; try{ s = localStorage.getItem(sleutel(p)); }catch(e){} s ||= window.FOTOS?.[p] || CFG.EINDSHOW.fotos?.[p]; if(s) laadFoto(p, s); });
   function kiesFoto(p, bestand){
     if(!bestand) return; const u = URL.createObjectURL(bestand), i = new Image();
     i.onload = () => { const k = document.createElement("canvas"), n = Math.min(i.width, i.height); k.width = k.height = 640; k.getContext("2d").drawImage(i, (i.width - n) / 2, Math.max(0, (i.height - n) / 3), n, n, 0, 0, 640, 640); URL.revokeObjectURL(u);
@@ -48,7 +48,8 @@
     const zeges = L.ritzeges(dagen, P), basis = L.optellen(voor, P), eind = L.optellen(dagen, P), orde = L.volgorde(basis, laatste.spellen, zeges, M, C);
     const na = [basis]; orde.forEach(g => { const t = { ...na.at(-1) }; P.forEach(p => t[p] += g.eff[p]); na.push(t); });
     const trui = {}; L.SPELLEN.forEach(g => { const t = L.optellen(dagen, P, g); trui[g] = P.map(p => ({ p, t:t[p] })).sort((a, b) => a.t - b.t); });
-    return { dagen, laatste, voor, zeges, zegesVoor:L.ritzeges(voor, P), basis, eind, orde, na, trui, rang:L.rang(eind, zeges, P), dag:P.map(p => ({ p, t:laatste.totaal[p] })).sort((a, b) => a.t - b.t) };
+    const strijd = Object.fromEntries(orde.map(g => [g.spel, L.truiStrijd(voor, P, g.spel)]));
+    return { strijd, dagen, laatste, voor, zeges, zegesVoor:L.ritzeges(voor, P), basis, eind, orde, na, trui, rang:L.rang(eind, zeges, P), dag:P.map(p => ({ p, t:laatste.totaal[p] })).sort((a, b) => a.t - b.t) };
   }
   const best = l => l.filter(x => x.t === l[0].t).map(x => x.p);
   const kop = tot => L.leider(tot, D.zeges, M, C);
@@ -66,14 +67,14 @@
     vonk = vonk.filter(v => (v.l -= dt) > 0 && v.y < H + 30); if(vonk.length > 1600) vonk.splice(0, vonk.length - 1600);
     vonk.forEach(v => { v.x += v.vx * dt; v.y += v.vy * dt; c.fillStyle = v.k; if(v.s === 1){ v.h += dt * 6; c.save(); c.translate(v.x, v.y); c.rotate(v.h); c.fillRect(-v.r / 2, -v.r * .3 * Math.abs(Math.cos(v.h)) - 1, v.r, v.r * .6); c.restore(); } else { v.vy += 90 * dt; v.vx *= .985; c.globalAlpha = klem(v.l); c.beginPath(); c.arc(v.x, v.y, v.r, 0, 7); c.fill(); c.globalAlpha = 1; } });
     rook = rook.filter(r => (r.l += dt) < r.m); if(rook.length > 260) rook.splice(0, rook.length - 260);
-    rook.forEach(r => { r.x += r.vx * dt; r.y += r.vy * dt; r.r += 42 * dt; c.fillStyle = `rgba(${r.k},${.2 * (1 - r.l / r.m)})`; c.beginPath(); c.arc(r.x, r.y, r.r, 0, 7); c.fill(); });
+    rook.forEach(r => { r.x += r.vx * dt; r.y += r.vy * dt; r.r += 42 * dt; const g = c.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.r); g.addColorStop(0, `rgba(${r.k},${.34 * (1 - r.l / r.m)})`); g.addColorStop(1, `rgba(${r.k},0)`); c.fillStyle = g; c.beginPath(); c.arc(r.x, r.y, r.r, 0, 7); c.fill(); });
   }
   function lasers(t){ if(RUSTIG) return; c.save(); c.globalCompositeOperation = "lighter"; for(let i = 0; i < 10; i++){ const a = -1.57 + Math.sin(t * .8 + i * 1.7) * .95, x = i % 2 ? W : 0; const g = c.createLinearGradient(x, H, x + Math.cos(a) * H * 1.5, H + Math.sin(a) * H * 1.5); g.addColorStop(0, KLEUR[i % 7] + "66"); g.addColorStop(1, KLEUR[i % 7] + "00"); c.strokeStyle = g; c.lineWidth = 9; c.beginPath(); c.moveTo(x, H); c.lineTo(x + Math.cos(a) * H * 1.5, H + Math.sin(a) * H * 1.5); c.stroke(); } c.restore(); }
   function donker(){ const g = c.createRadialGradient(W / 2, H * .5, 0, W / 2, H * .5, Math.max(W, H) * .75); g.addColorStop(0, "#1D2230"); g.addColorStop(1, "#07080B"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   function stralen(t, k = "255,211,0"){ c.save(); c.translate(W / 2, H * .5); c.rotate(RUSTIG ? 0 : t * .12); c.fillStyle = `rgba(${k},.11)`; for(let i = 0; i < 16; i++){ c.rotate(Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(W + H, -(W + H) * .085); c.lineTo(W + H, (W + H) * .085); c.fill(); } c.restore(); }
   function fiets(p, x, y, s, t, o = {}){
     if(x < -120 || x > W + 160) return;
-    F.renner(c, x, y, s, t * 7 + bib(p), t * 10, { frame:kl(p), trui:o.geel ? "#FFD300" : kl(p), huid:F.HUID[bib(p) % 4], helm:"#F2F3F5", label:kl(p), geel:o.geel, naam:p, bib:bib(p), tekst:o.tekst || p.toUpperCase(), juich:o.juich });
+    F.renner(c, x, y, s, t * 7 + bib(p), t * 10, { frame:kl(p), trui:o.kleed ? TR[o.kleed][0] : o.geel ? "#FFD300" : kl(p), bol:o.kleed === "Queens", huid:F.HUID[bib(p) % 4], helm:"#F2F3F5", label:kl(p), geel:o.geel, naam:p, bib:bib(p), tekst:o.tekst || p.toUpperCase(), juich:o.juich });
     if(foto[p] && o.bel !== false){ const na = o.bel === "achter", r = (na ? 21 : 27) * s, fx = na ? x - 56 * s : x + 15 * s, fy = na ? y - 32 * s : y - 60 * s - r - 34 * Math.max(.6, s * .7); c.save(); c.beginPath(); c.arc(fx, fy, r, 0, 7); c.fillStyle = kl(p); c.fill(); c.beginPath(); c.arc(fx, fy, r - 3, 0, 7); c.clip(); c.drawImage(foto[p], fx - r, fy - r, r * 2, r * 2); c.restore(); }
   }
   function finishlijn(x, y0, y1){ for(let y = y0, i = 0; y < y1; y += 10, i++) for(let k = 0; k < 3; k++){ c.fillStyle = (i + k) % 2 ? "#0B0C0E" : "#F2F3F5"; c.fillRect(x + k * 10, y, 10, 10); } }
@@ -81,98 +82,158 @@
   /* ===== scènes ===== */
   function maakScenes(){
     const s = [], gat0 = L.voorsprong(D.basis, M, C);
-    s.push({ duur:7.5, zet(){ laag.innerHTML = `<div class="mid"><div id="tel"></div></div>`; A.zaal(.05); },
-      teken(t){ donker(); stralen(t); const st = [[D.dagen.length, "etappes"], [D.dagen.reduce((a, d) => a + d.spellen.length, 0), "puzzels"], [P.length, "renners"], [1, "gele trui"]], i = Math.min(3, Math.floor(t / 1.6)); eens("t" + i, () => { $("#tel").innerHTML = `<p class="reus in ${i === 3 ? "geel" : ""}">${st[i][0]}<br>${st[i][1]}</p>`; A.boem(); schud(); if(i === 3){ flits(); confetti(80); A.juich(); } }); } });
+    s.push({ duur:10.5, zet(){ laag.innerHTML = `<div class="mid"><div id="tel"></div></div>`; A.zaal(.12); A.hymne(); A.zeg(["open1", "open2"]); },
+      teken(t){ donker(); stralen(t); const st = [[D.dagen.length, "etappes"], [D.dagen.reduce((a, d) => a + d.spellen.length, 0), "puzzels"], [P.length, "renners"], [1, "gele trui"]], i = t < 2.4 ? 0 : t < 4.8 ? 1 : t < 7.6 ? 2 : 3; eens("t" + i, () => { $("#tel").innerHTML = `<p class="reus in ${i === 3 ? "geel" : ""}">${st[i][0]}<br>${st[i][1]}</p>`; A.boem(); schud(); if(i === 3){ flits(); confetti(120); A.juich(); A.zeg("open3", 2); } }); } });
     /* de maand in twaalf tellen */
     const cum = []; D.voor.reduce((a, d) => { const n = {}; P.forEach(p => n[p] = a[p] + d.totaal[p]); cum.push(n); return n; }, Object.fromEntries(P.map(p => [p, 0])));
-    s.push({ duur:15, zet(){ laag.innerHTML = `<h2 class="kop">De maand in vijftien tellen</h2><p class="zin" id="md"></p>`; A.zaal(.12); },
-      teken(t){ const u = klem((t - 1) / 12.5) * (cum.length - 1), i = Math.floor(u), f = zacht(u - i), a = cum[i], b = cum[Math.min(i + 1, cum.length - 1)], tot = {}; P.forEach(p => tot[p] = a[p] + (b[p] - a[p]) * f); const min = Math.min(...Object.values(tot)), hz = H * .44; F.decor(c, W, H, t * 420, hz, t);
+    s.push({ duur:15, zet(){ laag.innerHTML = `<h2 class="kop">De maand in vijftien tellen</h2><p class="zin" id="md"></p>`; A.zaal(.3); A.helikopter(.5); A.karavaan(); },
+      teken(t){ eens("c1", () => A.zeg("maand1")); if(t > 5.6) eens("c2", () => A.zeg("maand2")); if(t > 10.4) eens("c3", () => { A.zeg("maand3"); A.toeter(); }); if(t > 3) eens("mo", () => A.motor()); const u = klem((t - 1) / 12.5) * (cum.length - 1), i = Math.floor(u), f = zacht(u - i), a = cum[i], b = cum[Math.min(i + 1, cum.length - 1)], tot = {}; P.forEach(p => tot[p] = a[p] + (b[p] - a[p]) * f); const min = Math.min(...Object.values(tot)), hz = H * .44; F.decor(c, W, H, t * 420, hz, t);
         P.slice().sort((x, y) => tot[y] - tot[x]).forEach(p => fiets(p, W * .84 - Math.sqrt((tot[p] - min) / 800) * W * .74, hz + (H * .87 - hz) * (.3 + .7 * (bib(p) / P.length)), klem(W / 1000, .62, 1.35), t * 1.6, { geel:tot[p] === min }));
         eens("d" + i, () => { const l = P.slice().sort((x, y) => a[x] - a[y]); $("#md").textContent = `${Number(D.voor[i].datum.slice(8))} december · ${l[0]} in het geel, ${l[1]} op ${mm(a[l[1]] - a[l[0]])}`; A.tik(); }); } });
     /* opkomst */
-    s.push({ duur:P.length * 1.7 + .6, zet(){ laag.innerHTML = `<div class="mid" style="justify-content:flex-start;padding-top:5vh"><div id="ok"></div></div>`; A.zaal(.18); },
-      teken(t){ const l = L.rang(D.basis, D.zegesVoor, P).map(r => r.p).reverse(), i = Math.min(l.length - 1, Math.floor(t / 1.7)), p = l[i], hz = H * .5; F.decor(c, W, H, t * 160, hz, t); eens("o" + i, () => { $("#ok").innerHTML = `<p class="reus in" style="color:${kl(p)}">${esc(p)}</p><p class="zin op" style="margin-inline:auto">${esc(BIJ[p] || "")} · ${l.length - i}e, ${D.zegesVoor[p]} ${D.zegesVoor[p] === 1 ? "ritzege" : "ritzeges"}</p>`; A.hoorn(); }); fiets(p, W * (-.15 + (i === l.length - 1 ? .63 : 1.3) * zacht((t - i * 1.7) / 1.7)), H * .86, klem(W / 520, 1.5, 2.8), t * 1.5, { bel:false, juich:i === l.length - 1 }); } });
+    const op = L.rang(D.basis, D.zegesVoor, P).map(r => r.p).reverse(), van = [0]; op.forEach(p => van.push(van.at(-1) + Math.max(3, (A.len("op_" + p) || 3) + .35)));
+    s.push({ duur:van.at(-1), zet(){ laag.innerHTML = `<div class="mid" style="justify-content:flex-start;padding-top:5vh"><div id="ok"></div></div>`; A.zaal(.3); A.helikopter(.25); },
+      teken(t){ const i = klem(van.findLastIndex(x => t >= x), 0, op.length - 1), p = op[i], hz = H * .66, u = (t - van[i]) / (van[i + 1] - van[i]); F.decor(c, W, H, t * 160, hz, t);
+        eens("o" + i, () => { $("#ok").innerHTML = `${foto[p] ? `<div class="in">${portret(p, "op")}</div>` : ""}<p class="reus in" style="color:${kl(p)}">${esc(p)}</p><p class="zin op" style="margin-inline:auto">${esc(BIJ[p] || "")} · ${op.length - i}e, ${D.zegesVoor[p]} ${D.zegesVoor[p] === 1 ? "ritzege" : "ritzeges"}</p>`; A.stil(.05); A.zeg("op_" + p, 2); if(i % 2) A.koebellen(); else A.toeter(); if(i > 3) A.koor(p); });
+        fiets(p, W * (-.15 + (i === op.length - 1 ? .63 : 1.3) * (i === op.length - 1 ? zacht(u * 1.4) : .5 * u + .5 * zacht(u))), H * .9, klem(W / 620, 1.3, 2.2), t * 1.5, { bel:false, juich:i === op.length - 1 && u > .5, geel:i === op.length - 1 }); } });
     /* affiche */
     const wd = [M, C].map(p => L.optellen(D.voor, P, "Tango")[p]);
-    s.push({ duur:4.5, zet(){ laag.innerHTML = `<div class="mid"><div class="vs"><div class="l">${portret(M)}<p class="kop" style="color:${kl(M)}">${esc(M)}</p></div><p class="reus in geel" style="animation-delay:1.3s;font-size:clamp(44px,10vw,150px)">vs</p><div class="r">${portret(C)}<p class="kop" style="color:${kl(C)}">${esc(C)}</p></div></div>
+    s.push({ duur:9, zet(){ laag.innerHTML = `<div class="mid"><div class="vs"><div class="l">${portret(M)}<p class="kop" style="color:${kl(M)}">${esc(M)}</p></div><p class="reus in geel" style="animation-delay:1.3s;font-size:clamp(44px,10vw,150px)">vs</p><div class="r">${portret(C)}<p class="kop" style="color:${kl(C)}">${esc(C)}</p></div></div>
       <div class="tape op" style="animation-delay:2s"><b>${D.basis[M]} s</b><span>totaaltijd</span><b>${D.basis[C]} s</b><b>${D.zegesVoor[M]}</b><span>ritzeges</span><b>${D.zegesVoor[C]}</b><b>${wd[0]} s</b><span>op Tango</span><b>${wd[1]} s</b></div>
-      <p class="zin op geel" style="animation-delay:2.6s">${gatZin(D.basis)}. Bij gelijke tijd tellen de ritzeges.</p></div>`; A.zaal(.2); },
-      teken(t){ donker(); stralen(t); if(t > .5) eens("a", () => { A.boem(); schud(); }); if(t > 1.05) eens("b", () => { A.boem(); schud(); }); if(t > 1.5) eens("c", () => { flits(); A.hoorn(); vuurwerk(W * .25); vuurwerk(W * .75); }); } });
-    D.orde.forEach((g, k) => { s.push(race(g, k)); if(k < D.orde.length - 1) s.push(weg(g, k)); });
-    s.push(winnaar(), truien(), podium(), slot());
+      <p class="zin op geel" style="animation-delay:2.6s">${gatZin(D.basis)}. Bij gelijke tijd tellen de ritzeges.</p></div>`; A.zaal(.25); A.helikopter(0); },
+      teken(t){ donker(); stralen(t); if(t > .5) eens("a", () => { A.boem(); schud(); }); if(t > 1.05) eens("b", () => { A.boem(); schud(); }); if(t > 1.5) eens("c", () => { flits(); A.juich(); vuurwerk(W * .25); vuurwerk(W * .75); A.zeg(["vs1", Math.abs(gat0) === 2 ? "vs2" : "vs2x", Math.abs(gat0) === 2 ? "vs3" : "strijd2"], 2); }); } });
+    s.push(parijs());
+    D.orde.forEach((g, k) => { s.push(race(g, k)); const st = D.strijd[g.spel]; if(st && k < D.orde.length - 1) s.push(trui(g, st, k)); if(k < D.orde.length - 1) s.push(weg(g, k)); });
+    const lg = D.orde.at(-1), ls = D.strijd[lg.spel];
+    s.push(winnaar(), ...(ls ? [trui(lg, ls, D.orde.length - 1)] : []), truien(), podium(), slot());
     return s;
   }
   const stand = tot => { const r = L.rang(tot, D.zeges, P); return `<div class="stand">${r.map((x, i) => `<span style="--q:${kl(x.p)}">${i + 1} ${esc(x.p)} ${i ? "+" + mm(x.t - r[0].t) : mm(x.t)}</span>`).join("")}</div>`; };
 
-  /* één spel: de klok loopt, iedereen finisht op zijn eigen tijd. In het laatste spel loopt er een deadline. */
+  /* wat er per trui op het spel staat, bijv. "Giyo moet 17 seconden sneller zijn dan Jari" */
+  const truiNaam = g => TR[g][1].toLowerCase(), truiEis = (g, st) => { const j = st.jagers[0]; return `${j.p} moet ${sec(j.gat + 1)} sneller zijn dan ${st.leider}`; };
+  const n0 = (voor, n, max) => n <= max ? voor + n : voor + "veel";
+
+  /* Parijs in zicht: de Arc komt dichterbij, straaljagers eroverheen */
+  function parijs(){
+    return { duur:15, zet(){ laag.innerHTML = `<p class="zin op">De laatste etappe</p><h2 class="reus in" id="pz" style="font-size:clamp(50px,12vw,190px)">Parijs</h2>`; A.zaal(.3); A.helikopter(.7); A.zeg("parijs1", 2); },
+      teken(t){ const n = zacht(t / 12), hz = H * .52; PR.decor(c, W, H, t * 210, hz, t, -.25 + 1.15 * n, .56);
+        if(t > 2.6) eens("a", () => { A.zeg("parijs2", 2); A.juich(); });
+        if(t > 3.4) eens("b", () => { $("#pz").outerHTML = `<h2 class="kop in" id="pz">De Champs-Élysées<br>in zicht!</h2>`; A.boem(); schud(); });
+        if(t > 6) eens("s", () => A.straaljagers()); if(t > 7) PR.jagers(c, W, H * .3, (t - 7) / 5, klem(W / 900, .55, 1.5));
+        if(t > 7.6) eens("c", () => A.zeg("parijs3", 2)); if(t > 12.4) eens("d", () => { A.zeg("parijs4", 2); A.koebellen(); laag.insertAdjacentHTML("beforeend", `<p class="zin op geel">Nog ${D.orde.length} ronden. Nog ${D.orde.length} puzzels. Eén gele trui.</p>`); });
+        P.forEach((p, i) => fiets(p, W * (.16 + .13 * i) + Math.sin(t * .9 + i * 2) * W * .03, hz + (H - 84 - hz) * [.35, .8, .5, 1, .3, .7][i % 6], klem(W / 1000, .5, 1.2), t, { geel:p === kop(D.basis), bel:"achter" })); } };
+  }
+
+  /* één spel: de stopwatch loopt, iedereen finisht op zijn eigen tijd (het verloop komt uit FinaleLogica.verloop).
+     In het laatste spel loopt er na de eerste finish een deadline voor de tweede van het duel. */
   function race(g, k){
-    const slotspel = k === D.orde.length - 1, voor = D.na[k], T = g.eff, max = Math.max(...P.map(p => T[p])), eerst = T[M] <= T[C] ? M : C, tweede = eerst === M ? C : M, gelijk = T[M] === T[C];
-    const dl = L.deadline(voor, D.zeges, tweede, eerst, T[eerst]), INTRO = slotspel ? 6 : 3, open = slotspel && !gelijk && dl >= T[eerst];
-    const uit = {}, n1 = slotspel ? 9 : 0, n2 = open ? klem((Math.min(T[tweede], dl + 1) - T[eerst]) * 1.1, 3.5, 11) : 0, n2b = open ? Math.max(0, T[tweede] - dl - 1) * .12 : 0, na = slotspel ? 2.5 : 0;
-    /* showtijd → stopwatch */
-    const klok = t => { t -= INTRO; if(t <= 0) return 0; if(!slotspel) return Math.min(max, max * t / 8.5); if(t < n1) return T[eerst] * t / n1; t -= n1;
-      if(open){ const q = Math.min(T[tweede], dl + 1); if(t < n2) return T[eerst] + (q - T[eerst]) * t / n2; t -= n2; if(t < n2b) return q + (T[tweede] - q) * t / n2b; t -= n2b; return T[tweede] + Math.max(0, max - T[tweede]) * klem(t / na); }
-      return T[eerst] + (max - T[eerst]) * klem(t / 3.5); };
-    const duur = INTRO + (slotspel ? n1 + (open ? n2 + n2b : 3.5) + na : 8.5) + .8, [tk] = TR[g.spel], nodig = (() => { const l = kop(voor) || M, a = l === M ? C : M; return `${a} moet ${sec(L.deadline(voor, D.zeges, l, a, 100) - 100 + 1)} sneller zijn dan ${l}`; })();
-    return { duur, zet(){ P.forEach(p => delete uit[p]); laag.innerHTML = `<div class="mid" id="intro"><p class="zin op">${slotspel ? "Het allerlaatste spel van de Tour" : `Spel ${k + 1} van ${D.orde.length}`}</p><h2 class="reus in" style="color:${tk}">${esc(g.spel)}</h2><p class="${slotspel ? "kop geel" : "zin"} op" style="animation-delay:.8s">${esc(slotspel ? nodig : gatZin(voor))}</p></div><div id="kopje" hidden class="renk"><div><h2 class="kop" style="color:${tk}">${esc(g.spel)}</h2><p class="zin" id="rz" style="margin-top:4px">&nbsp;</p><div id="in" class="stand los"></div></div><p class="klok" id="kl">0</p></div>`; A.boem(); A.zaal(slotspel ? .02 : .14); if(slotspel) A.roffel(5.5); },
-      teken(t, dt){ const T0 = klok(t), hz = H * .36, xF = W * .82; if(t < INTRO){ donker(); if(!slotspel) stralen(t); else { const h = Math.floor(t / .95); eens("h" + h, () => A.hart()); } return; }
-        eens("start", () => { $("#intro").hidden = true; $("#kopje").hidden = false; $("#rz").innerHTML = "En ze zijn weg!"; A.hoorn(); A.zeg(slotspel ? `Het laatste spel: ${g.spel}! En ze zijn weg!` : `${g.spel}! En ze zijn weg!`); A.zaal(slotspel ? .1 : .22); if(slotspel) schud(); });
-        F.decor(c, W, H, RUSTIG ? 0 : t * 300, hz, t); finishlijn(xF + 24, hz + 4, H);
-        const rest = P.filter(p => p !== M && p !== C);
-        /* vaste banen, zodat de volgorde niets verraadt */
-        const vast = [...rest, C, M];
-        vast.forEach((p, i) => { const duo = p === M || p === C, u = klem(T0 / T[p]), a = Math.sin(bib(p) * 2.4 + k) * .55, f = u + a * Math.sin(6.283 * u) / 6.283, s = duo ? klem(W / 720, .78, 1.75) : klem(W / 1250, .55, 1.02), y = hz + (H - 74 - hz) * [.17, .31, .45, .59, .79, 1][i + 6 - vast.length], binnen = T0 >= T[p];
-          if(binnen) uit[p] = (uit[p] || 0) + dt;
-          const x = W * .13 + (xF - W * .13) * f + (duo ? 0 : (uit[p] || 0) * W * .3);
-          if(binnen) eens("f" + p, () => { A.bel(); $("#in").insertAdjacentHTML("beforeend", `<span class="in" style="--q:${kl(p)}">${esc(p)} ${T[p]}${g.raw[p] == null ? " straf" : ""}</span>`); if(duo){ schud(); vuurwerk(xF, y - 60); } });
-          fiets(p, x, y, s, binnen ? 0 : t, { geel:p === kop(voor), tekst:binnen ? `${p.toUpperCase()}  ${T[p]}` : p.toUpperCase(), juich:binnen && duo, bel:"achter" }); });
+    const N = D.orde.length, slotspel = k === N - 1, voor = D.na[k], T = g.eff, st = D.strijd[g.spel], geel = kop(voor), INTRO = slotspel ? 11 : st ? 7.5 : 5, [tk] = TR[g.spel], nabij = .3 + .6 * k / Math.max(1, N - 1);
+    const lijn = L.deadline(voor, D.zeges, T[M] <= T[C] ? C : M, T[M] <= T[C] ? M : C, Math.min(T[M], T[C])), R = L.verloop(T, P, [M, C], { zaad:SLOT + g.spel + (PROEF ? D.dag.map(x => x.t).join() : ""), aanloop:slotspel ? 13 : 10, grens:slotspel ? lijn : null });
+    const { eerst, tweede, open } = R, dl = lijn, gelijk = T[M] === T[C], l = geel || M, jager = l === M ? C : M, nodig = L.deadline(voor, D.zeges, l, jager, 1000) - 1000 + 1, duur = INTRO + R.duur + 1.6;
+    const vroegst = Math.min(...P.map(p => T[p])), allen = Math.max(...P.map(p => R.S[p])); let koploper = null, sinds = 0, vtel = 0, vers = -9, stilte = 0;
+    const chips = st ? [{ p:st.leider, gat:0 }, ...st.jagers] : [];
+    return { duur, zet(){ koploper = null; sinds = 0; vtel = 0; vers = -9; stilte = 0;
+        laag.innerHTML = `<div class="mid" id="intro"><p class="zin op">${slotspel ? "De laatste ronde. De laatste puzzel van het jaar." : `Nog ${N - k} ronden · spel ${k + 1} van ${N}`}</p><h2 class="reus in" style="color:${tk}">${esc(g.spel)}</h2><p class="${slotspel ? "kop geel" : "zin"} op" style="animation-delay:${slotspel ? 6.4 : .8}s">${esc(slotspel ? `${jager} moet ${sec(nodig)} sneller zijn dan ${l}` : gatZin(voor))}</p>
+          ${st ? `<div class="inzet op" style="animation-delay:${slotspel ? 8 : 2.6}s">${shirt(g.spel)}<div><b>Ook op het spel: de ${truiNaam(g.spel)}</b><p>${chips.map(x => `<span style="--q:${kl(x.p)}">${esc(x.p)} ${x.gat ? "+" + x.gat : st.stand[x.p] + " s"}</span>`).join("")}</p><small>${esc(truiEis(g.spel, st))}</small></div></div>` : ""}</div>
+          <div id="kopje" hidden class="renk"><div><h2 class="kop" style="color:${tk}">${esc(g.spel)}</h2><p class="zin" id="rz" style="margin-top:4px">&nbsp;</p>${st ? `<p class="tz" id="tz">${shirt(g.spel)}<span>${esc(truiEis(g.spel, st))}</span></p>` : ""}<div id="in" class="stand los"></div></div><p class="klok" id="kl">0</p></div>`;
+        A.boem(); A.helikopter(slotspel ? 0 : .3); A.zaal(slotspel ? .03 : .2);
+        if(slotspel){ A.zeg(["slot1", "slot2", n0(`moet_${jager}_`, nodig, 15)], 2); } else { A.rondebel(3); A.zeg(["spel_" + g.spel, ...(st ? ["trui_nog"] : [])], 2); } },
+      teken(t, dt){ const hz = H * (W < 640 ? .4 : .38);
+        if(t < INTRO){ PR.decor(c, W, H, t * 60, H * .62, t, nabij, .5); c.fillStyle = "rgba(7,8,14,.72)"; c.fillRect(0, 0, W, H); if(slotspel){ const h = Math.floor(t / .95); eens("h" + h, () => A.hart()); if(t > INTRO - 3) eens("rf", () => { A.roffel(3); A.rondebel(7); }); } return; }
+        const r = t - INTRO, T0 = R.klok(r), xF = W * .84;
+        eens("start", () => { $("#intro").hidden = true; $("#kopje").hidden = false; $("#rz").innerHTML = "En ze zijn weg!"; A.toeter(); A.ratel(); A.zeg(A.wissel("weg", 3), 2); A.zaal(.42); A.helikopter(.55); if(slotspel){ schud(); flits(); A.juich(.7); } });
+        PR.decor(c, W, H, RUSTIG ? 0 : t * 330, hz, t, nabij);
+        /* sfeer onderweg */
+        if(r > 2.4) eens("s1", () => [A.koebellen, A.motor, A.allez, A.karavaan, A.koebellen][k % 5]()); if(r > 5) eens("s2", () => [A.motor, A.allez, A.toeter, A.koebellen, A.allez][k % 5]()); if(r > 7.4) eens("s3", () => A.koor(geel || M));
+        if(slotspel){ const u = (r - 4.4) / 3.2; if(u > 0 && u < 1) PR.vod(c, W * (1.1 - 1.7 * u), hz, H, W); if(u > .1) eens("vod", () => { A.zeg("vod", 2); A.toeter(); }); }
+        /* de finish komt pas vlak voor de eerste sprint in beeld */
+        const fx = xF + 24 + W * .4 * (1 - zacht((r - R.sprintStart + 1.3) / 1.5)); if(fx < W + 30){ finishlijn(fx, hz + 4, H); c.fillStyle = "#FFD300"; c.fillRect(fx - 4, hz - 46, 38, 50); c.fillStyle = "#0B0C10"; c.font = '900 15px "Barlow Condensed",sans-serif'; c.textAlign = "center"; c.fillText("FINISH", fx + 15, hz - 16); c.textAlign = "start"; }
+        const vast = [...P.filter(p => p !== M && p !== C), C, M];
+        vast.forEach((p, i) => { const duo = p === M || p === C, s = duo ? klem(W / 760, .74, 1.65) : klem(W / 1300, .52, .98), y = hz + (H - 74 - hz) * [.17, .31, .45, .59, .79, 1][i + 6 - vast.length], binnen = r >= R.S[p];
+          const x = W * .06 + (xF - W * .06) * R.plek(p, r) + (!binnen ? 0 : !duo ? (r - R.S[p]) * W * .3 : p === eerst && !gelijk ? W * .085 * zacht((r - R.S[p]) / 1.2) : 0);
+          if(binnen) eens("f" + p, () => { A.bel(); $("#in").insertAdjacentHTML("beforeend", `<span class="in" style="--q:${kl(p)}">${esc(p)} ${T[p]}${g.raw[p] == null ? " straf" : ""}</span>`); if(duo){ schud(); vuurwerk(xF, y - 60); A.juich(.8); }
+            if(p === eerst) A.zeg(T[p] === vroegst && !slotspel ? "eerste_" + p : "over_" + p, 3); else if(!duo && T[p] === vroegst && T[p] < T[eerst]) A.zeg("eerste_" + p, 2); });
+          fiets(p, x, y, s, binnen ? 0 : t * (r > R.duelSprint && duo ? 1.7 : 1), { geel:p === geel, tekst:binnen ? `${p.toUpperCase()}  ${T[p]}` : p.toUpperCase(), juich:binnen && duo, bel:"achter" }); });
+        /* wie rijdt er op kop van het duel? De commentator roept wat je ziet. */
+        if(r > 1.2 && r < R.duelSprint - .5){ const d = R.duel(r);
+          if(Math.abs(d) > .022 && (d > 0 ? M : C) !== koploper){ koploper = d > 0 ? M : C; vers = r; if(r - sinds > 1.1){ sinds = r; vtel++; $("#rz").innerHTML = `<span style="color:${kl(koploper)}">${esc(koploper)}</span> ${["op kop!", "gaat erop en erover!", "neemt over!", "valt aan!"][vtel % 4]}`; } }
+          stilte = A.bezig() ? 0 : stilte + dt;
+          if(koploper && stilte > .12){ if(r - vers < .9){ A.zeg(A.wissel(`aanval_${koploper}_`, 8)); vers = -9; stilte = 0; } else if(stilte > .55){ A.zeg(A.wissel("strijd", 12)); stilte = 0; } } }
+        if(r > R.duelSprint - .1 && r < R.S[eerst]) eens("spr", () => { A.zeg(A.wissel("sprint", 3), 2); A.zaal(.6, .5); $("#rz").innerHTML = `<b class="geel">De sprint tussen ${esc(M)} en ${esc(C)}!</b>`; });
         const toonT = Math.floor(T0 + 1e-6); $("#kl").textContent = toonT; eens("s" + toonT, () => A.tik());
-        if(T0 >= T[eerst]){ const zin = $("#rz");
-          if(open){ eens("dl", () => { A.zaal(.03); A.zeg(`${eerst} is binnen! ${tweede} moet uiterlijk op ${dl} finishen!`); zin.innerHTML = `<b>${esc(eerst)} is binnen in ${T[eerst]}!</b> <span class="geel">${esc(tweede)} moet uiterlijk op ${dl} binnen zijn.</span>`; });
-            if(T0 < T[tweede]){ const h = Math.floor(t / .62); eens("hh" + h, () => A.hart()); $("#kl").style.color = T0 > dl - 1.5 ? "#FF5964" : "var(--geel)"; if(T0 > dl + .999) eens("te laat", () => { zin.innerHTML = `<b class="geel">De tijd is om!</b>`; A.boem(); flits(); schud(); }); }
-            else eens("klaar", () => { A.zeg(T[tweede] <= dl ? "Op tijd! Op tijd!" : "Te laat! Het is voorbij!"); zin.innerHTML = `<b class="geel">${esc(tweede)}: ${T[tweede]}. ${T[tweede] <= dl ? "Op tijd!" : "Te laat!"}</b>`; A.juich(); A.zaal(.3); flits(); }); }
-          else if(T0 >= T[tweede]) eens("uit", () => { const d = T[tweede] - T[eerst]; zin.innerHTML = `<b>${gelijk ? `${esc(M)} en ${esc(C)}: allebei ${T[M]}!` : `${esc(eerst)} pakt ${sec(d)} op ${esc(tweede)}`}</b>`; A.juich(); });
-          else if(!gelijk) eens("een", () => { zin.innerHTML = `<b>${esc(eerst)} is binnen in ${T[eerst]}!</b>`; }); }
+        if(st) truiRegel(g, st, T0);
+        if(r >= R.S[eerst]){ const zin = $("#rz"), wieT = `<b>${esc(eerst)} is binnen in ${T[eerst]}!</b>`;
+          if(open){ eens("dl", () => { A.zaal(.06); A.helikopter(0); A.zeg(["jacht_" + tweede, ...(A.heeft("n" + dl) ? ["n" + dl] : [])], 3); zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} moet uiterlijk op ${dl} binnen zijn.</span>`; });
+            if(r < R.S[tweede]){ const h = Math.floor(t / .62), rest = Math.ceil(dl + 1 - T0); eens("hh" + h, () => A.hart()); $("#kl").style.color = rest < 3 ? "#FF5964" : "var(--geel)"; if(rest > 0 && rest < 6 && !A.bezig()) eens("af" + rest, () => A.zeg("af" + rest, 3)); if(T0 > dl + .999) eens("te laat", () => { zin.innerHTML = `<b class="geel">De tijd is om!</b>`; A.boem(); A.oh(); A.stil(.05); A.zeg("om", 3); flits(); schud(); }); }
+            else eens("klaar", () => { const ok = T[tweede] <= dl; A.stil(.05); A.zeg((ok ? "optijd_" : "telaat_") + tweede, 3); zin.innerHTML = `<b class="geel">${esc(tweede)}: ${T[tweede]}. ${ok ? "Op tijd!" : "Te laat!"}</b>`; A.juich(); A.zaal(.6); flits(); schud(); confetti(120); }); }
+          else if(r >= R.S[tweede]) eens("uit", () => { const d = T[tweede] - T[eerst]; zin.innerHTML = `<b>${gelijk ? `${esc(M)} en ${esc(C)}: allebei ${T[M]}!` : `${esc(eerst)} pakt ${sec(d)} op ${esc(tweede)}`}</b>`; if(gelijk) A.stil(.05); A.zeg(gelijk ? "samen" : n0(`pakt_${eerst}_`, d, 15), 3); A.juich(.6); });
+          else if(!gelijk) eens("een", () => { if(slotspel){ zin.innerHTML = `${wieT} <span class="geel">${esc(tweede)} kan het niet meer halen!</span>`; A.zeg("beslist_" + tweede, 3); A.juich(); flits(); confetti(160); } else zin.innerHTML = `${wieT} Waar blijft ${esc(tweede)}?`; }); }
+        if(r >= allen) eens("rust", () => { A.zaal(.25); A.helikopter(.2); });
       } };
+  }
+  /* de truienstrijd tijdens de race: zodra één van de twee binnen is, weet je waar de ander op moet mikken */
+  function truiRegel(g, st, T0){
+    const T = g.eff, l = st.leider, j = st.jagers[0].p, gat = st.jagers[0].gat, li = T0 >= T[l], ji = T0 >= T[j]; if(!li && !ji) return;
+    const fase = li && ji ? "z" : li ? "l" : "j"; eens("tr" + fase, () => { const v = gat + T[j] - T[l]; let s;
+      if(fase === "z") s = v > 0 ? `${l} blijft ${sec(v)} voor op ${j}!` : v < 0 ? `${j} gaat er met ${sec(-v)} overheen!` : `${l} en ${j} staan precies gelijk!`;
+      else if(fase === "j") s = `${j} op ${T[j]}. ${l} houdt de trui met ${T[j] + gat - 1} of sneller.`;
+      else s = `${l} op ${T[l]}. ${j} kan niet meer.`; const e = $("#tz span"); if(e){ e.textContent = s; klas($("#tz"), "op"); if(fase === "z" && v <= 0) A.oh(); } });
+  }
+  /* de eindstand van een trui die nog spannend was */
+  function trui(g, st, k){
+    const wie = [st.leider, ...st.jagers.map(x => x.p)], na = D.trui[g.spel], win = best(na), t1 = Object.fromEntries(na.map(x => [x.p, x.t])), houdt = win.length === 1 && win[0] === st.leider, rij = [...wie, ...win.filter(p => !wie.includes(p))];
+    const uitslag = win.length > 1 ? `${namen(win)} delen de ${truiNaam(g.spel)}!` : `${win[0]} ${houdt ? "houdt" : "pakt"} de ${truiNaam(g.spel)} met ${sec(na[1].t - na[0].t)} voorsprong op ${na[1].p}.`;
+    return { duur:8.5, zet(){ laag.innerHTML = `<div class="tkop"><span class="in">${shirt(g.spel)}</span><div><p class="zin" style="margin:0">Beslist na ${esc(g.spel)}</p><h2 class="kop">De ${esc(truiNaam(g.spel))}</h2><p class="zin" id="tu">Van wie is hij?</p></div></div>`; A.zaal(.15); A.roffel(4.2); A.helikopter(0); A.zeg("trui_" + g.spel, 2, 1.9); },
+      teken(t){ const f = zacht((t - .8) / 3.2), hz = H * .46, tot = {}; rij.forEach(p => tot[p] = st.stand[p] + (t1[p] - st.stand[p]) * f); const min = Math.min(...Object.values(tot)), sp = Math.max(6, ...rij.map(p => Math.max(t1[p] - na[0].t, st.stand[p] - st.stand[st.leider])));
+        PR.decor(c, W, H, t * 240, hz, t, .3 + .6 * k / Math.max(1, D.orde.length - 1), .7); const open = t > 4.4;
+        rij.forEach((p, i) => { const s = klem(W / 640, .85, 1.8), x = W * .8 - (tot[p] - min) / sp * W * .58, y = hz + (H - 80 - hz) * (.55 + .45 * i / Math.max(1, rij.length - 1)); fiets(p, x, y, s, t, { tekst:`${p.toUpperCase()}  ${Math.round(tot[p])}`, juich:open && win.includes(p), kleed:open ? win.includes(p) && g.spel : p === st.leider && g.spel, bel:"achter" }); });
+        if(open) eens("u", () => { $("#tu").innerHTML = `<b class="geel">${esc(uitslag)}</b>`; A.stil(.05); A.zeg([...win.map(p => "naam_" + p), win.length > 1 ? "trui_deel" : houdt ? "trui_houdt" : "trui_pakt"], 3); A.juich(); A.boem(); flits(); schud(); confetti(150); vuurwerk(W * .3); vuurwerk(W * .7); }); } };
   }
   /* de weg: hoe ver liggen Matta en Corne nu uit elkaar? */
   function weg(g, k){
-    const a = L.voorsprong(D.na[k], M, C), b = L.voorsprong(D.na[k + 1], M, C), wissel = kop(D.na[k]) !== kop(D.na[k + 1]), px = () => Math.min(W * .62 / Math.max(Math.abs(a), Math.abs(b), 4), W * .06);
-    const tr = best(D.trui[g.spel]), nt = D.trui[g.spel].find(x => !tr.includes(x.p)), dagw = Math.min(...P.map(p => g.eff[p]));
-    return { duur:6.2, zet(){ laag.innerHTML = `<p class="zin" style="margin:0">Na ${esc(g.spel)} · virtueel klassement</p><h2 class="kop" id="gt"></h2><p class="zin" id="wz">&nbsp;</p>${stand(D.na[k])}`; A.zaal(.12); },
-      teken(t){ const f = zacht((t - 1.2) / 2.8), v = a + (b - a) * f, hz = H * .42, q = px(); F.decor(c, W, H, t * 260, hz, t);
+    const a = L.voorsprong(D.na[k], M, C), b = L.voorsprong(D.na[k + 1], M, C), nk = kop(D.na[k + 1]), wissel = kop(D.na[k]) !== nk, px = () => Math.min(W * .62 / Math.max(Math.abs(a), Math.abs(b), 4), W * .06);
+    const tr = best(D.trui[g.spel]), nt = D.trui[g.spel].find(x => !tr.includes(x.p)), dagw = Math.min(...P.map(p => g.eff[p])), over = D.orde.length - k - 1;
+    return { duur:8, zet(){ laag.innerHTML = `<p class="zin" style="margin:0">Na ${esc(g.spel)} · virtueel klassement · nog ${over} ${over === 1 ? "ronde" : "ronden"}</p><h2 class="kop" id="gt"></h2><p class="zin" id="wz">&nbsp;</p>${stand(D.na[k])}`; A.zaal(.2); A.helikopter(.6); },
+      teken(t){ const f = zacht((t - 1) / 2.8), v = a + (b - a) * f, hz = H * .44, q = px(); PR.decor(c, W, H, t * 260, hz, t, .3 + .6 * k / Math.max(1, D.orde.length - 1), .8);
         /* meetlint in seconden */
         const xm = W * .5 + v * q / 2, xc = W * .5 - v * q / 2, y = H - (W < 640 ? 196 : 118), st = [1, 2, 5, 10, 20, 50].find(z => z * q > 46) || 50, ach = Math.min(xm, xc);
         c.fillStyle = "#FFD300"; c.fillRect(ach, hz + 14, Math.abs(xm - xc), 6); c.font = `800 ${klem(W / 60, 14, 22)}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; for(let i = 0; i * st <= Math.abs(v) + .01; i++){ c.fillRect(ach + i * st * q - 1.5, hz + 8, 3, 18); if(i) c.fillText(i * st + " s", ach + i * st * q, hz + 44); } c.textAlign = "start";
-        const s = klem(W / 620, .85, 1.95); fiets(C, xc - 15 * s, y - 34 * s, s * .94, t, { geel:v < 0 }); fiets(M, xm - 15 * s, y + 14, s, t, { geel:v > 0 });
-        const n = Math.round(Math.abs(v)); eens("g" + Math.round(v), () => { $("#gt").innerHTML = n ? `<span style="color:${kl(v > 0 ? M : C)}">${esc(v > 0 ? M : C)}</span> +${mm(n)}` : "Gelijk!"; if(t > 1.2) A.tik(); });
-        if(t > 4) eens("uitslag", () => { const nk = kop(D.na[k + 1]); A.zeg(wissel && nk ? `Wissel aan kop! ${nk} rijdt in het geel!` : `${gatZin(D.na[k + 1])}.`); if(wissel){ A.sirene(); schud(); flits(); A.juich(); } $("#wz").innerHTML = `${wissel ? `<b class="geel">Wissel! ${esc(kop(D.na[k + 1]) || "Niemand")} rijdt virtueel in het geel. </b>` : ""}${esc(namen(P.filter(p => g.eff[p] === dagw)))} ${P.filter(p => g.eff[p] === dagw).length > 1 ? "waren" : "was"} het snelst in ${dagw}.<br>${TR[g.spel][1]}: <b>${esc(namen(tr))}</b>${nt ? `, met ${sec(nt.t - D.trui[g.spel][0].t)} voorsprong op ${esc(nt.p)}` : ""}.`; laag.querySelector(".stand").outerHTML = stand(D.na[k + 1]); }); } };
+        const s = klem(W / 660, .8, 1.8); fiets(C, xc - 15 * s, y - 34 * s, s * .94, t, { geel:v < 0, bel:"achter" }); fiets(M, xm - 15 * s, y + 14, s, t, { geel:v > 0, bel:"achter" });
+        const n = Math.round(Math.abs(v)); eens("g" + Math.round(v), () => { $("#gt").innerHTML = n ? `<span style="color:${kl(v > 0 ? M : C)}">${esc(v > 0 ? M : C)}</span> +${mm(n)}` : "Gelijk!"; if(t > 1) A.tik(); });
+        if(t > 3.9) eens("uitslag", () => { const d = Math.abs(b); A.zeg([wissel && nk ? A.wissel(`wissel_${nk}_`, 2) : nk ? n0(`kop_${nk}_`, d, 20) : "kop_gelijk", ...(wissel || d < 3 ? [A.wissel("nakijk", 3)] : [])], 2);
+          if(wissel){ A.sirene(); schud(); flits(); A.juich(); } else A.toeter();
+          $("#wz").innerHTML = `${wissel ? `<b class="geel">Wissel! ${esc(nk || "Niemand")} rijdt virtueel in het geel. </b>` : ""}${esc(namen(P.filter(p => g.eff[p] === dagw)))} ${P.filter(p => g.eff[p] === dagw).length > 1 ? "waren" : "was"} het snelst in ${dagw}.${D.strijd[g.spel] ? "" : `<br>${TR[g.spel][1]}: <b>${esc(namen(tr))}</b>${nt ? `, met ${sec(nt.t - D.trui[g.spel][0].t)} voorsprong op ${esc(nt.p)}` : ""}.`}`; laag.querySelector(".stand").outerHTML = stand(D.na[k + 1]); }); } };
   }
   function winnaar(){
     const w = D.rang.filter(r => r.pos === 1).map(r => r.p), tweede = D.rang.find(r => r.pos > 1), v = tweede ? tweede.t - D.rang[0].t : 0;
-    return { duur:8, zet(){ laag.innerHTML = ""; A.zaal(0, .2); A.roffel(2.6); }, teken(t, dt){ if(t < 2.8){ c.fillStyle = "#000"; c.fillRect(0, 0, W, H); eens("stil", () => { laag.innerHTML = `<div class="mid"><p class="kop op">De winnaar van de Tour van december is</p></div>`; }); return; }
-      eens("boem", () => { A.zeg(`${namen(w)}! ${namen(w)} wint de Tour van december!`, 1.4); flits(); schud(); A.boem(); A.fanfare(); A.juich(); A.zaal(.35); confetti(400); for(let i = 0; i < 5; i++) vuurwerk();
+    const STIL = Math.max(4.4, A.len("win0") + .5), w0 = w[0], over2 = !w[1] && tweede && tweede.p === (w0 === M ? C : w0 === C ? M : null), basisGat = L.voorsprong(D.basis, M, C) === 2;
+    const roep = w.length > 1 ? ["samenwin", ...w.map(p => "naam_" + p)] : ["win_" + w0, v === 1 && over2 ? "win3_1" : v === 0 ? "win3_0" : "win3_n", (w0 === M || w0 === C) && basisGat && over2 ? "win2_" + w0 : "win2_x"];
+    return { duur:STIL + 7, zet(){ laag.innerHTML = ""; A.zaal(0, .2); A.helikopter(0); A.stil(.05); A.roffel(STIL - .2); A.zeg("win0", 3, .2); }, teken(t, dt){ if(t < STIL){ c.fillStyle = "#000"; c.fillRect(0, 0, W, H); eens("h" + Math.floor(t / .95), () => A.hart()); eens("stil", () => { laag.innerHTML = `<div class="mid"><p class="kop op">De winnaar van de Tour van december is</p></div>`; }); return; }
+      if(t > STIL + 11) eens("fr", () => A.zeg(["win4", ...w.map(p => "vainqueur_" + p)], 3)); if(t > STIL + 4) eens("k", () => A.koor(w0)); if(t > STIL + 9) eens("k2", () => A.straaljagers());
+      eens("boem", () => { A.stil(.02); A.zeg(roep, 3); flits(); schud(); A.boem(); A.fanfare(); A.juich(1.2); A.zaal(.6); confetti(400); for(let i = 0; i < 5; i++) vuurwerk();
         laag.innerHTML = `<div class="mid"><div class="in" style="display:flex;gap:16px">${w.map(p => portret(p)).join("")}</div><p class="reus in geel" style="animation-delay:.15s">${w.map(esc).join(" & ")}</p><p class="zin op" style="animation-delay:.8s">${w.length > 1 ? "Gedeelde winst! Alles is gelijk, tot en met de ritzeges." : v ? `Wint na ${D.dagen.length} etappes met ${v < 60 ? sec(v) : mm(v)} voorsprong op ${esc(tweede.p)}.` : `Precies gelijk met ${esc(tweede.p)} na ${mm(D.rang[0].t)}. De ritzeges beslissen: ${D.zeges[w[0]]} tegen ${D.zeges[tweede.p]}.`}</p></div>`; });
-      donker(); stralen(t); lasers(t); if(Math.floor(t * 1.6) % 2) eens("v" + Math.floor(t * 1.6), () => vuurwerk()); if(!RUSTIG && Math.random() < dt * 40) confetti(2); } };
+      PR.decor(c, W, H, 0, H * .84, t, .75, .5); c.fillStyle = "rgba(7,8,14,.5)"; c.fillRect(0, 0, W, H); stralen(t); lasers(t); if(t > STIL + 9.6) PR.jagers(c, W, H * .22, (t - STIL - 9.6) / 5, klem(W / 900, .55, 1.5)); if(Math.floor(t * 1.6) % 2) eens("v" + Math.floor(t * 1.6), () => vuurwerk()); if(!RUSTIG && Math.random() < dt * 40) confetti(2); } };
   }
   const SH = "M10 4 L13 3 Q16 7 19 3 L22 4 L30 10 L26 15 L23 13 L23 29 L9 29 L9 13 L6 15 L2 10 Z";
   const shirt = g => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${SH}" fill="${TR[g][0]}"/>${g === "Queens" ? [[12,10],[20,10],[16,17],[12,23],[20,23]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#D7263D"/>`).join("") : ""}</svg>`;
+  const teken = x => `<svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="26" text-anchor="middle" font-size="28" font-weight="900" font-family="Barlow Condensed" fill="#F2F3F5">${x}</text></svg>`;
   function truien(){
     const v = L.SPELLEN.map(g => [shirt(g), TR[g][1] + " · " + g, namen(best(D.trui[g])), D.trui[g][0].t + " s"]), z = Math.max(...P.map(p => D.zeges[p])), l = D.rang.at(-1), wie4 = D.rang[3], wie5 = D.rang[4];
-    v.push([shirt("Geel"), "Dagzege laatste etappe", namen(best(D.dag)), mm(D.dag[0].t)], [shirt("Geel"), "Meeste ritzeges", namen(P.filter(p => D.zeges[p] === z)), z + " keer"]);
-    if(wie5) v.push([`<svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="25" text-anchor="middle" font-size="27" font-weight="900" font-family="Barlow Condensed" fill="#F2F3F5">4</text></svg>`, "Plek vier", wie4.p, wie5.t - wie4.t ? `${sec(wie5.t - wie4.t)} voor ${wie5.p}` : `gelijk met ${wie5.p}`]);
+    v.push([teken("1"), "Dagzege laatste etappe", namen(best(D.dag)), mm(D.dag[0].t)], [teken("★"), "Meeste ritzeges", namen(P.filter(p => D.zeges[p] === z)), z + " keer"]);
+    if(wie5) v.push([teken("4"), "Plek vier", wie4.p, wie5.t - wie4.t ? `${sec(wie5.t - wie4.t)} voor ${wie5.p}` : `gelijk met ${wie5.p}`]);
     v.push([`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5Q16 1 20 5" fill="none" stroke="#A3A9B3" stroke-width="1.6"/><rect x="10" y="6" width="12" height="3" fill="#A3A9B3"/><rect x="11" y="9" width="10" height="15" rx="2" fill="#D7263D"/><rect x="10" y="24" width="12" height="3" fill="#A3A9B3"/></svg>`, "Rode lantaarn", l.p, "+" + mm(l.t - D.rang[0].t)]);
-    return { duur:v.length * .7 + .5, zet(){ laag.innerHTML = `<div class="mid"><h2 class="kop">De truien</h2><div class="truien">${v.map((x, i) => `<div class="op" style="animation-delay:${i * .7}s">${x[0]}<small>${esc(x[1])}</small><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>`).join("")}</div></div>`; A.zaal(.15); }, teken(t){ donker(); const i = Math.min(v.length - 1, Math.floor(t / .7)); eens("i" + i, () => { A.bel(); if(i === v.length - 1) A.hoorn(); }); } };
+    return { duur:v.length * .7 + .5, zet(){ laag.innerHTML = `<div class="mid tr"><h2 class="kop">De truien</h2><div class="truien">${v.map((x, i) => `<div class="op" style="animation-delay:${i * .7}s"><div class="tf">${x[0]}${foto[x[2]] ? portret(x[2], "mini") : ""}</div><small>${esc(x[1])}</small><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>`).join("")}</div></div>`; A.zaal(.2); A.helikopter(0); A.stil(); A.zeg("truien", 2); }, teken(t){ donker(); const i = Math.min(v.length - 1, Math.floor(t / .7)); eens("i" + i, () => { A.bel(); if(i === v.length - 1){ A.toeter(); A.zeg("lantaarn", 2); } }); } };
   }
   function podium(){
     const top = D.rang.slice(0, 3), KR = ["Meer rook!","Nog meer rook!","NOG MEER ROOK!","Dit kan rokeriger!","MEER! ROOK!","Bel de brandweer maar vast!"]; let n = 0;
-    return { duur:4, zet(){ laag.innerHTML = `<h2 class="kop" style="text-align:center">Het podium</h2><div class="kn" style="margin-top:12px"><button class="groot" id="rk" type="button">Meer rook!</button></div>`; $("#rk").onclick = () => { n++; pluim(RUSTIG ? 6 : 14 + n * 7); A.knal(); if(n > 2) schud(); if(n > 3) vuurwerk(); $("#rk").textContent = `${KR[n % KR.length]} ×${n}`; }; n = 0; A.fanfare(); A.zaal(.3); confetti(240); },
+    return { duur:4, zet(){ laag.innerHTML = `<h2 class="kop" style="text-align:center">Het podium</h2><div class="kn" style="margin-top:12px"><button class="groot" id="rk" type="button">Meer rook!</button></div>`; $("#rk").onclick = () => { n++; pluim(RUSTIG ? 6 : 14 + n * 7); A.knal(); if(n === 1 || n === 3 || n === 6) A.zeg("rook" + (n + 1 >> 1 > 2 ? 3 : n + 1 >> 1), 2); if(n > 2) schud(); if(n > 3) vuurwerk(); $("#rk").textContent = `${KR[n % KR.length]} ×${n}`; }; n = 0; A.fanfare(); A.zaal(.5); A.stil(); A.zeg("podium", 2); confetti(240); },
       teken(t, dt){ donker(); stralen(t); lasers(t); const b = Math.min(W * .28, 280), h = H * .2, s = klem(W / 620, .8, 1.9); [[1, -1, .72], [2, 1, .5], [0, 0, 1]].forEach(([i, z, f]) => { const r = top[i]; if(!r) return; const q = zacht(t * 1.2 - (2 - i) * .4), x = W / 2 + z * b * 1.04, y = H - 70 - h * f * q; c.fillStyle = i ? "#2C323D" : "#FFD300"; c.fillRect(x - b / 2, y, b, H - y); c.fillStyle = i ? "#F2F3F5" : "#0B0C10"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `900 italic ${h * .42}px "Barlow Condensed",sans-serif`; c.fillText(r.pos, x, y + h * .4); c.textAlign = "start"; if(q > .9) fiets(r.p, x - 8 * s, y, s * (i ? .85 : 1), 0, { geel:r.pos === 1, juich:true }); });
         if(!RUSTIG && Math.random() < dt * 25) confetti(2); if(Math.floor(t / 1.8) % 2) eens("w" + Math.floor(t / 1.8), () => vuurwerk()); if(Math.random() < dt * 3) pluim(1); } };
   }
   function slot(){
     return { duur:1, zet(){ if(!PROEF) try{ localStorage.setItem("tdl-finale-gezien", SLOT); }catch(e){}
-      laag.innerHTML = `<div class="mid"><h2 class="kop">Eindstand december</h2><table>${D.rang.map(r => `<tr><td>${r.pos}</td><td>${esc(r.p)}</td><td>${mm(r.t)}</td><td>${r.t - D.rang[0].t ? "+" + mm(r.t - D.rang[0].t) : ""}</td></tr>`).join("")}</table><p class="zin">Morgen staat iedereen weer op nul. En dan telt Sumbreak mee.</p><div class="kn"><button type="button" id="weer">Nog een keer</button><a class="knop" href="./">Naar het dashboard</a></div></div>`; $("#weer").onclick = () => PROEF ? location.reload() : ga(0); A.zaal(.06); }, teken(t){ donker(); stralen(t); } };
+      laag.innerHTML = `<div class="mid"><h2 class="kop">Eindstand december</h2><table>${D.rang.map(r => `<tr><td>${r.pos}</td><td>${esc(r.p)}</td><td>${mm(r.t)}</td><td>${r.t - D.rang[0].t ? "+" + mm(r.t - D.rang[0].t) : ""}</td></tr>`).join("")}</table><p class="zin">Morgen staat iedereen weer op nul. En dan telt Sumbreak mee.</p><div class="kn"><button type="button" id="weer">Nog een keer</button><a class="knop" href="./">Naar het dashboard</a></div></div>`; $("#weer").onclick = () => PROEF ? location.reload() : ga(0); A.zaal(.12); A.helikopter(0); A.stil(); A.hymne(); A.zeg("eind", 2, 1); }, teken(t){ PR.decor(c, W, H, 0, H * .84, t, .75, .5); c.fillStyle = "rgba(7,8,14,.66)"; c.fillRect(0, 0, W, H); stralen(t); } };
   }
 
   /* ===== wachtkamer ===== */
@@ -182,7 +243,7 @@
       <div class="kn">${mag && rijen.length ? `<button class="groot" id="go" type="button">${PROEF ? "Start de proefrit" : alles ? "Start de show" : "Start toch vast"}</button>` : ""}${PROEF ? "" : `<a class="knop" href="?proef">Proefrit bekijken</a>`}</div>
       ${PROEF ? `<p class="klein">De laatste etappe is hier verzonnen, elke keer anders. De echte tijden worden niet gebruikt.</p>` : `<p class="binnen">Tijden binnen: ${b.map(([g, n]) => `<span>${g} ${n}/${P.length}</span>`).join("")}</p>`}
       ${mag && !PROEF && rijen.length && !alles ? `<p class="klein">Nog niet alles is ingevuld. Wie een spel mist, krijgt de straftijd.</p>` : ""}${fout ? `<p class="klein">${esc(fout)}</p>` : ""}
-      <div class="fk">${[M, C].map(p => `<label class="knop">Foto ${esc(p)} ${foto[p] ? "wijzigen" : "kiezen"}<input type="file" accept="image/*" data-p="${esc(p)}" id="foto-${esc(p)}"></label>`).join("")}</div><p class="klein">Een foto die je hier kiest, blijft op dit apparaat.</p></div>`;
+      <div class="fk">${P.map(p => `<label title="Foto van ${esc(p)} kiezen">${portret(p, "mini")}<span>${esc(p)}</span><input type="file" accept="image/*" data-p="${esc(p)}" id="foto-${esc(p)}" aria-label="Foto van ${esc(p)} kiezen"></label>`).join("")}</div><p class="klein">Tik op een renner om een foto te kiezen. Die blijft op dit apparaat.</p></div>`;
     laag.querySelectorAll("input[type=file]").forEach(i => i.onchange = () => kiesFoto(i.dataset.p, i.files[0]));
     const go = $("#go"); if(go) go.onclick = begin; tik();
   }
@@ -191,13 +252,13 @@
   async function ververs(){ if(nr >= 0 || PROEF) return; const oud = JSON.stringify(binnen()); try{ await haal(); if(nr < 0 && oud !== JSON.stringify(binnen())) wacht(); }catch(e){} }
   setInterval(ververs, 20000);
   async function begin(){
-    A.start(); const go = $("#go"); go.disabled = true;
-    try{ if(!PROEF){ if(Date.now() < START) return; await haal(); } D = bereken(PROEF ? proefRijen() : rijen); scenes = maakScenes(); $("#balk").innerHTML = scenes.map(() => "<i></i>").join(""); ga(0); }
+    A.start(); const go = $("#go"); go.disabled = true; go.textContent = "Even laden…";
+    try{ await Promise.race([A.laden, new Promise(k => setTimeout(k, 15000))]); if(!PROEF){ if(Date.now() < START) return; await haal(); } D = bereken(PROEF ? proefRijen() : rijen); scenes = maakScenes(); $("#balk").innerHTML = scenes.map(() => "<i></i>").join(""); ga(0); }
     catch(e){ console.error(e); nr = -1; wacht(`Starten lukt niet: ${e.message}.`); }
   }
 
   /* ===== regie ===== */
-  function ga(i){ if(i < 0 || i >= scenes.length) return; nr = i; ooit = {}; t0 = 0; keer = 0; vonk = []; rook = []; $("#verder").hidden = i === scenes.length - 1; $("#terug").hidden = false; document.querySelectorAll("#balk i").forEach((b, k) => b.classList.toggle("af", k <= i)); laag.scrollTop = 0; scenes[i].zet(); }
+  function ga(i){ if(i < 0 || i >= scenes.length) return; nr = i; ooit = {}; t0 = 0; keer = 0; vonk = []; rook = []; $("#verder").hidden = i === scenes.length - 1; $("#terug").hidden = false; document.querySelectorAll("#balk i").forEach((b, k) => b.classList.toggle("af", k <= i)); laag.scrollTop = 0; A.stil(.08); scenes[i].zet(); }
   const klaar = () => nr >= 0 && keer >= scenes[nr].duur;
   const verder = () => { if(klaar()) ga(nr + 1); };
   $("#verder").onclick = verder; $("#terug").onclick = () => ga(nr - 1);
@@ -214,7 +275,7 @@
     effecten(dt); $("#verder").classList.toggle("klaar", klaar()); $("#verder").hidden = nr < 0 || nr === scenes.length - 1; $("#terug").hidden = nr < 1;
     requestAnimationFrame(kader);
   }
-  if(location.hash === "#test") window.Finale = { ga, get nr(){ return nr; }, get D(){ return D; }, get n(){ return scenes.length; }, spring:t => { t0 = t; }, duur:() => scenes[nr].duur };
+  if(location.hash === "#test") window.Finale = { ga, get nr(){ return nr; }, get D(){ return D; }, get n(){ return scenes.length; }, spring:t => { t0 = t; }, scenes:() => scenes, duur:() => scenes[nr].duur };
   $("#proef").hidden = !PROEF; document.body.classList.toggle("oefen", PROEF); wacht("Scores laden…"); requestAnimationFrame(kader);
   haal().then(() => wacht()).catch(e => { console.error(e); wacht("De scores zijn nu niet te laden. Ververs de pagina om het opnieuw te proberen."); });
 })();

@@ -1,0 +1,148 @@
+"""Alle zinnen van het commentaar bij de eindshow. Sleutel -> (stem, kracht, tekst).
+Stem: G = commentator, F = tweede commentator, S = Franse speaker. Kracht: 1 rustig, 2 opgewonden, 3 schreeuwen.
+Namen staan zoals ze klinken. Nieuw opnemen: zie maak_commentaar.py."""
+KLANK = {"Matta": "Matta", "Bouw": "Bough", "Corne": "Cornay", "Jari": "Yari", "Giyo": "Gheeyo", "Cas": "Cass"}
+M, C = "Matta", "Corne"
+Z = {}
+
+def z(sleutel, stem, kracht, tekst):
+    for n, k in KLANK.items():
+        tekst = tekst.replace("{" + n + "}", k)
+    assert sleutel not in Z and "{" not in tekst, sleutel
+    Z[sleutel] = (stem, kracht, tekst)
+
+GETAL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+def getal(n):
+    if n < 20: return GETAL[n]
+    if n < 100: return "twenty thirty forty fifty sixty seventy eighty ninety".split()[n // 10 - 2] + ("-" + GETAL[n % 10] if n % 10 else "")
+    return "a hundred" + (" and " + getal(n % 100) if n % 100 else "")
+sec = lambda n: f"{getal(n)} second{'' if n == 1 else 's'}"
+
+# opening
+z("open1", "G", 1, "Good evening, and welcome, to Paris!")
+z("open2", "G", 2, "One month of puzzles. One month of pain. And tonight, it all ends here!")
+z("open3", "G", 3, "One! Yellow! Jersey!")
+z("maand1", "G", 2, "What a month it has been! Thirty days of racing, and look how close they are!")
+z("maand2", "F", 2, "I have not slept since Tuesday. Honestly. I have been looking at the standings all night.")
+z("maand3", "G", 2, "They have ridden across an entire month, and you could still throw a blanket over the front two!")
+# opkomst
+z("op_Matta", "G", 2, "In the yellow jersey! Ten stage wins! The hunter, now the hunted! {Matta}!")
+z("op_Corne", "G", 2, "Relentless! Ruthless! Ticking like a clock! It's {Corne}!")
+z("op_Bouw", "G", 2, "Blink, and you will miss the sprint! {Bouw}!")
+z("op_Jari", "G", 2, "The king of the mountains! The ruler of the Queens! {Jari}!")
+z("op_Giyo", "G", 2, "Finally, a stage winner! The training monster! {Giyo}!")
+z("op_Cas", "G", 2, "New to the bunch, and afraid of nobody! {Cas}!")
+# affiche
+z("vs1", "G", 3, "{Matta}! Against {Corne}!")
+z("vs2", "G", 2, "After thirty stages, after almost an hour of racing, there are two seconds between them. Two! Seconds!")
+z("vs2x", "G", 2, "After thirty stages, there is almost nothing between them!")
+z("vs3", "F", 2, "Two seconds! I take longer than that to find my glasses!")
+# Parijs
+z("parijs1", "S", 2, "Mesdames et messieurs! Bienvenue à Paris!")
+z("parijs2", "G", 3, "And there it is! The Arc de Triomphe! The Champs-Élysées is in sight!")
+z("parijs3", "G", 2, "Blue, white and red across the evening sky! Five laps to go. Five puzzles. One champion!")
+z("parijs4", "S", 2, "Les coureurs arrivent sur les Champs-Élysées!")
+# rondes
+SPEL = {"Wend": "Wend", "Patches": "Patches", "Zip": "Zip", "Tango": "Tango", "Queens": "Queens"}
+z("spel_Wend", "G", 2, "Wend! Where one wrong turn can cost you a whole Tour!")
+z("spel_Patches", "G", 2, "Patches! Small squares, enormous consequences!")
+z("spel_Zip", "G", 2, "Zip! Do not blink. Do not even breathe!")
+z("spel_Tango", "G", 2, "Tango! It takes two. And oh, we have two!")
+z("spel_Queens", "G", 2, "Queens! So many crowns, and somebody is going to lose their head!")
+z("trui_nog", "F", 2, "And watch out! There is a jersey on the line here too!")
+z("weg1", "G", 2, "And they are off!")
+z("weg2", "G", 2, "Here we go! Over the cobbles they come!")
+z("weg3", "G", 2, "And away! Listen to this crowd!")
+# onderweg: aanvallen die je op het beeld ook ziet
+for n in (M, C):
+    a = C if n == M else M
+    z(f"aanval_{n}_1", "G", 2, f"{{{n}}} attacks! {{{n}}} goes!")
+    z(f"aanval_{n}_2", "G", 2, f"Here comes {{{n}}}! What an answer!")
+    z(f"aanval_{n}_3", "G", 2, f"Now it's {{{n}}} in front! Past {{{a}}}!")
+    z(f"aanval_{n}_4", "G", 3, f"Oh, look at {{{n}}}! Look at {{{n}}} go!")
+for n in (M, C):
+    z(f"aanval_{n}_5", "G", 2, f"{{{n}}} is out of the saddle! Dancing on the pedals!")
+    z(f"aanval_{n}_6", "G", 3, f"Go on, {{{n}}}! Go on!")
+    z(f"aanval_{n}_7", "F", 2, f"{{{n}}} has found another gear! Where did that come from?")
+    z(f"aanval_{n}_8", "G", 2, f"And {{{n}}} hits the front again!")
+z("strijd6", "G", 2, "The noise is deafening! Paris is on its feet!")
+z("strijd7", "F", 2, "My coffee has gone cold, and I do not care!")
+z("strijd8", "G", 2, "Side by side on the cobbles! This is madness!")
+z("strijd9", "G", 3, "What a race! What a race!")
+z("strijd10", "F", 2, "They are playing chess at sixty kilometres an hour!")
+z("strijd11", "G", 2, "Elbows out! Heads down! Nobody is blinking!")
+z("strijd12", "G", 2, "You could not fit a sheet of paper between them!")
+z("strijd1", "G", 2, "Wheel to wheel! Shoulder to shoulder! Neither one will give an inch!")
+z("strijd2", "F", 2, "I cannot watch! Tell me when it's over!")
+z("strijd3", "G", 2, "There is nothing in it! Absolutely nothing!")
+z("strijd4", "F", 2, "This is not a puzzle any more. This is a knife fight!")
+z("strijd5", "G", 2, "Back and forth! Back and forth! My heart cannot take this!")
+z("sprint1", "G", 3, "Here comes the sprint!")
+z("sprint2", "G", 3, "They're going for the line!")
+z("sprint3", "G", 3, "It's a sprint! It's a sprint!")
+for n in KLANK:
+    z(f"eerste_{n}", "G", 3, f"{{{n}}} takes it! {{{n}}} is first!")
+    z(f"naam_{n}", "G", 3, f"{{{n}}}!")
+for n in (M, C):
+    z(f"over_{n}", "G", 3, f"{{{n}}} is over the line!")
+    for i in range(1, 16):
+        z(f"pakt_{n}_{i}", "G", 2, f"{{{n}}} takes {sec(i)}!")
+    z(f"pakt_{n}_veel", "G", 3, f"{{{n}}} takes an enormous chunk of time!")
+    for i in range(1, 21):
+        z(f"kop_{n}_{i}", "G", 2, f"{{{n}}} leads the Tour by {sec(i)}!" if i > 1 else f"{{{n}}} leads the Tour, by one single second!")
+    z(f"kop_{n}_veel", "G", 2, f"{{{n}}} is riding away with this Tour!")
+    z(f"kop_{n}_0", "G", 2, f"Level on time! But {{{n}}} is ahead on stage wins!")
+    z(f"wissel_{n}_1", "G", 3, f"The yellow jersey changes hands! {{{n}}} takes the lead!")
+    z(f"wissel_{n}_2", "G", 3, f"Unbelievable! {{{n}}} is in yellow!")
+z("samen", "G", 3, "They cannot be separated! Exactly the same time!")
+z("kop_gelijk", "G", 3, "Dead level! After a whole month, dead level!")
+z("nakijk1", "F", 2, "You could not write this. Nobody would believe you!")
+z("nakijk2", "F", 2, "Somebody get me a chair.")
+z("nakijk3", "F", 2, "A month of work, and it comes down to this. Beautiful.")
+# truien
+TRUI = {"Wend": "blue", "Patches": "orange", "Zip": "green", "Tango": "white", "Queens": "polka dot"}
+for g, k in TRUI.items():
+    z(f"trui_{g}", "G", 2, f"The {k} jersey belongs to")
+z("trui_houdt", "G", 2, "Held on! What a defence!")
+z("trui_pakt", "G", 3, "Stolen! On the very last day!")
+z("trui_deel", "G", 2, "Shared! We are going to need two jerseys!")
+# laatste spel
+z("slot1", "G", 1, "This is it. The last lap. The last puzzle of the year.")
+z("slot2", "F", 1, "Thirty-one days. And it all comes down to this one.")
+for n in (M, C):
+    for i in range(1, 16):
+        z(f"moet_{n}_{i}", "G", 2, f"{{{n}}} has to win this one by {sec(i)}!")
+    z(f"moet_{n}_veel", "G", 2, f"{{{n}}} needs a miracle now!")
+    z(f"jacht_{n}", "G", 2, f"{{{n}}} must finish inside")
+    z(f"optijd_{n}", "G", 3, f"Yes! {{{n}}} has done it! In time! In time!")
+    z(f"telaat_{n}", "G", 3, f"Too late! It's too late for {{{n}}}!")
+    z(f"beslist_{n}", "G", 3, f"That's it! {{{n}}} cannot be caught!")
+z("vod", "G", 3, "Under the red kite! One kilometre to go!")
+z("om", "G", 3, "The time has gone!")
+for i in range(1, 121):
+    z(f"n{i}", "G", 2, sec(i) + "!")
+for i in range(1, 6):
+    z(f"af{i}", "G", 3, getal(i) + "!")
+# winnaar
+z("win0", "G", 1, "Ladies and gentlemen. The winner, of the Tour de LinkedIn, is")
+z("win_Matta", "G", 3, "{Matta}! {Matta}! {Matta}!")
+z("win_Corne", "G", 3, "{Corne}! {Corne}! {Corne}!")
+for n in ("Bouw", "Jari", "Giyo", "Cas"):
+    z(f"win_{n}", "G", 3, f"{{{n}}}! {{{n}}}! Nobody saw this coming! {{{n}}}!")
+z("win2_Matta", "G", 2, "From the first of December to the very last night, chased, hunted, and never broken! {Matta} is the champion of the Tour de LinkedIn!")
+z("win2_Corne", "G", 2, "Two seconds down with one day to go, and now, on top of the world! {Corne} is the champion of the Tour de LinkedIn!")
+z("win2_x", "G", 2, "The champion of the Tour de LinkedIn! Remember where you were tonight!")
+z("win3_1", "G", 3, "By one second! One! Single! Second!")
+z("win3_0", "G", 3, "Level on time! It is decided on stage wins!")
+z("win3_n", "G", 2, "Thirty-one stages, and it was decided on the last night of the year!")
+z("win4", "F", 3, "I am crying! I am actually crying!")
+for n, k in KLANK.items():
+    z(f"vainqueur_{n}", "S", 2, f"Le vainqueur du Tour de LinkedIn! {{{n}}}!")
+z("samenwin", "G", 3, "It's a tie! We have two champions!")
+z("truien", "G", 2, "Now, the jerseys! Look at these colours!")
+z("lantaarn", "F", 2, "And the red lantern. Every great Tour needs one!")
+z("podium", "G", 2, "Your podium! What a sight! What a Tour!")
+z("rook1", "F", 2, "More smoke? Are you sure?")
+z("rook2", "F", 2, "I cannot see the podium any more!")
+z("rook3", "F", 3, "Somebody call the fire brigade!")
+z("eind", "G", 1, "That was December. Tomorrow, everybody starts again, at zero. Good night, from Paris.")

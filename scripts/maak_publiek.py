@@ -1,0 +1,50 @@
+"""Maakt het publiek van de eindshow uit losse stemmen: python3 maak_publiek.py <map met kokoro-bestanden> <werkmap>"""
+import sys, os
+import numpy as np, onnxruntime as ort, soundfile as sf
+from scipy.signal import butter, sosfilt, fftconvolve, resample
+from kokoro_onnx import Kokoro
+from maak_commentaar import rek_klinker, KLANK
+import pyworld as pw
+SR = 24000; R = np.random.default_rng(31)
+model, werk = sys.argv[1:3]; os.makedirs(werk + "/publiek", exist_ok=True)
+o = ort.SessionOptions(); o.intra_op_num_threads = 2
+k = Kokoro.from_session(ort.InferenceSession(f"{model}/kokoro-v1.0.onnx", o), f"{model}/voices-v1.0.bin")
+STEM = [("ff_siwis", "fr-fr"), ("am_adam", "en-us"), ("am_fenrir", "en-us"), ("am_puck", "en-us"), ("bm_lewis", "en-gb"), ("bm_daniel", "en-gb"), ("af_bella", "en-us"), ("af_nicole", "en-us"), ("bf_emma", "en-gb"), ("af_sky", "en-us")]
+def roep(tekst, stem, taal, rek=0, toon=1.4):
+    f = k.tokenizer.phonemize(tekst, taal)
+    for a, b in KLANK: f = f.replace(a, b)
+    x, _ = k.create(f, voice=stem, speed=1.05, is_phonemes=True); x = x.astype(np.float64)
+    f0, sp, ap = pw.wav2world(x, SR)
+    if rek: f0, sp, ap = rek_klinker(f0, sp, ap, rek)
+    fr = np.linspace(0, 12000, sp.shape[1]); sp = sp * 10 ** (.25 * np.minimum(3, np.log2(np.maximum(fr, 500) / 500)))[None]
+    y = pw.synthesize(np.minimum(f0 * toon, 700), np.ascontiguousarray(sp), np.ascontiguousarray(ap), SR); w = np.where(np.abs(y) > .02 * np.abs(y).max())[0]; y = y[w[0]:w[-1]]
+    y = np.tanh(3 * y / np.abs(y).max()); return y / np.sqrt((y ** 2).mean())
+def soorten(teksten, rek=0): return [roep(t, *s, rek=rek, toon=R.uniform(1.2, 1.7)) for t in teksten for s in STEM[::1 if len(teksten) < 3 else 2]]
+def anders(y): return resample(y, int(len(y) * R.uniform(.82, 1.22)))
+GALM = R.standard_normal(int(SR * 1.3)) * np.exp(-np.arange(int(SR * 1.3)) / SR * 5); GALM /= np.sqrt((GALM ** 2).sum())
+def ruimte(x, nat=.5): return x + nat * fftconvolve(x, GALM)[:len(x)]
+def af(x, naam, n=.2):
+    x = sosfilt(butter(2, [170, 6500], "bandpass", fs=SR, output="sos"), x); x = x / np.sqrt((x ** 2).mean()) * n; sf.write(f"{werk}/publiek/{naam}.wav", np.tanh(x * 1.2), SR)
+def leg(x, y, i, g):
+    j = min(len(x), i + len(y)); x[i:j] += g * y[:j - i]
+kreet = soorten(["Allez, allez!", "Come on!", "Bravo!", "Go, go, go!", "Yes!"]); lang = soorten(["Yeah!", "Hey!"], rek=1.3)
+# rondlopende menigte: alles wat over het eind valt, komt vooraan terug
+N = SR * 12; x = np.zeros(N)
+for _ in range(330):
+    y = anders((kreet if R.random() < .7 else lang)[R.integers(0, 20)]); i = R.integers(0, N); g = R.uniform(.08, .5) ** 1.5; x[(np.arange(len(y)) + i) % N] += g * y
+x = np.tile(x, 2); x = ruimte(x, .8)[N:]; af(x, "p_zaal", .16)
+n = int(SR * 5.5); x = np.zeros(n)
+for _ in range(260): leg(x, anders(lang[R.integers(0, len(lang))]), int(SR * min(3.6, R.exponential(.9))), R.uniform(.1, 1))
+t = np.arange(n) / SR; x = ruimte(x, .8) * np.minimum(1, t / .12) * np.exp(-np.maximum(0, t - 2) / 1.1); x[-2000:] *= np.linspace(1, 0, 2000); af(x, "p_juich", .24)
+oh = soorten(["Oh!"], rek=1.5); n = int(SR * 3); x = np.zeros(n)
+for _ in range(120): leg(x, anders(oh[R.integers(0, 10)]), int(SR * R.uniform(0, .35)), R.uniform(.2, 1))
+t = np.arange(n) / SR; x = ruimte(x) * np.exp(-np.maximum(0, t - .9) / .6); x[-2000:] *= np.linspace(1, 0, 2000); af(x, "p_oh", .2)
+def koor(tekst, naam, maten=4, maat=1.5, klap=True):
+    b = [roep(tekst, *s, rek=.35, toon=R.uniform(1.25, 1.6)) for s in STEM]; n = int(SR * (maten * maat + 1)); x = np.zeros(n)
+    for m in range(maten):
+        for _ in range(45): leg(x, anders(b[R.integers(0, 10)]), int(SR * (m * maat + abs(R.normal(0, .035)))), R.uniform(.2, 1) * (.75 + .1 * m))
+        if klap:
+            for q in (.75, .94, 1.13):
+                for _ in range(40): c = R.standard_normal(500) * np.exp(-np.arange(500) / 90); leg(x, c, int(SR * (m * maat + q * maat / 1.5 + abs(R.normal(0, .014)))), R.uniform(.4, 1.6))
+    x = ruimte(x, .7); x[-3000:] *= np.linspace(1, 0, 3000); af(x, naam, .2)
+koor("Matta!", "p_koor_Matta"); koor("Cornay!", "p_koor_Corne"); koor("Allez!", "p_allez", 6, .95, False)

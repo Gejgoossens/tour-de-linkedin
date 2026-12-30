@@ -44,3 +44,12 @@ table{border-collapse:collapse;font:600 clamp(18px,2.4vw,30px)/1 var(--c);font-v
 @media(prefers-reduced-motion:reduce){*,#toneel.schud{animation-duration:.01s!important;animation-delay:0s!important}#flits.aan{animation:none}}
 .oefen #laag{padding-top:38px}
 .stand.los{position:static;margin-top:10px}.stand.los span:first-child{background:rgba(11,12,16,.88);color:var(--wit);border-color:var(--q)}.stand.los .in{animation-duration:.35s}
+.inzet{display:flex;align-items:center;gap:18px;text-align:left;margin-top:3vh;padding:12px 22px;background:rgba(11,12,16,.82);border-left:6px solid var(--geel);font:600 clamp(18px,2.2vw,29px)/1.15 var(--c)}.inzet svg{width:clamp(54px,7vw,92px);flex:none}.inzet b{font-weight:800}.inzet p{display:flex;flex-wrap:wrap;gap:6px 18px;margin:5px 0}.inzet span{border-left:4px solid var(--q);padding-left:8px}.inzet small{font-size:.85em;color:var(--sub)}
+.tz{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 clamp(17px,1.9vw,25px)/1.1 var(--c);text-shadow:0 2px 8px #000}.tz svg{width:30px;flex:none}
+.tkop{display:flex;align-items:center;gap:3vw}.tkop svg{width:clamp(72px,13vw,190px);display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+@media(max-width:640px){.tr .truien{gap:9px;margin-top:1.4vh}.tr .truien svg{width:44px;min-width:44px}.tr small{font-size:15px;line-height:1.1}}
+.foto.mini{width:58px;border-width:3px;font-size:30px;box-shadow:none}.foto.op{width:min(30vw,27vh);margin:0 auto 1.4vh;border-width:6px;animation:none}
+#ok .reus{font-size:clamp(48px,min(11vw,17vh),170px)}
+.fk{gap:14px}.fk label{display:grid;justify-items:center;gap:5px;overflow:visible;cursor:pointer;font:600 16px/1 var(--c)}.fk label:hover .foto{filter:brightness(1.2)}
+.tf{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:5px}.truien .tf svg{margin:0;width:min(8vw,68px);min-width:46px}.tr .truien .mini{width:clamp(44px,5vw,62px)}
+@media(max-width:640px){.tr .truien svg{width:40px;min-width:40px}.tr .truien .mini{width:40px}.fk{gap:10px}.foto.mini{width:46px}}

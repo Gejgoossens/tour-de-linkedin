@@ -30,4 +30,6 @@ Elke push naar `main` die `site/` of `data/` raakt, publiceert `site/` (plus `da
 
 ## Eindshow
 
-`site/finale.html` speelt de laatste etappe van een Tour na, met de uitslag per spel. De datum, de starttijd en het duel staan bij `EINDSHOW` in `site/config.js`. Tot de starttijd toont het dashboard de uitslag van die dag niet; invoeren kan wel. De data in de Google Sheet zelf is niet afgeschermd. Oefenen kan met `finale.html?proef` (verzonnen uitslag). Foto's: `site/finale/matta.jpg` en `site/finale/corne.jpg`, of kies ze op het startscherm (dan blijven ze op dat apparaat).
+`site/finale.html` speelt de laatste etappe van een Tour na, met de uitslag per spel. De datum, de starttijd en het duel staan bij `EINDSHOW` in `site/config.js`. Tot de starttijd toont het dashboard de uitslag van die dag niet; invoeren kan wel. De data in de Google Sheet zelf is niet afgeschermd. Oefenen kan met `finale.html?proef` (verzonnen uitslag). Foto's kies je op het startscherm (dan blijven ze op dat apparaat) of zet je voor iedereen bij `EINDSHOW.fotos`; die zijn dan openbaar.
+
+Het commentaar en het publiek zitten in `site/finale/stem.bin`. De zinnen staan in `scripts/commentaar_teksten.py`; opnieuw opnemen gaat met `scripts/maak_commentaar.py`, `maak_publiek.py` en `pak_commentaar.py`.

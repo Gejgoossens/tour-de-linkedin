@@ -19,4 +19,20 @@ for(let gat = -12; gat <= 12; gat++) for(let t = 5; t < 40; t += 7) for(const ze
 const sp = [["Wend",20,25],["Zip",9,5],["Tango",40,30],["Queens",10,18],["Patches",8,9]].map(([spel, M, C]) => ({ spel, eff:{ M, C } }));
 const v = F.volgorde({ M:100, C:102 }, sp, { M:10, C:8 }, "M", "C");
 assert.deepStrictEqual(v.map(x => x.spel).sort(), sp.map(x => x.spel).sort());
+/* verloop van een race: klok en finish kloppen, en vóór de sprint verraadt het beeld niets */
+const Q = ["M", "C", "X", "Y"]; let races = 0, gelijkOp = 0, wissels = 0;
+for(let i = 0; i < 400; i++){
+  const T = Object.fromEntries(Q.map((p, j) => [p, 5 + (i * (7 + j * 6) + j * 11) % (i % 3 ? 40 : 9)])), grens = i % 2 ? Math.min(T.M, T.C) + i % 9 - 2 : null, r = F.verloop(T, Q, ["M", "C"], { zaad:"r" + i, grens });
+  const om = F.verloop({ ...T, M:T.C, C:T.M }, Q, ["M", "C"], { zaad:"r" + i, grens });
+  let vk = 0, s = Math.sign(r.duel(1.5));
+  for(let t = 0; t <= r.duur + .01; t += .05){ const k = r.klok(t); assert(k >= vk - 1e-9); vk = k;
+    Q.forEach(p => { const x = r.plek(p, t); assert(x <= 1 + 1e-9 && x > 0, `${p} ${t} ${x}`); if(t < r.S[p] - 1e-6) assert(x < 1, "niet te vroeg over de streep"); });
+    if(T.M !== T.C && t < r.duelSprint) ["M", "C"].forEach(p => assert(Math.abs(r.plek(p, t) - om.plek(p, t)) < 1e-9, "beeld is hetzelfde als de uitslag omgekeerd is"));
+    if(t > 1.5 && t < r.duelSprint && Math.sign(r.duel(t)) !== s){ s = -s; wissels++; } }
+  Q.forEach(p => assert(Math.abs(r.klok(r.S[p]) - T[p]) < 1e-6)); races++;
+  if(T.M !== T.C && r.plek(r.eerst, r.duelSprint) > r.plek(r.tweede, r.duelSprint)) gelijkOp++;
+}
+assert(gelijkOp / races > .38 && gelijkOp / races < .62, "wie voorligt bij de sprint wint niet vaker: " + gelijkOp / races);
+assert(wissels / races > 4, "genoeg wisselingen aan kop");
+console.log("ok:", races, "races; koploper bij de sprint wint", Math.round(100 * gelijkOp / races) + "%;", (wissels / races).toFixed(1), "wisselingen per race");
 console.log("ok:", n, "deadlines gecontroleerd; volgorde", v.map(x => x.spel).join(" > "));
