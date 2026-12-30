@@ -95,3 +95,5 @@ table{border-collapse:collapse;font:600 clamp(18px,2.4vw,30px)/1 var(--c);font-v
 #held .moet strong{text-transform:uppercase}#held .moet.uit small{color:#F4F5F7}
 #kopje #rz,#kopje .tz{width:fit-content;background:rgba(11,12,16,.74);padding:3px 12px;margin-left:-12px}#kopje .regels .tz+.tz{margin-left:0}@media(max-width:900px){#kopje #rz,#kopje .tz,#kopje .regels .tz+.tz{padding:2px 8px;margin-left:-8px}}
 @media(min-width:901px){.bord p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 28px;font-size:clamp(17px,2.7vh,28px);white-space:pre-wrap}.bord p br{display:none}#uitslag{margin-top:.8vh}.bord{padding-block:1.4vh}}
+.kop.dg{font-size:clamp(28px,min(5vw,8vh),84px);margin-bottom:1.4vh}.reus+.kop.dg{margin:1vh 0 0}.vs .foto{width:min(34vw,31vh)}@media(max-width:640px){.vs .foto{width:36vw}}
+.wf .foto{width:min(34vw,34vh)}@media(min-width:901px){#uitslag{justify-content:flex-start}.bord{width:min(900px,70vw)}}
