@@ -107,3 +107,4 @@ table{border-collapse:collapse;font:600 clamp(18px,2.4vw,30px)/1 var(--c);font-v
 #held .pauze .noot{font:600 clamp(17px,min(1.9vw,3vh),27px)/1.2 var(--c);text-transform:none;margin:0}@media(max-width:640px){#held .pauze{padding-top:130px}}
 /* de vakken laten rechts ruimte voor de aankomstboog */
 @media(min-width:1100px){.vakken{max-width:71vw}}
+.plaat{width:fit-content;background:rgba(8,12,44,.84);padding:4px 14px}.klein{color:var(--wit);background:rgba(8,12,44,.72);padding:4px 12px;border-radius:4px}

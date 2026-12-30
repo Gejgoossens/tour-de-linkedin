@@ -184,7 +184,7 @@
         if(t > 2.6) eens("a", () => { A.zeg("parijs2", 2); A.juich(); });
         if(t > 3.4) eens("b", () => { $("#pz").outerHTML = `<h2 class="kop in" id="pz">De Champs-Élysées<br>in zicht!</h2>`; A.boem(); schud(); });
         if(t > 6) eens("s", () => A.straaljagers()); if(t > 7) PR.jagers(c, W, H * .3, (t - 7) / 5, klem(W / 900, .55, 1.5));
-        if(t > 7.6) eens("c", () => A.zeg("parijs3", 2)); if(t > 12.4) eens("d", () => { A.zeg("parijs4", 2); A.koebellen(); laag.insertAdjacentHTML("beforeend", `<p class="zin op geel">Nog ${D.orde.length} ronden. Nog ${D.orde.length} puzzels. Eén gele trui.</p>`); });
+        if(t > 7.6) eens("c", () => A.zeg("parijs3", 2)); if(t > 12.4) eens("d", () => { A.zeg("parijs4", 2); A.koebellen(); laag.insertAdjacentHTML("beforeend", `<p class="zin op geel plaat">Nog ${D.orde.length} ronden. Nog ${D.orde.length} puzzels. Eén gele trui.</p>`); });
         P.forEach((p, i) => fiets(p, W * (.16 + .13 * i) + Math.sin(t * .9 + i * 2) * W * .03, hz + (H - 84 - hz) * [.35, .8, .5, 1, .3, .7][i % 6], klem(W / 1000, .5, 1.2), t, { geel:p === kop(D.basis), bel:"achter" })); } };
   }
 
