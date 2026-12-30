@@ -43,19 +43,27 @@
 
   function permutaties(l){ return l.length < 2 ? [l] : l.flatMap((x, i) => permutaties([...l.slice(0, i), ...l.slice(i + 1)]).map(r => [x, ...r])); }
   /* de volgorde die het duel het langst openhoudt: omslag in het laatste spel, veel wissels, kleine gaten */
-  function volgorde(basis, spellen, zeges, a, b){
+  /* De finale is het mooist als er in het laatste spel een deadline loopt: de ene is binnen en de ander moet nog op tijd
+     komen. Kan dat voor het geel (a, b), dan gaat dat altijd voor. Anders voor plek vier (paar4). */
+  function staatOpen(tot, zeges, g, x, y){
+    const Tx = g.eff[x], Ty = g.eff[y]; if(Tx === Ty) return null; const e = Tx < Ty ? x : y, w = e === x ? y : x, dl = deadline(tot, zeges, w, e, g.eff[e]);
+    return dl >= g.eff[e] ? { eerst:e, wie:w, dl, venster:dl + 1 - g.eff[e], marge:Math.abs(g.eff[w] - dl - .5) } : null;
+  }
+  const mooi = o => 60 - Math.min(40, o.marge * 3) - (o.venster < 3 ? 12 : o.venster > 14 ? Math.min(20, o.venster - 14) : 0);
+  function volgorde(basis, spellen, zeges, a, b, paar4){
     let beste = null, hoog = -Infinity;
     permutaties(spellen.map((_, i) => i)).forEach(v => {
-      const tot = { [a]:basis[a], [b]:basis[b] }; let vorige = leider(tot, zeges, a, b), score = 0;
+      const tot = { ...basis }; let vorige = leider(tot, zeges, a, b), score = 0;
       v.forEach((i, k) => {
         const gat = Math.abs(tot[b] - tot[a]);
         if(k === v.length - 1) score -= gat * 3;
-        tot[a] += spellen[i].eff[a]; tot[b] += spellen[i].eff[b];
+        const vr = { ...tot }, v4 = paar4 && Math.sign(voorsprong(tot, ...paar4)); Object.keys(tot).forEach(p => { if(p in spellen[i].eff) tot[p] += spellen[i].eff[p]; });
+        if(paar4 && Math.sign(voorsprong(tot, ...paar4)) !== v4) score += 8;
         const nu = leider(tot, zeges, a, b);
         if(nu !== vorige) score += k === v.length - 1 ? 200 : 25;
         if(k === v.length - 1){ /* staat er na de eerste finish nog een deadline open? dat is het mooiste slot */
-          const Ta = spellen[i].eff[a], Tb = spellen[i].eff[b], e = Ta <= Tb ? a : b, w = e === a ? b : a, vr = { [a]:tot[a] - Ta, [b]:tot[b] - Tb };
-          if(Ta !== Tb && deadline(vr, zeges, w, e, Math.min(Ta, Tb)) >= Math.min(Ta, Tb)) score += 120;
+          const g = staatOpen(vr, zeges, spellen[i], a, b), h = paar4 && staatOpen(vr, zeges, spellen[i], ...paar4);
+          if(g) score += 20000 + mooi(g) * 4; else if(h) score += 10000 + mooi(h) * 4;
         }
         if(k < v.length - 1) score -= Math.abs(tot[b] - tot[a]);
         vorige = nu;
@@ -85,10 +93,11 @@
   const SPRINT = 2.6, SAMEN = .4;
   function verloop(T, spelers, [a, b], { zaad = "", aanloop = 13, grens = null } = {}){
     const eerst = T[a] <= T[b] ? a : b, tweede = eerst === a ? b : a, open = grens != null && T[a] !== T[b] && grens >= T[eerst], q = open ? Math.min(T[tweede], grens + 1) : null;
-    const punten = [...new Set([...spelers.map(p => T[p]), ...(open ? [q] : [])])].sort((x, y) => x - y), k = [[0, 0], [aanloop, punten[0]]];
-    const jacht = open ? klem((q - T[eerst]) * 1.2, 6.5, 15) : 0;
+    /* het aftellen: per seconde een eigen tempo. Dat hangt alleen af van hoeveel tijd er nog is, dus het verraadt niet of het lukt. */
+    const n0 = open ? grens + 1 - T[eerst] : 0, laat = klem(9 / Math.max(1, n0), 1.7, 3.4), vroeg = klem(7 / Math.max(1, n0 - 5), .3, 1.3), tel = v => grens + 1 - v <= 5 ? laat : vroeg;
+    const punten = [...new Set([...spelers.map(p => T[p]), ...(open ? Array.from({ length:q - T[eerst] }, (_, i) => T[eerst] + i + 1) : [])])].sort((x, y) => x - y), k = [[0, 0], [aanloop, punten[0]]];
     punten.slice(1).forEach((u, i) => { const v = punten[i], d = u - v;
-      const s = open && v >= T[eerst] && u <= q ? jacht * d / (q - T[eerst]) : open && u <= T[tweede] && v >= q ? klem(d * .15, .8, 2.5) : u === T[eerst] ? klem(d * .5, 3, 4.2) : !open && v >= T[eerst] && u <= T[tweede] ? klem((T[tweede] - T[eerst]) * .6, 2.4, 9) * d / (T[tweede] - T[eerst]) : klem(d * .4, 1.1, 2);
+      const s = open && v >= T[eerst] && u <= q ? tel(v) * d : open && u <= T[tweede] && v >= q ? klem(d * .15, .8, 2.5) : u === T[eerst] ? klem(d * .5, 3, 4.2) : !open && v >= T[eerst] && u <= T[tweede] ? klem((T[tweede] - T[eerst]) * .6, 2.4, 9) * d / (T[tweede] - T[eerst]) : klem(d * .45, 1.7, 2.5);
       k.push([k.at(-1)[0] + s, u]); });
     /* na de winnaar moet er tijd zijn voor een eigen sprint van het duel */
     const u0 = punten[0], apart = T[eerst] > u0;
@@ -99,7 +108,7 @@
     /* > 0: a rijdt voor b */
     const duel = t => .05 * Math.sin(2.05 * t + f) + .022 * Math.sin(5.1 * t + f2);
     const groep = t => .13 + .55 * zacht(t / aanloop) + .04 * klem((t - aanloop) / 12);
-    const wiebel = (p, t) => zacht(t / 1.5) * (p === a ? duel(t) : p === b ? -duel(t) : .06 * Math.sin(1.1 * t + w[p][0]) + .03 * Math.sin(2.7 * t + w[p][1]) - .035);
+    const wiebel = (p, t) => zacht(t / 1.5) * (p === a ? duel(t) : p === b ? -duel(t) : .06 * Math.sin(1.1 * t + w[p][0]) + .03 * Math.sin(2.7 * t + w[p][1]) - .012);
     const los = (p, t) => groep(t) + wiebel(p, t), winst = aanloop, start1 = winst - SPRINT, start2 = S[eerst] - SPRINT;
     /* van x naar de streep (1) in `duur` seconden */
     const jaag = (x, u) => { u = klem(u) ** 1.6; return x * (1 - u) + u; };
@@ -112,7 +121,7 @@
     function plek(p, t){
       if(t >= S[p]) return 1;
       if(T[p] === u0) return t < start1 ? los(p, t) : jaag(los(p, start1), (t - start1) / SPRINT);
-      if(p !== a && p !== b){ const d = Math.min(1.1, S[p] - winst + SAMEN - .05), j = S[p] - d; return t < j ? eersteDeel(p, t) : jaag(eersteDeel(p, j), (t - j) / d); }
+      if(p !== a && p !== b){ const d = Math.min(1.6, S[p] - winst + SAMEN - .05), j = S[p] - d; return t < j ? eersteDeel(p, t) : jaag(eersteDeel(p, j), (t - j) / d); }
       if(!apart){ const br = winst - SAMEN; return t < br ? eersteDeel(p, t) : kraak(eersteDeel(p, br), t, br, S[p]); }
       if(t < start2) return eersteDeel(p, t);
       const x0 = eersteDeel(p, start2), br = S[eerst] - SAMEN; if(p === eerst || S[tweede] - S[eerst] < .05 || t < br) return jaag(x0, (t - start2) / SPRINT);
@@ -120,6 +129,6 @@
     }
     return { eerst, tweede, open, apart, klok, plek, S, duel, winst, start1, start2, winnaars:spelers.filter(p => T[p] === u0), samen:SAMEN, duur:k.at(-1)[0] };
   }
-  const api = { truiStrijd, verloop,  SPELLEN, bouw, optellen, ritzeges, rang, voorsprong, leider, volgorde, deadline };
+  const api = { truiStrijd, staatOpen, verloop,  SPELLEN, bouw, optellen, ritzeges, rang, voorsprong, leider, volgorde, deadline };
   if(typeof module !== "undefined") module.exports = api; else root.FinaleLogica = api;
 })(this);

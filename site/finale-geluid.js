@@ -2,7 +2,7 @@
    gemaakt met scripts/maak_commentaar.py en maak_publiek.py). Helikopter, koebellen, toeters, motoren en muziek
    maakt de browser zelf. */
 (() => {
-  let a = null, uit = null, sfeer = null, praat = null, ruis = null, zaal = null, wild = null, dof = null, heli = null, aan = true;
+  let a = null, uit = null, sfeer = null, praat = null, ruis = null, zaal = null, wild = null, feest = null, bons = null, gat = null, dof = null, heli = null, aan = true;
   let reg = null, bin = null, nu = null; const buf = new Map(), teller = {}, log = [];
 
   /* ===== fragmenten ===== */
@@ -27,11 +27,13 @@
     a = new AC(); uit = a.createGain(); uit.gain.value = aan ? .74 : 0; const lim = a.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 12; lim.release.value = .12; const plafond = a.createGain(); plafond.gain.value = .62; lim.connect(plafond); plafond.connect(uit); uit.connect(a.destination);
     /* de stem heeft een eigen begrenzer, zodat het publiek hem nooit wegdrukt */
     const lim2 = a.createDynamicsCompressor(); lim2.threshold.value = -6; lim2.ratio.value = 12; lim2.connect(uit);
-    sfeer = a.createGain(); dof = a.createBiquadFilter(); dof.type = "lowpass"; dof.frequency.value = 18000; sfeer.connect(dof); dof.connect(lim); praat = a.createGain(); praat.gain.value = 1.35; praat.connect(lim2);
+    sfeer = a.createGain(); dof = a.createBiquadFilter(); dof.type = "lowpass"; dof.frequency.value = 18000; gat = a.createBiquadFilter(); gat.type = "peaking"; gat.frequency.value = 1700; gat.Q.value = .6; sfeer.connect(gat); gat.connect(dof); dof.connect(lim);
+    /* hartslag en klok gaan buiten het publiek om: die blijven vol en scherp als de rest stilvalt */
+    bons = a.createGain(); bons.gain.value = 1.25; bons.connect(lim2); praat = a.createGain(); praat.gain.value = 1.35; praat.connect(lim2);
     ruis = a.createBuffer(1, a.sampleRate * 3, a.sampleRate); const d = ruis.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     zaal = a.createGain(); zaal.gain.value = 0; zaal.connect(sfeer);
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = ruis; s.loop = true; f.type = "bandpass"; f.frequency.value = 800; f.Q.value = .5; g.gain.value = .1; s.connect(f); f.connect(g); g.connect(zaal); s.start();
-    wild = a.createGain(); wild.gain.value = 0; wild.connect(sfeer); laden.then(() => { speel("p_zaal", 2.6, zaal, true); speel("p_wild", 2.3, wild, true); });
+    wild = a.createGain(); wild.gain.value = 0; wild.connect(sfeer); laden.then(() => { speel("p_zaal", 2.6, zaal, true); speel("p_wild", 3.1, wild, true); speel("p_feest", 2.7, feest, true); }); feest = a.createGain(); feest.gain.value = 0; feest.connect(sfeer);
     /* helikopter: laag gerommel dat elf keer per seconde klapt */
     const h = a.createBufferSource(), hf = a.createBiquadFilter(), hm = a.createGain(), lfo = a.createOscillator(), lg = a.createGain(); heli = a.createGain(); heli.gain.value = 0;
     h.buffer = ruis; h.loop = true; hf.type = "lowpass"; hf.frequency.value = 340; hf.Q.value = 2; hm.gain.value = .5; lfo.type = "sawtooth"; lfo.frequency.value = 11; lg.gain.value = -.5; lfo.connect(lg); lg.connect(hm.gain); h.connect(hf); hf.connect(hm); hm.connect(heli); heli.connect(sfeer); h.start(); lfo.start();
@@ -45,11 +47,12 @@
     const duur = ks.reduce((t, k) => t + len(k) + .06, 0), groep = nu && nu.tot > n ? nu.groep : { s:[], weg:false };
     const ik = nu = { voorrang, tot:begin + duur, groep }; log.push([ks.join("+"), Math.round(n * 10) / 10]);
     const bs = await Promise.all(ks.map(haal)); if(groep.weg) return;
-    let t = Math.max(begin, a.currentTime + .01); sfeer.gain.cancelScheduledValues(n); sfeer.gain.setTargetAtTime(voorrang > 1 ? .2 : .3, t, .05);
+    let t = Math.max(begin, a.currentTime + .01); sfeer.gain.cancelScheduledValues(n); /* het publiek maakt ruimte in de toonhoogte van de stem, maar blijft verder gewoon doorgaan */
+    sfeer.gain.setTargetAtTime(voorrang > 1 ? .46 : .58, t, .05); gat.gain.cancelScheduledValues(n); gat.gain.setTargetAtTime(-11, t, .05);
     bs.forEach(b => { if(!b) return; const s = a.createBufferSource(), v = a.createGain(); s.buffer = b; s.connect(v); v.connect(praat); s.start(t); groep.s.push({ s, v }); t += b.duration + .02; });
-    ik.tot = t; sfeer.gain.setTargetAtTime(1, t, .25);
+    ik.tot = t; sfeer.gain.setTargetAtTime(1, t, .2); gat.gain.setTargetAtTime(0, t, .2);
   }
-  function stil(f = .15){ if(!a || !nu) return; const n = a.currentTime; nu.groep.weg = true; nu.groep.s.forEach(({ s, v }) => { v.gain.setTargetAtTime(0, n, f / 3); try{ s.stop(n + f); }catch(e){} }); nu = null; sfeer.gain.cancelScheduledValues(n); sfeer.gain.setTargetAtTime(1, n, .2); }
+  function stil(f = .15){ if(!a || !nu) return; const n = a.currentTime; nu.groep.weg = true; nu.groep.s.forEach(({ s, v }) => { v.gain.setTargetAtTime(0, n, f / 3); try{ s.stop(n + f); }catch(e){} }); nu = null; gat.gain.cancelScheduledValues(n); gat.gain.setTargetAtTime(0, n, .2); sfeer.gain.cancelScheduledValues(n); sfeer.gain.setTargetAtTime(1, n, .2); }
   const bezig = () => !!(a && nu && a.currentTime < nu.tot - .15);
   /* steeds een andere zin: pas als alle varianten geweest zijn, begint het opnieuw */
   const wissel = (k, n) => { if(!teller[k]?.length) teller[k] = Array.from({ length:n }, (_, i) => i + 1).sort(() => Math.random() - .5); return k + teller[k].pop(); };
@@ -76,6 +79,8 @@
     zaal(g, t = 1){ if(a) zaal.gain.setTargetAtTime(g, a.currentTime, t / 3); },
     /* schreeuwende menigte, los van het rustige publiek */
     wild(g, t = 1){ if(a) wild.gain.setTargetAtTime(g, a.currentTime, t / 3); },
+    /* supportersvak met trommels en spreekkoor */
+    feest(g, t = 1){ if(a) feest.gain.setTargetAtTime(g, a.currentTime, t / 3); },
     /* alles behalve het commentaar klinkt even dof en ver weg */
     demp(x, t = .5){ if(a) dof.frequency.setTargetAtTime(x ? 260 : 18000, a.currentTime, t / 3); },
     helikopter(g, t = 2){ if(a) heli.gain.setTargetAtTime(g, a.currentTime, t / 3); },
@@ -95,6 +100,9 @@
     /* camera van de finishfoto */
     sluiter(){ sis(0, .03, .5, 5200, "highpass"); sis(.09, .04, .4, 3600, "highpass"); toon(2300, .02, .05, "square", .07); },
     hart(){ toon(62, 0, .2, "sine", .6, 40); toon(56, .22, .24, "sine", .45, 36); },
+    /* de aftelfinale: boem-boem, steeds harder, en een klok die tikt en takt */
+    hartslag(g = 1){ [[0, 1], [.2, .72]].forEach(([t, k]) => { toon(105, t, .2, "sine", g * k, 42, bons); toon(190, t, .07, "triangle", .5 * g * k, 70, bons); }); },
+    tiktak(tak, g = .5){ const f = tak ? 780 : 1180; toon(f, 0, .07, "square", g * .5, f * .8, bons); toon(f * 2.4, 0, .03, "triangle", g, f * 2, bons); },
     hoorn(){ [220, 277, 330].forEach(f => toon(f, 0, .9, "sawtooth", .1)); },
     sirene(){ for(let i = 0; i < 4; i++){ toon(600, i * .32, .17, "square", .06); toon(850, i * .32 + .16, .17, "square", .06); } },
     roffel(d = 3){ for(let t = 0; t < d; t += .045) sis(t, .07, .06 + .2 * t / d, 2600, "bandpass"); },

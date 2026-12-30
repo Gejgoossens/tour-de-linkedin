@@ -56,5 +56,17 @@
     const b = Math.min(300, W * .42), y = hz - Math.min(120, hz * .42), d = b * .1; c.fillStyle = "#D7263D"; c.beginPath(); c.roundRect(x, y, d, H * .96 - y, d / 2); c.roundRect(x + b, y - 14, d, hz + 30 - y, d / 2); c.fill(); c.beginPath(); c.roundRect(x, y - 16, b + d, d * 1.5, d / 2); c.fill();
     c.beginPath(); c.moveTo(x + b * .36, y); c.lineTo(x + b * .74, y); c.lineTo(x + b * .55, y + b * .3); c.fill(); c.fillStyle = "#fff"; c.font = `900 italic ${d * 1.05}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.fillText("LAATSTE KILOMETER", x + b * .55, y - 16 + d * 1.13); c.textAlign = "start";
   }
-  window.Parijs = { decor, jagers, vod, arc };
+  /* feest langs de kant, g = 0..1: springende rijen, grote vlaggen, fakkels en flitsende camera's */
+  const KL = ["#FFD300", "#5AA2F0", "#F0525A", "#F2F3F5", "#3FBF7F", "#F07A1A", "#B39DDB"], HUID = ["#E8B894", "#D9A07A", "#C68B63", "#F0C8A8"];
+  function feest(c, W, hz, off, t, g){
+    if(g < .03) return; const st = 19, o = off * .7, y0 = hz - 8;
+    for(let i = -2; i < W / st + 2; i++){ const w = Math.floor(o / st) + i, x = i * st - o % st, z = ((w * 53) % 11 + 11) % 11, hop = Math.abs(Math.sin(t * (6.2 + z * .13) + w * 1.7)) * 13 * g, y = y0 - hop, h = 17 + z % 5;
+      c.fillStyle = KL[z % 7]; c.fillRect(x, y - h, 12, h + hop); c.strokeStyle = c.fillStyle; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x + 1, y - h + 3); c.lineTo(x - 3, y - h - 13 - 3 * Math.sin(t * 9 + w)); c.moveTo(x + 11, y - h + 3); c.lineTo(x + 15, y - h - 13 + 3 * Math.sin(t * 9 + w)); c.stroke();
+      c.fillStyle = HUID[z % 4]; c.beginPath(); c.arc(x + 6, y - h - 5, 5, 0, 7); c.fill();
+      if(z === 4){ const v = Math.sin(t * 3.4 + w) * .45, k = KL[(w % 7 + 7) % 7]; c.save(); c.translate(x + 6, y - h - 4); c.rotate(v); c.fillStyle = "#D9DCE0"; c.fillRect(-1, -46, 2.4, 46); c.fillStyle = k; c.beginPath(); c.moveTo(1, -46); for(let q = 0; q <= 4; q++) c.lineTo(1 + q * 9, -46 + Math.sin(t * 8 + q + w) * 3); for(let q = 4; q >= 0; q--) c.lineTo(1 + q * 9, -24 + Math.sin(t * 8 + q + w) * 3); c.fill(); c.restore(); }
+      if(z === 9 && g > .3){ const fx = x + 15, fy = y - h - 16, r = 30 + 8 * Math.sin(t * 21 + w), q = c.createRadialGradient(fx, fy, 0, fx, fy, r); q.addColorStop(0, `rgba(255,226,170,${.95 * g})`); q.addColorStop(.25, `rgba(255,80,50,${.75 * g})`); q.addColorStop(1, "rgba(255,60,40,0)"); c.fillStyle = q; c.fillRect(fx - r, fy - r, 2 * r, 2 * r); for(let s = 1; s < 4; s++){ c.fillStyle = `rgba(255,120,95,${.11 * g})`; c.beginPath(); c.arc(fx - s * 12 + Math.sin(t * 2 + s + w) * 5, fy - s * 13, 9 + s * 5, 0, 7); c.fill(); } }
+      if(Math.sin(w * 91.7 + Math.floor(t * 7) * 47.3) > 1 - .035 * g){ c.fillStyle = "#fff"; c.beginPath(); c.arc(x + 6, y - h - 6, 7, 0, 7); c.fill(); } }
+    c.fillStyle = "#D9DCE0"; c.fillRect(0, hz - 8, W, 8); c.fillStyle = "#F0525A"; for(let x = -(off % 60); x < W; x += 60) c.fillRect(x, hz - 8, 30, 8);
+  }
+  window.Parijs = { decor, feest, jagers, vod, arc };
 })();

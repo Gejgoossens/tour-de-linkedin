@@ -46,7 +46,7 @@ def lus(sec, aantal, bronnen, nat, klap=0, fluiten=0):
 # rustig: ver weg en zonder losse woorden, dus een deken in plaats van geroezemoes
 x = lus(12, 520, [lang], 1.4, .25); x = sosfilt(butter(1, 2200, "lowpass", fs=SR, output="sos"), x); af(x, "p_zaal", .15)
 # wild: dichtbij, gillen, schreeuwen, klappen, fluiten
-af(lus(14, 620, [gil, gil, lang, kreet], .6, .8, 16), "p_wild", .2)
+af(lus(14, 1000, [gil, gil, gil, lang, kreet], .45, 1.1, 30), "p_wild", .24)
 # ontploffing bij een finish
 n = int(SR * 6.5); t = np.arange(n) / SR; x = klappen(n) * .7
 for _ in range(420): leg(x, anders((gil if R.random() < .6 else lang)[R.integers(0, 15)]), int(SR * min(4.6, R.exponential(1.1))), R.uniform(.1, 1))
@@ -63,4 +63,26 @@ def koor(tekst, naam, maten=4, maat=1.5, klap=True):
             for q in (.75, .94, 1.13):
                 for _ in range(40): c = R.standard_normal(500) * np.exp(-np.arange(500) / 90); leg(x, c, int(SR * (m * maat + q * maat / 1.5 + abs(R.normal(0, .014)))), R.uniform(.4, 1.6))
     x = ruimte(x, .7); x[-3000:] *= np.linspace(1, 0, 3000); af(x, naam, .2)
-koor("Matta!", "p_koor_Matta"); koor("Cornay!", "p_koor_Corne"); koor("Allez!", "p_allez", 6, .95, False)
+for tekst, naam in (("Matta!", "Matta"), ("Cornay!", "Corne"), ("Yari!", "Jari"), ("Cass!", "Cas"), ("Gheeyo!", "Giyo"), ("Bough!", "Bouw")): koor(tekst, "p_koor_" + naam)
+koor("Allez!", "p_allez", 6, .95, False)
+
+def feest():
+    """supportersvak: trommels, meeklappen en spreekkoor op 128 tellen per minuut. Loopt rond zonder naad."""
+    tel = SR * 60 / 128; n = int(tel * 16); x = np.zeros(n)
+    def zet(y, t, g): x[(np.arange(len(y)) + int(t * tel)) % n] += g * y
+    s = np.arange(int(SR * .42)) / SR; diep = np.sin(2 * np.pi * (58 * s + 5 * (1 - np.exp(-s * 28)))) * np.exp(-s * 9) + .25 * R.standard_normal(len(s)) * np.exp(-s * 90)
+    h = np.arange(int(SR * .16)) / SR; hoog = (np.sin(2 * np.pi * 210 * h) + .8 * R.standard_normal(len(h))) * np.exp(-h * 34)
+    for m in range(4):
+        for q in (0, 1.5, 2, 3.5): zet(diep, m * 4 + q, 26)
+        for q in (.5, 1, 1.25, 2.5, 3, 3.25): zet(hoog, m * 4 + q, 7)
+        for q in (1, 3):
+            for _ in range(60): zet(R.standard_normal(480) * np.exp(-np.arange(480) / 85), m * 4 + q + abs(R.normal(0, .03)), R.uniform(.6, 2.2))
+    allez = [roep("Allez!", *q, rek=.3, toon=R.uniform(1.3, 1.7)) for q in STEM]; hey = [roep("Hey!", *q, rek=.15, toon=R.uniform(1.4, 1.9)) for q in STEM]
+    for t in (0, 2, 4, 5, 6, 8, 10, 12, 13, 14):
+        for _ in range(42): zet(anders(allez[R.integers(0, 10)]), t + abs(R.normal(0, .05)), R.uniform(.3, 1.2))
+    for t in (7, 7.5, 15, 15.5):
+        for _ in range(42): zet(anders(hey[R.integers(0, 10)]), t + abs(R.normal(0, .04)), R.uniform(.3, 1.3))
+    for t in (3, 11):   # luchthoorns
+        d = np.arange(int(SR * .7)) / SR; zet(np.sign(np.sin(2 * np.pi * 415 * d)) * np.minimum(1, d * 40) * np.minimum(1, (.7 - d) * 12), t, 2.2); zet(np.sign(np.sin(2 * np.pi * 523 * d)) * np.minimum(1, d * 40) * np.minimum(1, (.7 - d) * 12), t, 1.6)
+    return ruimte(np.tile(x, 2), .35)[n:]
+af(feest(), "p_feest", .24)

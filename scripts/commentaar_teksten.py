@@ -93,8 +93,26 @@ z("foto2", "F", 3, "Too close! I cannot call it!")
 for n in KLANK:
     z(f"eerste_{n}", "G", 3, f"{{{n}}} takes it! {{{n}}} is first!")
     z(f"naam_{n}", "G", 3, f"{{{n}}}!")
-for n in (M, C):
+for n in KLANK:
     z(f"over_{n}", "G", 3, f"{{{n}}} is over the line!")
+for n in ("Bouw", "Jari", "Giyo", "Cas"):
+    z(f"aanval_{n}_1", "G", 2, f"{{{n}}} attacks! {{{n}}} goes!")
+    z(f"aanval_{n}_2", "G", 3, f"Here comes {{{n}}}! Oh, look at that!")
+    z(f"aanval_{n}_3", "G", 2, f"And now {{{n}}} hits the front! This is wide open!")
+# de strijd om plek vier
+z("vier1", "G", 2, "And do not forget the other battle! Fourth place! {Jari}, {Cas} and {Giyo}, all of them still in it!")
+z("vier5", "G", 3, "Five seconds! Five seconds, between fourth and fifth!")
+z("vier2", "F", 2, "They say nobody remembers fourth place. Tell that to these three!")
+for n in ("Jari", "Giyo", "Cas"):
+    z(f"vier_{n}", "G", 3, f"{{{n}}} is up into fourth!")
+    z(f"viernu_{n}", "G", 2, f"And in the battle for fourth, it is {{{n}}} in front!")
+z("vierwin", "G", 2, "But first! Fourth place, in the Tour de LinkedIn, goes to")
+z("lijn1", "G", 2, "Look at those lines! They just will not let go of each other!")
+z("lijn2", "F", 2, "That is not a graph. That is a heartbeat!")
+z("lijn3", "G", 2, "One month, in one picture! And look how close it still is!")
+z("klok1", "G", 2, "The clock is ticking!")
+z("klok2", "F", 3, "I can hear my own heart!")
+for n in (M, C):
     for i in range(1, 16):
         z(f"pakt_{n}_{i}", "G", 2, f"{{{n}}} takes {sec(i)}!")
     z(f"pakt_{n}_veel", "G", 3, f"{{{n}}} takes an enormous chunk of time!")
@@ -123,10 +141,11 @@ for n in (M, C):
     for i in range(1, 16):
         z(f"moet_{n}_{i}", "G", 2, f"{{{n}}} has to win this one by {sec(i)}!")
     z(f"moet_{n}_veel", "G", 2, f"{{{n}}} needs a miracle now!")
+    z(f"beslist_{n}", "G", 3, f"That's it! {{{n}}} cannot be caught!")
+for n in KLANK:
     z(f"jacht_{n}", "G", 2, f"{{{n}}} must finish inside")
     z(f"optijd_{n}", "G", 3, f"Yes! {{{n}}} has done it! In time! In time!")
     z(f"telaat_{n}", "G", 3, f"Too late! It's too late for {{{n}}}!")
-    z(f"beslist_{n}", "G", 3, f"That's it! {{{n}}} cannot be caught!")
 z("vod", "G", 3, "Under the red kite! One kilometre to go!")
 z("om", "G", 3, "The time has gone!")
 for i in range(1, 121):
