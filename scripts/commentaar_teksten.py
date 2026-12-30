@@ -113,7 +113,7 @@ z("vier2", "F", 2, "They say nobody remembers fourth place. Tell that to these t
 for n in ("Jari", "Giyo", "Cas"):
     z(f"vier_{n}", "G", 3, f"{{{n}}} is up into fourth!")
     z(f"viernu_{n}", "G", 2, f"And in the battle for fourth, it is {{{n}}} in front!")
-z("vierwin", "G", 2, "But first! Fourth place, in the Tour de LinkedIn, goes to")
+z("vierwin", "G", 2, "The first decision of the night! Fourth place, in the Tour de LinkedIn, goes to")
 z("lijn1", "G", 2, "Look at those lines! They just will not let go of each other!")
 z("lijn2", "F", 2, "That is not a graph. That is a heartbeat!")
 z("lijn3", "G", 2, "One month, in one picture! And look how close it still is!")
@@ -144,11 +144,12 @@ z("trui_deel", "G", 2, "Shared! We are going to need two jerseys!")
 # laatste spel
 z("slot1", "G", 1, "This is it. The last lap. The last puzzle of the year.")
 z("slot2", "F", 1, "Thirty-one days. And it all comes down to this one.")
-for n in (M, C):
+for n in (M, C, "Jari", "Cas", "Giyo"):
     for i in range(1, 16):
         z(f"moet_{n}_{i}", "G", 2, f"{{{n}}} has to win this one by {sec(i)}!")
     z(f"moet_{n}_veel", "G", 2, f"{{{n}}} needs a miracle now!")
 z("rit1", "G", 2, "The last puzzle of the year! And first, the riders who are fighting for fourth!")
+z("rit1b", "G", 1, "Two riders. One place. And only one of them can have it.")
 z("rit2", "G", 1, "And now. Silence, please.")
 z("vierrit", "G", 2, "And watch {Jari} and {Cas}! Fourth place is on a knife edge!")
 for n in KLANK:
