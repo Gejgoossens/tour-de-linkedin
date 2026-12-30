@@ -197,13 +197,13 @@
     const nu4 = paar4 && L.rang(voor, D.zeges, iedereen).filter(x => D.vier.includes(x.p)).slice(0, 2).map(x => x.p), [M, C] = om4 ? nu4 : SHOW.duel, inzet = om4 ? "plek 4" : "het geel";
     const lijn = L.deadline(voor, D.zeges, T[M] <= T[C] ? C : M, T[M] <= T[C] ? M : C, Math.min(T[M], T[C])), R = L.verloop(T, P, [M, C], { zaad:SLOT + g.spel + (PROEF ? D.dag.map(x => x.t).join() : ""), aanloop:rit ? 16 : 13, grens:rit ? lijn : null });
     const { eerst, tweede, open, apart, winst, winnaars } = R, dl = lijn, gelijk = T[M] === T[C], l = L.leider(voor, D.zeges, M, C) || M, jager = l === M ? C : M, nodig = L.deadline(voor, D.zeges, l, jager, 1000) - 1000 + 1, UIT = Math.max(...Object.values(R.S)) + 1.6, foto2 = !open && (rit || Math.abs(T[M] - T[C]) <= 2), STOP = foto2 ? 2.7 : 0, knip = R.S[eerst] - R.samen, 
-      /* tussen: in de eerdere spellen, als de een binnen is en de ander de leiding nog kan houden. Dan komt er ook een pauzescherm, maar geen rode klok. */
-      tussen = !rit && !gelijk && lijn >= T[eerst], rest0 = lijn + 1 - T[eerst], roep = ["jacht_" + tweede, ...(A.heeft("n" + rest0) ? ["n" + rest0] : []), om4 ? "anders_vier" : rit ? "anders_geel" : "anders_leiding"],
+      /* tussen: in de eerdere spellen, als de een binnen is en de ander de leiding nog kan houden. Dan staat er boven in beeld hoeveel tijd er nog is; het pauzescherm is alleen voor het laatste spel. */
+      tussen = !rit && !gelijk && lijn >= T[eerst], rest0 = lijn + 1 - T[eerst], roep = ["jacht_" + tweede, ...(A.heeft("n" + rest0) ? ["n" + rest0] : []), om4 ? "anders_vier" : "anders_geel"],
       /* dicht: in de finale is de een binnen en kan de ander het al niet meer halen. Ook dan eerst het pauzeteken en de uitleg. */
       dicht = !!rit && !gelijk && !open, stop = !!rit && !gelijk,
       /* de finale neemt de tijd, ook als de ander een seconde later al binnen is: eerst alleen het grote pauzeteken, dan de uitleg stap voor stap, dan het startteken */
-      TEKEN = stop ? 3.8 : 0, STAP = stop ? 1.9 : .7, PLAY = open && stop ? 1.3 : 0, praat = roep.reduce((a, x) => a + A.len(x), 0),
-      KAART = dicht ? TEKEN + 3 * STAP : stop ? TEKEN + 2 * STAP + Math.max(8, praat + 1.5) + PLAY : tussen ? Math.max(6, praat + 1) : 0, duur = INTRO + UIT + STOP + KAART + 4;
+      TEKEN = 3.8, STAP = 1.9, PLAY = open ? 1.3 : 0, praat = roep.reduce((a, x) => a + A.len(x), 0),
+      KAART = dicht ? TEKEN + 3 * STAP : stop ? TEKEN + 2 * STAP + Math.max(8, praat + 1.5) + PLAY : 0, duur = INTRO + UIT + STOP + KAART + 4;
     /* zit het duel vlak bij elkaar, dan staat het beeld stil voor de finishfoto, net voordat te zien is wie wint.
        Loopt er een deadline, dan staat de klok even stil: eerst groot in beeld wat er moet gebeuren, dan pas begint het tikken. */
     /* de klok blijft staan op de tijd van wie net binnen is, ook als de seconden daarna snel lopen */
@@ -218,7 +218,7 @@
     /* klein naambordje bij wie er na de winnaar binnenkomt */
     let plaatN = 0; function plaat(p){ if($("#held .moet, #held .ff")) return; const n = ++plaatN, pos = P.filter(q => T[q] < T[p]).length + 1; $("#held").innerHTML = `<div class="klein in"><small>${pos}e in ${rit ? "deze rit" : esc(g.spel)}</small><b style="color:${kl(p)}">${esc(p)}</b><strong>${T[p]} s</strong></div>`; setTimeout(() => { if(n === plaatN && $("#held .klein")) $("#held").innerHTML = ""; }, 1900); }
     /* wie tweede binnenkomt stond hier altijd voor (of gelijk met meer ritzeges), anders was er geen tijd meer over */
-    function pauze(){ const v = L.voorsprong(voor, tweede, eerst), telt = v + T[eerst] === dl, [ja, nee] = rit && !om4 ? [`${tweede} wint de Tour`, `${eerst} wint de Tour`] : om4 ? [`Plek 4 voor ${tweede}`, `Plek 4 voor ${eerst}`] : [`${tweede} houdt de leiding`, `${eerst} pakt de leiding`];
+    function pauze(){ const v = L.voorsprong(voor, tweede, eerst), telt = v + T[eerst] === dl, [ja, nee] = om4 ? [`Plek 4 voor ${tweede}`, `Plek 4 voor ${eerst}`] : [`${tweede} wint de Tour`, `${eerst} wint de Tour`];
       const na = n => `style="animation-delay:${n * STAP}s"`, een = `<p class="stap op"><b style="color:${kl(eerst)}">${esc(eerst)}</b> is binnen in ${T[eerst]}. <b style="color:${kl(tweede)}">${esc(tweede)}</b> rijdt nog.</p>`;
       if(dicht) return `<div class="moet pauze">${een}<div class="wie in" ${na(1)}>${foto[tweede] ? portret(tweede, "op") : ""}<b class="naam" style="color:${kl(tweede)}">${esc(tweede)}</b></div><p class="nog in" ${na(1)}>${dl > 0 ? `moest op <strong>${dl}</strong> binnen zijn` : `stond <strong>te ver achter</strong>`}</p></div>`;
       return `<div class="moet pauze">${een}
@@ -300,12 +300,12 @@
         if(r >= R.S[eerst]){ const zin = $("#rz"), wieT = `<b>${esc(eerst)} is binnen in ${T[eerst]}!</b>`;
           /* het pauzescherm: de klok staat stil en stap voor stap staat er wat er nu moet gebeuren */
           const tp = t - INTRO - kaartOp - STOP;
-          if(kaart && stop) eens("teken", () => { A.boem(); A.wild(0, .4); A.zaal(.03, .4); A.feest(0, .3); A.helikopter(0); A.sluiter(); schud(); flits(); A.zeg(A.wissel("pauze"), 3); $("#held").innerHTML = teken("pauze", "De klok staat stil"); });
-          if(kaart && tp >= TEKEN) eens("kaart", () => { A.boem(); if(!stop) { A.stil(.05); A.wild(0, .4); A.zaal(.03, .4); schud(); A.zeg(roep, 3); } $("#held").innerHTML = pauze(); });
+          if(kaart) eens("teken", () => { A.boem(); A.wild(0, .4); A.zaal(.03, .4); A.feest(0, .3); A.helikopter(0); A.sluiter(); schud(); flits(); A.zeg(A.wissel("pauze"), 3); $("#held").innerHTML = teken("pauze", "De klok staat stil"); });
+          if(kaart && tp >= TEKEN) eens("kaart", () => { A.boem(); $("#held").innerHTML = pauze(); });
           /* de commentator zegt het op het moment dat de naam en de seconden in beeld komen */
-          if(kaart && stop && tp >= TEKEN + (dicht ? 1 : 2) * STAP) eens("kaart2", () => { A.boem(); schud(); if(open) A.zeg(roep, 3); });
+          if(kaart && tp >= TEKEN + (dicht ? 1 : 2) * STAP) eens("kaart2", () => { A.boem(); schud(); if(open) A.zeg(roep, 3); });
           if(kaart && PLAY && tp >= KAART - PLAY) eens("play", () => { A.rondebel(1); $("#held").innerHTML = teken("play", "En door!"); });
-          if(KAART && !kaart && t - INTRO >= kaartOp + STOP + KAART) eens("kaartweg", () => { $("#held").innerHTML = ""; slag = 0; if(tussen) A.zaal(.4); });
+          if(KAART && !kaart && t - INTRO >= kaartOp + STOP + KAART) eens("kaartweg", () => { $("#held").innerHTML = ""; slag = 0; });
           if(open || stop){
             /* tik, tak: hartslag en getal worden bij elke tel harder en groter */
             if((jacht || kaart) && (slag -= dt) <= 0){ const rest = kaart ? 99 : Math.ceil(dl + 1 - T0 - 1e-6); slag = kaart ? 1.05 - .4 * klem(tp / KAART) : rest <= 2 ? .5 : rest <= 5 ? .62 : .8; tak = !tak; pols = 1; A.hartslag(kaart ? .6 + .5 * klem(tp / KAART) : .7 + .6 * druk); if(!kaart) A.tiktak(tak, .35 + .4 * druk); if(rest <= 3 && !RUSTIG) schud(); }
