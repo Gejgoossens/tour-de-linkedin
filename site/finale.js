@@ -240,7 +240,8 @@
         if(apart && r >= R.S[eerst]) eens("los2", () => { A.demp(false, .05); A.wild(open ? .3 : 1.1, .1); A.feest(open ? 0 : 1, .3); A.juich(1.1); });
         if(stilstand) eens("foto", () => { A.stil(.05); A.roffel(STOP); A.zeg("foto" + (k % 2 + 1), 3); A.sluiter(); flits(); $("#held").innerHTML = `<div class="ff"><b>Finishfoto</b></div>`; });
         if(foto2 && t - INTRO >= knip + STOP) eens("fotoweg", () => { if($("#held .ff")) $("#held").innerHTML = ""; });
-        c.save(); if(!RUSTIG && zoom > .005){ const z = 1 + zoom; c.translate(xF * (1 - z) - W * .1 * zoom, oogY * (1 - z) - (oogY - H * .74) * Math.min(1, zoom * 2.2)); c.scale(z, z); }
+        c.save(); if(!RUSTIG && zoom > .005){ const z = 1 + zoom; c.translate(klem(xF * (1 - z) - W * .1 * zoom, W * (1 - z), 0), klem(oogY * (1 - z) - (oogY - H * .74) * Math.min(1, zoom * 2.2), H * (1 - z), 0));   // nooit voorbij de rand van het decor
+          c.scale(z, z); }
         PR.decor(c, W, H, RUSTIG ? 0 : weg0, hz, t, nabij); PR.feest(c, W, hz, RUSTIG ? 0 : weg0, RUSTIG ? 0 : t, jacht || kaart ? .15 : r > winst ? 1 : .55 + .45 * klem(r / winst));
         /* onderweg hooguit één geluid tegelijk naast het publiek */
         if(r > 2.6) eens("s1", () => A.motor()); [4.6, 8.2].forEach((s, i) => { if(r > s && r < R.start1 - 1) eens("s" + (i + 2), () => A.koor(P[(k * 2 + i) % P.length])); });   // elke ronde worden twee andere renners toegezongen
