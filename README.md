@@ -10,7 +10,7 @@ Zie [docs/PLAN.md](docs/PLAN.md) voor de opzet en de planning.
 |-----|--------|
 | `site/` | Statisch dashboard, wordt gepubliceerd op GitHub Pages |
 | `apps-script/` | Google Apps Script dat de Sheet leest en beschrijft |
-| `scripts/` | Hulpscripts, zoals de eenmalige Excel-migratie en de tests van de trainingspuzzels (`node scripts/test_kronen.js`, `node scripts/test_tango.js`, `node scripts/test_sumbreak.js`, `node scripts/test_zip.js`, `node scripts/test_patches.js`, `node scripts/test_wend.js`) |
+| `scripts/` | Hulpscripts, zoals de eenmalige Excel-migratie en de tests van de trainingspuzzels (`node scripts/test_kronen.js`, `node scripts/test_tango.js`, `node scripts/test_sumbreak.js`, `node scripts/test_zip.js`, `node scripts/test_patches.js`, `node scripts/test_wend.js`) en van de eindshow (`node scripts/test_finale.js`) |
 | `data/` | `scores.csv` met alle scores; de Pages-workflow zet een kopie in de site |
 | `docs/` | Plan, setup-handleiding en het oorspronkelijke ontwerp |
 
@@ -27,3 +27,7 @@ Open daarna <http://127.0.0.1:8000/site/>. Instellingen (straftijd, volgorde van
 ## Deployen
 
 Elke push naar `main` die `site/` of `data/` raakt, publiceert `site/` (plus `data/scores.csv`) automatisch via GitHub Actions naar GitHub Pages.
+
+## Eindshow
+
+`site/finale.html` speelt de laatste etappe van een Tour na, met de uitslag per spel. De datum, de starttijd en het duel staan bij `EINDSHOW` in `site/config.js`. Tot de starttijd toont het dashboard de uitslag van die dag niet; invoeren kan wel. De data in de Google Sheet zelf is niet afgeschermd. Oefenen kan met `finale.html?proef` (verzonnen uitslag). Foto's: `site/finale/matta.jpg` en `site/finale/corne.jpg`, of kies ze op het startscherm (dan blijven ze op dat apparaat).

@@ -58,17 +58,19 @@
       const t = tijdVan.get(sleutel(r.speler, r.spel));
       if(t !== undefined) origineel[r.speler + "|" + r.spel] = t;
       return `<label class="in-tijd" for="in-${i}">${r.icoon}<span>${esc(r.label)}</span>
-        <input id="in-${i}" data-speler="${esc(r.speler)}" data-spel="${esc(r.spel)}" inputmode="numeric" autocomplete="off" placeholder="–" value="${t !== undefined ? fmt(t) : ""}"></label>`;
+        <input id="in-${i}" data-speler="${esc(r.speler)}" data-spel="${esc(r.spel)}" inputmode="numeric" autocomplete="off" placeholder="${geheimVan.has(sleutel(r.speler, r.spel)) ? "binnen" : "–"}" value="${t !== undefined ? fmt(t) : ""}"></label>`;
     }).join("");
+    if(opSlot(kiesDatum.value)) return toon("Deze etappe is geheim tot de eindshow. Bij \"binnen\" is de tijd al opgeslagen; typ een nieuwe tijd om hem te vervangen.");
     const al = Object.keys(origineel).length;
     toon(al ? `Er ${al === 1 ? "staat al 1 tijd" : `staan al ${al} tijden`} voor ${kies.value} op deze dag. Pas aan of maak een veld leeg om te wissen.` : "");
   }
 
+  const isBinnen = (p, sp) => tijdVan.has(sleutel(p, sp)) || geheimVan.has(sleutel(p, sp));
   /* is deze keuze (spel of speler) op deze datum al compleet? */
   function compleet(k){
     return modus === "spel"
-      ? actieveSpelers().filter(p => !eerste[p] || eerste[p] <= kiesDatum.value).every(p => tijdVan.has(sleutel(p, k)))
-      : spellenLijst().some(sp => tijdVan.has(sleutel(k, sp)));
+      ? actieveSpelers().filter(p => !eerste[p] || eerste[p] <= kiesDatum.value).every(p => isBinnen(p, k))
+      : spellenLijst().some(sp => isBinnen(k, sp));
   }
   function volgende(na){
     const lijst = modus === "spel" ? spellenLijst() : actieveSpelers();
