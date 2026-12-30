@@ -27,15 +27,31 @@ def af(x, naam, n=.2):
     x = sosfilt(butter(2, [170, 6500], "bandpass", fs=SR, output="sos"), x); x = x / np.sqrt((x ** 2).mean()) * n; sf.write(f"{werk}/publiek/{naam}.wav", np.tanh(x * 1.2), SR)
 def leg(x, y, i, g):
     j = min(len(x), i + len(y)); x[i:j] += g * y[:j - i]
-kreet = soorten(["Allez, allez!", "Come on!", "Bravo!", "Go, go, go!", "Yes!"]); lang = soorten(["Yeah!", "Hey!"], rek=1.3)
-# rondlopende menigte: alles wat over het eind valt, komt vooraan terug
-N = SR * 12; x = np.zeros(N)
-for _ in range(330):
-    y = anders((kreet if R.random() < .7 else lang)[R.integers(0, 20)]); i = R.integers(0, N); g = R.uniform(.08, .5) ** 1.5; x[(np.arange(len(y)) + i) % N] += g * y
-x = np.tile(x, 2); x = ruimte(x, .8)[N:]; af(x, "p_zaal", .16)
-n = int(SR * 5.5); x = np.zeros(n)
-for _ in range(260): leg(x, anders(lang[R.integers(0, len(lang))]), int(SR * min(3.6, R.exponential(.9))), R.uniform(.1, 1))
-t = np.arange(n) / SR; x = ruimte(x, .8) * np.minimum(1, t / .12) * np.exp(-np.maximum(0, t - 2) / 1.1); x[-2000:] *= np.linspace(1, 0, 2000); af(x, "p_juich", .24)
+gil = [roep(w, *s, rek=r, toon=R.uniform(1.5, 2.3)) for w, r in (("Wooo!", 1.6), ("Aaah!", 1.4), ("Yeah!", 1.2)) for s in STEM]   # gillen
+lang = soorten(["Yeah!", "Hey!", "Oh!"], rek=1.3); kreet = soorten(["Allez!", "Come on!", "Go!", "Yes!"], rek=.4)
+def fluit():
+    """op de vingers fluiten"""
+    d = R.uniform(.35, .8); t = np.arange(int(SR * d)) / SR; f = R.uniform(2100, 2900) * (1 + .28 * np.sin(np.pi * t / d) ** 2); y = np.sin(2 * np.pi * np.cumsum(f) / SR) + .12 * R.standard_normal(len(t)); return y * np.sin(np.pi * t / d) ** .5 * 1.2
+def klappen(n): 
+    c = np.zeros(n)
+    for _ in range(int(n / SR * 90)): i = R.integers(0, n); q = R.standard_normal(420) * np.exp(-np.arange(420) / 70); c[(np.arange(420) + i) % n] += R.uniform(.2, 1) * q
+    return c
+def lus(sec, aantal, bronnen, nat, klap=0, fluiten=0):
+    """doorlopende menigte; wat over het eind valt komt vooraan terug, zodat de herhaling niet te horen is"""
+    n = SR * sec; x = klap * klappen(n)
+    for _ in range(aantal):
+        b = bronnen[R.integers(0, len(bronnen))]; y = anders(b[R.integers(0, len(b))])[:n]; y = y * np.sin(np.pi * np.arange(len(y)) / len(y)) ** .4; x[(np.arange(len(y)) + R.integers(0, n)) % n] += R.uniform(.15, .8) ** 1.3 * y
+    for _ in range(fluiten): y = fluit(); x[(np.arange(len(y)) + R.integers(0, n)) % n] += R.uniform(.4, 1) * y
+    return ruimte(np.tile(x, 2), nat)[n:]
+# rustig: ver weg en zonder losse woorden, dus een deken in plaats van geroezemoes
+x = lus(12, 520, [lang], 1.4, .25); x = sosfilt(butter(1, 2200, "lowpass", fs=SR, output="sos"), x); af(x, "p_zaal", .15)
+# wild: dichtbij, gillen, schreeuwen, klappen, fluiten
+af(lus(14, 620, [gil, gil, lang, kreet], .6, .8, 16), "p_wild", .2)
+# ontploffing bij een finish
+n = int(SR * 6.5); t = np.arange(n) / SR; x = klappen(n) * .7
+for _ in range(420): leg(x, anders((gil if R.random() < .6 else lang)[R.integers(0, 15)]), int(SR * min(4.6, R.exponential(1.1))), R.uniform(.1, 1))
+for _ in range(10): leg(x, fluit(), int(SR * R.uniform(.3, 4)), R.uniform(.4, 1))
+x = ruimte(x, .7) * np.minimum(1, t / .07) * np.exp(-np.maximum(0, t - 2.8) / 1.2); x[-3000:] *= np.linspace(1, 0, 3000); af(x, "p_juich", .26)
 oh = soorten(["Oh!"], rek=1.5); n = int(SR * 3); x = np.zeros(n)
 for _ in range(120): leg(x, anders(oh[R.integers(0, 10)]), int(SR * R.uniform(0, .35)), R.uniform(.2, 1))
 t = np.arange(n) / SR; x = ruimte(x) * np.exp(-np.maximum(0, t - .9) / .6); x[-2000:] *= np.linspace(1, 0, 2000); af(x, "p_oh", .2)
