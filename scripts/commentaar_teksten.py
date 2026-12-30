@@ -61,17 +61,12 @@ z("weg1", "G", 2, "And they are off!")
 z("weg2", "G", 2, "Here we go! Over the cobbles they come!")
 z("weg3", "G", 2, "And away! Listen to this crowd!")
 # onderweg: aanvallen die je op het beeld ook ziet
-for n in (M, C):
-    a = C if n == M else M
-    z(f"aanval_{n}_1", "G", 2, f"{{{n}}} attacks! {{{n}}} goes!")
-    z(f"aanval_{n}_2", "G", 2, f"Here comes {{{n}}}! What an answer!")
-    z(f"aanval_{n}_3", "G", 2, f"Now it's {{{n}}} in front! Past {{{a}}}!")
-    z(f"aanval_{n}_4", "G", 3, f"Oh, look at {{{n}}}! Look at {{{n}}} go!")
-for n in (M, C):
-    z(f"aanval_{n}_5", "G", 2, f"{{{n}}} is out of the saddle! Dancing on the pedals!")
-    z(f"aanval_{n}_6", "G", 3, f"Go on, {{{n}}}! Go on!")
-    z(f"aanval_{n}_7", "F", 2, f"{{{n}}} has found another gear! Where did that come from?")
-    z(f"aanval_{n}_8", "G", 2, f"And {{{n}}} hits the front again!")
+for i, (stem, kr, zin) in enumerate((
+    ("G", 2, "# attacks! # goes!"), ("G", 2, "Here comes #! What an answer!"), ("G", 2, "Now it's # in front!"), ("G", 3, "Oh, look at #! Look at # go!"),
+    ("G", 2, "# is out of the saddle! Dancing on the pedals!"), ("G", 3, "Go on, #! Go on!"), ("F", 2, "# has found another gear! Where did that come from?"), ("G", 2, "And # hits the front again!"),
+    ("G", 2, "A big, big turn from #!"), ("F", 2, "Watch #! Watch that acceleration!"), ("G", 2, "# is not waiting for anybody!"), ("G", 3, "Boom! There goes #!"),
+    ("G", 2, "# on the outside! That is brave!"), ("F", 2, "What did # have for breakfast?"), ("G", 2, "And who is that on the front? It's #!"), ("G", 2, "# smells the finish!")), 1):
+    for n in KLANK: z(f"aanval_{n}_{i}", stem, kr, zin.replace("#", "{" + n + "}"))
 z("strijd6", "G", 2, "The noise is deafening! Paris is on its feet!")
 z("strijd7", "F", 2, "My coffee has gone cold, and I do not care!")
 z("strijd8", "G", 2, "Side by side on the cobbles! This is madness!")
@@ -102,10 +97,6 @@ for n in KLANK:
     z(f"naam_{n}", "G", 3, f"{{{n}}}!")
 for n in KLANK:
     z(f"over_{n}", "G", 3, f"{{{n}}} is over the line!")
-for n in ("Bouw", "Jari", "Giyo", "Cas"):
-    z(f"aanval_{n}_1", "G", 2, f"{{{n}}} attacks! {{{n}}} goes!")
-    z(f"aanval_{n}_2", "G", 3, f"Here comes {{{n}}}! Oh, look at that!")
-    z(f"aanval_{n}_3", "G", 2, f"And now {{{n}}} hits the front! This is wide open!")
 # de strijd om plek vier
 z("vier1", "G", 2, "And do not forget the other battle! Fourth place! {Jari}, {Cas} and {Giyo}, all of them still in it!")
 z("vier5", "G", 3, "Five seconds! Five seconds, between fourth and fifth!")
@@ -116,7 +107,7 @@ for n in ("Jari", "Giyo", "Cas"):
 z("vierwin", "G", 2, "The first decision of the night! Fourth place, in the Tour de LinkedIn, goes to")
 z("lijn1", "G", 2, "Look at those lines! They just will not let go of each other!")
 z("lijn2", "F", 2, "That is not a graph. That is a heartbeat!")
-z("lijn3", "G", 2, "One month, in one picture! And look how close it still is!")
+z("maandlijn", "G", 2, "One month, in one picture! And look how close it still is!")
 z("klok1", "G", 2, "The clock is ticking!")
 z("klok2", "F", 3, "I can hear my own heart!")
 for n in (M, C):
@@ -189,3 +180,58 @@ z("rook1", "F", 2, "More smoke? Are you sure?")
 z("rook2", "F", 2, "I cannot see the podium any more!")
 z("rook3", "F", 3, "Somebody call the fire brigade!")
 z("eind", "G", 1, "That was December. Tomorrow, everybody starts again, at zero. Good night, from Paris.")
+
+# ===== meer variatie =====
+# Een sleutel met ~2, ~3, ... is een andere zin voor hetzelfde moment. Geluid.zeg wisselt ze vanzelf af, en pas als
+# alle varianten van die soort (over alle renners heen) geweest zijn, begint het opnieuw.
+def meer(sleutel, *zinnen, **vul):
+    for i, x in enumerate(zinnen, 2):
+        stem, kr, tekst = x if isinstance(x, tuple) else (*Z[sleutel][:2], x)
+        for a, b in vul.items(): tekst = tekst.replace("%" + a, b)
+        z(f"{sleutel}~{i}", stem, kr, tekst)
+def nieuw(sleutel, *zinnen, **vul):
+    stem, kr, tekst = zinnen[0]
+    for a, b in vul.items(): tekst = tekst.replace("%" + a, b)
+    z(sleutel, stem, kr, tekst); meer(sleutel, *zinnen[1:], **vul)
+
+for n in KLANK:
+    N = "{" + n + "}"
+    meer(f"over_{n}", "%n is home!", "There's %n!", "In comes %n!", "And %n stops the clock!", "%n throws the bike at the line!", "Done! %n is done!", ("F", 2, "Safe and sound, %n!"),
+        "%n empties the tank!", "That's %n, arms in the air!", "Welcome to Paris, %n!", ("F", 2, "%n! What an effort!"), "Here is %n, completely spent!", "%n crosses, and Paris roars!",
+        ("G", 2, "The clock stops for %n!"), ("F", 2, "Respect, %n! Total respect!"), ("G", 2, "%n rolls in, and what a ride!"), ("F", 2, "Somebody get %n a glass of water!"), n=N)
+    nieuw(f"tweede_{n}", ("G", 3, "%n is second!"), ("G", 3, "Second place, %n!"), ("G", 2, "And %n follows in second!"), ("G", 2, "%n grabs second!"), ("F", 2, "So close for %n! Second!"), n=N)
+    nieuw(f"derde_{n}", ("G", 3, "%n takes third!"), ("G", 2, "Third place, for %n!"), ("G", 2, "And %n rounds out the podium!"), ("G", 2, "%n, in third!"), ("F", 2, "%n squeezes into the top three!"), n=N)
+    nieuw(f"laatst_{n}", ("G", 2, "And finally, %n!"), ("G", 2, "And there is %n, the last one home!"), ("F", 2, "Better late than never, %n!"), ("G", 2, "And %n closes the door!"), ("F", 2, "%n took the scenic route!"), ("G", 2, "%n makes it! Everybody is in!"), n=N)
+    meer(f"eerste_{n}", "Victory for %n!", "%n wins it! What a sprint!", "It's %n! It is %n!", "Nobody can touch %n!", "First across the line, %n!", "%n beats them all!", ("F", 3, "Oh my word, %n! What a finish!"), n=N)
+    meer(f"beslist_{n}", "The door slams shut for %n!", "No way back now for %n!", n=N)
+    meer(f"jacht_{n}", "%n has to be home within", "Listen carefully! %n has to finish inside", n=N)
+    meer(f"optijd_{n}", "%n makes it! Just in time!", "Saved! %n is saved!", n=N)
+    meer(f"telaat_{n}", "No! %n did not make it!", "The clock beats %n! Too late!", n=N)
+for n in (M, C):
+    N = "{" + n + "}"
+    for i in range(1, 13): meer(f"kop_{n}_{i}", f"{N} in yellow, by {sec(i)}!", ("F", 2, f"The gap is {sec(i)}, and it belongs to {N}!"), f"{sec(i).capitalize()}! That is all {N} has!" if i < 7 else f"{sec(i).capitalize()} of daylight now for {N}!")
+    for i in range(1, 11): meer(f"pakt_{n}_{i}", f"{N} grabs {sec(i)}!", f"That is worth {sec(i)} to {N}!")
+    z(f"wissel_{n}_3", "G", 3, f"We have a new leader! It's {N}!"); z(f"wissel_{n}_4", "F", 3, f"I do not believe it! {N} takes over the yellow!"); z(f"wissel_{n}_5", "G", 3, f"Take off that jersey! It belongs to {N} now!")
+for n in ("Jari", "Giyo", "Cas"):
+    N = "{" + n + "}"
+    meer(f"vier_{n}", "Fourth place changes hands! It's %n!", "%n jumps into fourth!", ("F", 3, "Look at that! %n is fourth!"), n=N)
+    meer(f"viernu_{n}", "Fourth place still belongs to %n!", ("F", 2, "And %n is holding on to fourth! Just!"), "%n keeps the others behind! Still fourth!", ("F", 2, "Do not take your eyes off %n! Fourth, for now!"), n=N)
+meer("samen", "Not a second between them! Not one!")
+meer("trui_houdt", "Defended! That jersey is not going anywhere!", "Safe! What nerves!", ("F", 2, "Hands off! That one is taken!"))
+meer("trui_pakt", "It changes shoulders! On the last day!", "What a robbery! What a ride!")
+meer("trui_nog", ("G", 2, "And that is not all! There is a jersey to win!"), ("F", 2, "Keep one eye on the jersey as well!"), ("G", 2, "Two battles in one! There is a jersey at stake!"))
+meer("anders_leiding", "If not, the lead changes hands!", ("F", 2, "Or it is goodbye to the lead!"))
+def rij(naam, vanaf, *zinnen):
+    for i, (stem, kr, tekst) in enumerate(zinnen, vanaf): z(f"{naam}{i}", stem, kr, tekst)
+rij("weg", 4, ("G", 2, "The flag drops!"), ("G", 2, "Go! Go! Go!"), ("F", 2, "Hold on to your hats! Here they go!"), ("G", 2, "Another lap, another puzzle! They're away!"), ("G", 2, "Click, clack, into the pedals, and gone!"))
+rij("sprint", 4, ("G", 3, "Now! Now! They launch it!"), ("G", 3, "Heads down! Full gas!"), ("F", 3, "This is it! This is it!"), ("G", 3, "Everything on the line, for the line!"), ("G", 3, "Two hundred metres!"))
+rij("alle", 5, ("G", 3, "The whole bunch is flying!"), ("G", 3, "Look at the speed! Look at the speed!"), ("F", 3, "Nobody wants to brake!"), ("G", 3, "Who has the legs? Who has the legs?"), ("G", 3, "Here they come, down the Champs-Élysées!"))
+rij("nu", 5, ("F", 2, "Now look at the clock! David and Goliath are still riding!"), ("G", 2, "Every second counts now, for {Matta}, and for {Corne}!"), ("G", 2, "The yellow jersey is still out on the road!"), ("F", 2, "And here comes the part I cannot watch!"))
+rij("foto", 3, ("G", 3, "Who was that? Who was that?"), ("F", 3, "Get the magnifying glass!"), ("G", 3, "A tyre's width! No more than that!"))
+rij("klok", 3, ("G", 2, "Tick! Tock! Tick! Tock!"), ("F", 2, "Nobody in Paris is breathing!"), ("G", 2, "The seconds are flying away!"))
+z("lijn3", "G", 2, "Up, down, and up again! What a story those lines tell!"); z("lijn4", "F", 2, "I would frame that one, and hang it on the wall!")
+rij("strijd", 13, ("G", 2, "The cobbles are shaking them to pieces!"), ("F", 2, "If you are at home, stand up! You should be standing!"), ("G", 2, "Past the lights, past the flags, faster and faster!"), ("G", 2, "And the Eiffel Tower is watching!"),
+    ("F", 2, "My heart rate is higher than theirs!"), ("G", 2, "Look at those faces! That is pure pain!"), ("G", 2, "They switch! And they switch again!"), ("F", 2, "Do not blink! I mean it! Do not blink!"),
+    ("G", 2, "You can hear the chains! You can hear the breathing!"), ("G", 2, "Fireworks in the sky, and fireworks on the road!"), ("F", 2, "Whoever designed this Tour deserves a medal!"), ("G", 2, "The crowd is ten deep, and every one of them is screaming!"),
+    ("G", 2, "One wrong move here, and it is all over!"), ("F", 2, "This is why we love this sport!"), ("G", 2, "The bell is ringing, the legs are burning!"), ("G", 2, "Who is bluffing? Who still has something left?"))
+rij("pauze", 1, ("G", 3, "Stop the clock! Stop the clock!"), ("F", 3, "Hold on! Stop everything!"), ("G", 3, "Freeze! Nobody move!"))
