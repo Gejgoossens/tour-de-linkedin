@@ -40,9 +40,10 @@
 
   const meeOp = d => players.filter(p => eerste[p] <= dates[d]);
   const eff = (g, d, p) => { const v = raw[g][d]; return v[p] ?? Math.max(...Object.values(v)) + STRAF; };
-  function rangschik(t, wie){
-    const a = wie.map(p => ({ p, t:t[p] })).sort((x, y) => x.t - y.t || players.indexOf(x.p) - players.indexOf(y.p));
-    let pos = 0; a.forEach((r, i) => { if(i === 0 || r.t !== a[i - 1].t) pos = i + 1; r.pos = pos; }); return a;
+  function rangschik(t, wie, zeges = null){   // zeges beslist bij gelijke tijd, zie app.js
+    const z = p => zeges ? zeges[p] : 0;
+    const a = wie.map(p => ({ p, t:t[p] })).sort((x, y) => x.t - y.t || z(y.p) - z(x.p) || players.indexOf(x.p) - players.indexOf(y.p));
+    let pos = 0; a.forEach((r, i) => { if(i === 0 || r.t !== a[i - 1].t || z(r.p) !== z(a[i - 1].p)) pos = i + 1; r.pos = pos; }); return a;
   }
 
   /* opts: { etappes, spelers, spellen, eerste, straf, kleurVan, trui(spel, size), bib(p) } */
@@ -71,7 +72,8 @@
     E.forEach((e, d) => {
       const tour = E.filter(x => x.mk === e.mk && x.d <= d), wie = players.filter(p => eerste[p] <= tour[0].ds);
       const som = {}; wie.forEach(p => som[p] = tour.reduce((a, x) => a + (x.tot[p] ?? 0), 0));
-      e.gc = rangschik(som, wie); e.tourNr = tour.length;
+      const zeges = {}; wie.forEach(p => zeges[p] = tour.filter(x => x.winnaars.includes(p)).length);
+      e.gc = rangschik(som, wie, zeges); e.tourNr = tour.length;
     });
 
     /* model per spel */

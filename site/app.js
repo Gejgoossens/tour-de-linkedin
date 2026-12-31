@@ -241,10 +241,12 @@ function som(lijst, spel){
 }
 const deelnemers = lijst => lijst.length ? spelers.filter(p => eerste[p] && eerste[p] <= lijst[0].datum) : spelers.slice();
 const buiten = lijst => spelers.filter(p => !deelnemers(lijst).includes(p));
-function rangschik(t, wie = spelers){
-  const a = wie.map(p => ({ p, t:t[p] })).sort((x,y) => x.t - y.t || spelers.indexOf(x.p) - spelers.indexOf(y.p));
+/* zeges (optioneel): beslist bij gelijke tijd; zonder zeges, of als ook die gelijk zijn, delen ze de plek */
+function rangschik(t, wie = spelers, zeges = null){
+  const z = p => zeges ? zeges[p] : 0;
+  const a = wie.map(p => ({ p, t:t[p] })).sort((x,y) => x.t - y.t || z(y.p) - z(x.p) || spelers.indexOf(x.p) - spelers.indexOf(y.p));
   let pos = 0;
-  a.forEach((r, i) => { if(i === 0 || r.t !== a[i-1].t) pos = i + 1; r.pos = pos; });
+  a.forEach((r, i) => { if(i === 0 || r.t !== a[i-1].t || z(r.p) !== z(a[i-1].p)) pos = i + 1; r.pos = pos; });
   return a;
 }
 function ritzeges(lijst){
@@ -252,6 +254,8 @@ function ritzeges(lijst){
   lijst.forEach(e => rangschik(e.totaal, deelnemers([e])).filter(r => r.pos === 1).forEach(r => z[r.p]++));
   return z;
 }
+/* algemeen klassement over een periode: laagste tijd, dan de meeste ritzeges (zelfde regel als de eindshow) */
+const algemeen = (lijst, wie = deelnemers(lijst)) => rangschik(som(lijst), wie, ritzeges(lijst));
 function spelzeges(lijst, spel){
   const z = {}; spelers.forEach(p => z[p] = 0);
   lijst.forEach(e => e.spellen.filter(g => g.spel === spel).forEach(g => {
@@ -507,9 +511,9 @@ function tourDagen(mk){
 /* stand na elke etappe: cumulatieve tijd, achterstand op de leider en positie */
 function tourStanden(lijst, wie){
   const cum = {}; wie.forEach(p => cum[p] = 0);
-  return lijst.map(e => {
+  return lijst.map((e, i) => {
     wie.forEach(p => cum[p] += e.totaal[p]);
-    const rang = rangschik({ ...cum }, wie);
+    const rang = rangschik({ ...cum }, wie, ritzeges(lijst.slice(0, i + 1)));
     const gap = {}; rang.forEach(r => gap[r.p] = r.t - rang[0].t);
     return { e, rang, gap };
   });
@@ -570,7 +574,7 @@ function tourGrafiek(mk, lijst, wie){
   for(let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 15);
   const lx = xVan(laatste) + 10;
   const eindLabels = labels.map(l => `<g class="eindpunt"><line x1="${lx}" x2="${lx + 10}" y1="${l.y}" y2="${l.y}" stroke="${kleurVan(l.p)}" stroke-width="3" stroke-linecap="round"/>
-    <text x="${lx + 15}" y="${l.y + 4}" font-size="${smal ? 12 : 13}" fill="#F2F3F5"><tspan font-weight="600">${esc(l.p)}</tspan><tspan fill="#A3A9B3"> ${totaal ? klok(l.t) : l.gap ? achter(l.gap) : "geel"}</tspan></text></g>`).join("");
+    <text x="${lx + 15}" y="${l.y + 4}" font-size="${smal ? 12 : 13}" fill="#F2F3F5"><tspan font-weight="600">${esc(l.p)}</tspan><tspan fill="#A3A9B3"> ${totaal ? klok(l.t) : l.p === nu.rang[0].p ? "geel" : achter(l.gap)}</tspan></text></g>`).join("");
 
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${totaal ? "Opgetelde tijd per renner" : "Achterstand op de gele trui"} na elke etappe van de Tour van ${maandNaam(mk)}">
     ${toekomst}${grid}${xl}${lijnen}${eindLabels}
@@ -666,8 +670,8 @@ function huldigingData(i){
   const ritRang = rangschik(e.totaal, wie);
   const rij = p => ({ p, bib:spelers.indexOf(p) + 1, kleur:kleurVan(p) });
   const tour = etappes.slice(0, i + 1).filter(x => maandKey(x.datum) === mk), wieTour = deelnemers(tour);
-  const geel = rangschik(som(tour), wieTour)[0].p;
-  const geelNieuw = tour.length > 1 && rangschik(som(tour.slice(0, -1)), wieTour)[0].p !== geel;
+  const geel = algemeen(tour, wieTour)[0].p;
+  const geelNieuw = tour.length > 1 && algemeen(tour.slice(0, -1), wieTour)[0].p !== geel;
   const lantaarn = rodeLantaarn(ritRang);
   const hash = [...e.datum].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7);
   return {
@@ -721,7 +725,7 @@ function render(){
   const week = tot.filter(x => isoWeek(x.datum).key === wk);
 
   const wieTour = deelnemers(tour);
-  const tourRang = rangschik(som(tour), wieTour);
+  const tourRang = algemeen(tour, wieTour);
   const spellenTour = [...new Set(tour.flatMap(x => x.spellen.map(g => g.spel)))];
   const draagt = {}; spelers.forEach(p => draagt[p] = []);
   const truien = [{ kleur:"geel", naam:"Gele trui", sub:"Algemeen klassement", drager:tourRang[0].p, tijd:tourRang[0].t, dag:null, naar:"ak" }];
@@ -759,7 +763,7 @@ function render(){
   const winnaars = ritRang.filter(r => r.pos === 1).map(r => r.p);
   const tweede = ritRang.find(r => r.pos > 1);
   const geel = tourRang[0].p;
-  const geelNieuw = tour.length > 1 && rangschik(som(tour.slice(0, -1)), wieTour)[0].p !== geel;
+  const geelNieuw = tour.length > 1 && algemeen(tour.slice(0, -1), wieTour)[0].p !== geel;
   let detail = `In <b>${fmt(ritRang[0].t)}</b>`;
   if(tweede) detail += `, ${fmt(tweede.t - ritRang[0].t)} sneller dan ${esc(tweede.p)}`;
   detail += ". " + (tour.length === 1
@@ -870,7 +874,7 @@ function render(){
   if(klas !== "ak" && !spellenTot.includes(klas)) klas = "ak";
   const cur = sets[tab];
   const spelFilter = klas === "ak" ? undefined : klas;
-  const rang = rangschik(som(cur.lijst, spelFilter), deelnemers(cur.lijst));
+  const rang = spelFilter ? rangschik(som(cur.lijst, spelFilter), deelnemers(cur.lijst)) : algemeen(cur.lijst);
   const zeges = spelFilter ? spelzeges(cur.lijst, spelFilter) : ritzeges(cur.lijst);
   const zegeTekst = n => spelFilter
     ? (n ? `${n} keer snelst` : "Nog nooit snelst")
@@ -918,7 +922,7 @@ function render(){
   if(ereKlas !== "ak" && !spellenTot.includes(ereKlas)) ereKlas = "ak";
   const ereSpel = ereKlas === "ak" ? undefined : ereKlas;
   /* stand over een periode, voor het algemeen klassement of één spel; null als dat spel er niet in zat */
-  const standVan = (l, spel) => spel && !l.some(x => x.spellen.some(g => g.spel === spel)) ? null : rangschik(som(l, spel), deelnemers(l));
+  const standVan = (l, spel) => spel && !l.some(x => x.spellen.some(g => g.spel === spel)) ? null : spel ? rangschik(som(l, spel), deelnemers(l)) : algemeen(l);
   const winnaarsVan = st => st ? st.filter(r => r.pos === 1).map(r => r.p) : [];
   const weken = groepeer(x => isoWeek(x.datum).key), tours = groepeer(x => maandKey(x.datum));
   const ereDetail = l => {
@@ -1021,7 +1025,7 @@ async function laad(){
   document.dispatchEvent(new CustomEvent("scores-geladen"));
 }
 
-document.getElementById("regel").textContent = ALLEEN_VOLLEDIG ? "Een spel telt alleen mee als iedereen het gespeeld heeft." : `Heb je een spel niet gespeeld, dan krijg je de langzaamste tijd van die dag plus ${STRAFSECONDEN} seconden. Dat geldt vanaf je eerste gespeelde dag, ook als je op vakantie bent.`;
+document.getElementById("regel").textContent = ALLEEN_VOLLEDIG ? "Een spel telt alleen mee als iedereen het gespeeld heeft." : `Heb je een spel niet gespeeld, dan krijg je de langzaamste tijd van die dag plus ${STRAFSECONDEN} seconden. Dat geldt vanaf je eerste gespeelde dag, ook als je op vakantie bent. Bij een gelijke tijd in het algemeen klassement gaat de renner met de meeste ritzeges voor.`;
 view = location.hash === "#statistieken" ? "stats" : location.hash === "#trainen" ? "spelen" : "tour";
 laad();
 let breedte = window.innerWidth;
